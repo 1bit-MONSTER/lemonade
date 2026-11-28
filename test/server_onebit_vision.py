@@ -55,10 +55,15 @@ IMG = base64.b64encode(red_png()).decode()
 QUESTION = "What colour is this image? Answer with one word."
 
 
+def loaded_models():
+    return requests.get(f"{BASE}/api/v1/health", timeout=30).json().get("all_models_loaded", [])
+
+
 def backend_pid(model):
-    health = requests.get(f"{BASE}/api/v1/health", timeout=30).json()
-    for m in health.get("all_models_loaded", []):
-        if m.get("model_name") == model:
+    """The pid of the backend serving `model`. Health lists models by their public name, which may drop "user."."""
+    names = {model, model[len("user."):] if model.startswith("user.") else model}
+    for m in loaded_models():
+        if m.get("model_name") in names:
             return m.get("pid")
     return None
 
@@ -73,7 +78,7 @@ class OnebitVisionTests(ServerTestBase):
         r = requests.post(f"{BASE}/api/v1/load", timeout=TIMEOUT, json={"model_name": model})
         self.assertEqual(r.status_code, 200, r.text[:300])
         pid = backend_pid(model)
-        self.assertIsNotNone(pid, "the loaded model reports no backend pid in /api/v1/health")
+        self.assertIsNotNone(pid, f"no backend pid for {model} in /api/v1/health: {loaded_models()}")
 
         r = requests.post(f"{BASE}/api/v1/chat/completions", timeout=TIMEOUT, json={
             "model": model, "max_tokens": 24, "messages": [{"role": "user", "content": [
