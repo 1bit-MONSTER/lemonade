@@ -81,7 +81,10 @@ class OnebitVisionTests(ServerTestBase):
         self.assertIsNotNone(pid, f"no backend pid for {model} in /api/v1/health: {loaded_models()}")
 
         r = requests.post(f"{BASE}/api/v1/chat/completions", timeout=TIMEOUT, json={
-            "model": model, "max_tokens": 24, "messages": [{"role": "user", "content": [
+            # Qwen3.5's template ignores /no_think: turn thinking off through the template, and leave room for the
+            # colour even if the model reasons first (the first box run spent its 24 tokens on reasoning)
+            "model": model, "max_tokens": 256, "chat_template_kwargs": {"enable_thinking": False},
+            "messages": [{"role": "user", "content": [
                 {"type": "text", "text": QUESTION + " /no_think"},
                 {"type": "image_url", "image_url": {"url": "data:image/png;base64," + IMG}}]}]})
         self.assertEqual(r.status_code, 200, f"image_url on {device}: {r.text[:300]}")
@@ -91,7 +94,7 @@ class OnebitVisionTests(ServerTestBase):
 
         r = requests.post(f"{BASE}/api/generate", timeout=TIMEOUT, json={
             "model": model, "prompt": QUESTION, "images": [IMG], "stream": False, "think": False,
-            "options": {"num_predict": 24}})
+            "options": {"num_predict": 256}})
         self.assertEqual(r.status_code, 200, f"/api/generate images on {device}: {r.text[:300]}")
         self.assertIn("red", r.json().get("response", "").lower(), f"/api/generate on {device}: {r.text[:200]}")
 
