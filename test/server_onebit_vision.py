@@ -89,8 +89,9 @@ class OnebitVisionTests(ServerTestBase):
                 {"type": "image_url", "image_url": {"url": "data:image/png;base64," + IMG}}]}]})
         self.assertEqual(r.status_code, 200, f"image_url on {device}: {r.text[:300]}")
         msg = r.json()["choices"][0]["message"]
-        answer = (msg.get("content") or "") + " " + (msg.get("reasoning_content") or "")
-        self.assertIn("red", answer.lower(), f"image_url on {device} did not name the colour: {answer[:200]!r}")
+        # the answer itself must name the colour: reasoning that mentions it does not count (cl-hf review, #67)
+        answer = msg.get("content") or ""
+        self.assertIn("red", answer.lower(), f"image_url on {device} did not name the colour: {msg!r}"[:400])
 
         r = requests.post(f"{BASE}/api/generate", timeout=TIMEOUT, json={
             "model": model, "prompt": QUESTION, "images": [IMG], "stream": False, "think": False,
@@ -100,11 +101,15 @@ class OnebitVisionTests(ServerTestBase):
 
         self.assertEqual(backend_pid(model), pid, f"the backend restarted during the image requests on {device}")
         r = requests.post(f"{BASE}/api/v1/chat/completions", timeout=TIMEOUT, json={
-            "model": model, "max_tokens": 16, "messages": [{"role": "user", "content": "What is 2+3? /no_think"}]})
+            "model": model, "max_tokens": 64, "chat_template_kwargs": {"enable_thinking": False},
+            "messages": [{"role": "user", "content": "What is 2+3? Answer with the number only."}]})
         self.assertEqual(r.status_code, 200, r.text[:300])
+        # a known answer, so "text recovers after the images" is checked, not only the status (cl-hf review, #67)
+        text = r.json()["choices"][0]["message"].get("content") or ""
+        self.assertIn("5", text, f"the text request after the images on {device} did not answer 5: {text[:200]!r}")
         self.assertEqual(backend_pid(model), pid, f"the backend restarted after the image requests on {device}")
         requests.post(f"{BASE}/api/v1/unload", timeout=60, json={"model_name": model})
-        print(f"[OK] {device}: images answered (red), text after them answered, backend pid {pid} unchanged")
+        print(f"[OK] {device}: images answered (red, in the answer), text after them answered 5, backend pid {pid} unchanged")
 
     def test_001_hrx(self):
         self.run_device("hrx")
