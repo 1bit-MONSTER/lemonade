@@ -111,6 +111,7 @@ jobs:
   # shared box or the perf numbers are meaningless.
   # =========================================================================
   bench:
+    if: github.repository == 'lemonade-sdk/lemonade'
     name: Bench ${{ matrix.fork_id }}
     needs: [setup]
     runs-on: [self-hosted, stx-halo, Linux, X64, lemon-prod]

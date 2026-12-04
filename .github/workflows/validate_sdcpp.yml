@@ -303,7 +303,7 @@ jobs:
   validate:
     name: Validate ${{ matrix.label }}
     needs: [discover-release, build]
-    if: always() && needs.build.result == 'success'
+    if: always() && needs.build.result == 'success' && github.repository == 'lemonade-sdk/lemonade'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 420
     strategy:

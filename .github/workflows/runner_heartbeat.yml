@@ -31,6 +31,7 @@ jobs:
           echo "Loaded runners: $runners"
 
   heartbeat:
+    if: github.repository == 'lemonade-sdk/lemonade'
     needs: setup
     strategy:
       matrix:

@@ -100,7 +100,7 @@ jobs:
   validate:
     name: Validate vllm (rocm)
     needs: [get-latest-releases, build]
-    if: always() && needs.build.result == 'success'
+    if: always() && needs.build.result == 'success' && github.repository == 'lemonade-sdk/lemonade'
     runs-on: [self-hosted, stx-halo, Linux, X64, lemon-prod]
     # A cold install downloads ~10 GB; this leaves room for ~2.3 MB/s on average.
     timeout-minutes: 90

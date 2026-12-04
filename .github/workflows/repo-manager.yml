@@ -49,7 +49,7 @@ jobs:
   review:
     name: Review ${{ matrix.sha }}
     needs: list-commits
-    if: needs.list-commits.outputs.shas != '[]'
+    if: needs.list-commits.outputs.shas != '[]' && github.repository == 'lemonade-sdk/lemonade'
     runs-on: [self-hosted, stx-halo, Linux, X64, lemon-prod]
     timeout-minutes: 120
     strategy:

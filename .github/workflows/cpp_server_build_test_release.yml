@@ -1154,6 +1154,7 @@ jobs:
     # Self-hosted runner capacity is the binding constraint, so the merge queue runs
     # these instead of PR pushes. Label a PR `ci:backends` to opt it back in.
     if: >-
+      github.repository == 'lemonade-sdk/lemonade' &&
       !startsWith(github.ref, 'refs/tags/') &&
       !startsWith(github.ref, 'refs/heads/release-v') &&
       inputs.enable_signing != true &&
@@ -1419,6 +1420,7 @@ jobs:
     # Self-hosted runner capacity is the binding constraint, so the merge queue runs
     # these instead of PR pushes. Label a PR `ci:backends` to opt it back in.
     if: >-
+      github.repository == 'lemonade-sdk/lemonade' &&
       !startsWith(github.ref, 'refs/tags/') &&
       !startsWith(github.ref, 'refs/heads/release-v') &&
       inputs.enable_signing != true &&
@@ -1571,6 +1573,7 @@ jobs:
     runs-on: [self-hosted, Linux, devlab-dispatch, "${{ matrix.runner || 'strix-halo' }}"]
     needs: build-lemonade-deb
     if: >-
+      github.repository == 'lemonade-sdk/lemonade' &&
       !startsWith(github.ref, 'refs/tags/') &&
       !startsWith(github.ref, 'refs/heads/release-v') &&
       inputs.enable_signing != true &&
@@ -1685,6 +1688,7 @@ jobs:
     runs-on: [self-hosted, Windows, X64, devlab-dispatch, strix-halo]
     needs: build-lemonade-server-installer
     if: >-
+      github.repository == 'lemonade-sdk/lemonade' &&
       !startsWith(github.ref, 'refs/tags/') &&
       !startsWith(github.ref, 'refs/heads/release-v') &&
       inputs.enable_signing != true &&
@@ -3144,7 +3148,7 @@ jobs:
     # A stable tag points at a commit that already had a candidate build, so its artifacts
     # exist and describe the same commit range; regenerating them would only reword what the
     # release admin already read. The release job tolerates this job being skipped.
-    if: startsWith(github.ref, 'refs/heads/release-v')
+    if: startsWith(github.ref, 'refs/heads/release-v') && github.repository == 'lemonade-sdk/lemonade'
     runs-on: [self-hosted, stx-halo, Linux, X64, lemon-prod]
     timeout-minutes: 180
     # The workflow-level grant is `contents: write` and nothing else. repo-manager reads this

@@ -463,7 +463,7 @@ jobs:
   validate:
     name: Validate ${{ matrix.backend }}${{ matrix.channel && format(' ({0})', matrix.channel) || '' }}
     needs: [get-latest-releases, build]
-    if: always() && needs.build.result == 'success'
+    if: always() && needs.build.result == 'success' && github.repository == 'lemonade-sdk/lemonade'
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: ${{ github.event_name == 'merge_group' }}
@@ -1002,7 +1002,7 @@ jobs:
   validate-linux:
     name: Validate cuda (Linux ${{ matrix.arch }})
     needs: [get-latest-releases, build-linux]
-    if: always() && needs.build-linux.result == 'success'
+    if: always() && needs.build-linux.result == 'success' && github.repository == 'lemonade-sdk/lemonade'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 420
     strategy:
