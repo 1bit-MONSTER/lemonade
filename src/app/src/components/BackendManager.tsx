@@ -92,6 +92,7 @@ const RECIPE_LABELS: Record<string, string> = {
   // 1bit's own engine: the card's label is the site's wordmark, so the mark beside it reads
   // "1bit engine" instead of the recipe id.
   onebit:          '1bit engine',
+  loom:            'Loom',
 };
 
 const ENGINE_LOGO_BASE = 'https://raw.githubusercontent.com/lemonade-sdk/assets/main/engines/';

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -26,10 +27,12 @@ public:
     // Pass load_options(), never a raw request body, so request-scoped fields stay
     // out of persistent recipe options.
     // on_hold_wait runs on this thread every few seconds while a heavy-work hold (or a job) is what keeps the load
-    // waiting; returning false abandons the wait because the client is gone.
+    // waiting; returning false abandons the wait because the client is gone. A set `cancel` likewise stops the wait
+    // for another load; that load goes on.
     void ensure_loaded(const std::string& model,
                        const nlohmann::json& load_options = nlohmann::json::object(),
                        LoadPurpose purpose = LoadPurpose::UserInference,
+                       std::atomic<bool>* cancel = nullptr,
                        const Router::HoldWaitTick& on_hold_wait = {});
 
     // A collection has no backend of its own, so loading one loads each component.
