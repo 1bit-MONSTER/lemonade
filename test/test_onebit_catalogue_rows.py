@@ -13,7 +13,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""The catalogue rows engine#3741 adds, plus a CPU smoke for each one.
+"""The catalogue rows engine#3741 adds, plus a CPU load check for each one.
 
 `src/cpp/resources/server_models.json` is the model list the appliance serves. The `onebit` rows are
 ours: a checkpoint our engine loads, not someone else's backend. engine#3741 asked for the ten most
@@ -95,6 +95,34 @@ SIBLING = {
     "Qwen3-Coder-Next-1bit": "Qwen3-Coder-Next-GGUF",
     "gpt-oss-120b-mxfp4-1bit": "gpt-oss-120b-mxfp-GGUF",
     "Qwen3.5-122B-A10B-1bit": "Qwen3.5-122B-A10B-GGUF",
+}
+
+# engine#3741, second tranche: the rest of the arch-registered `llamacpp` rows that neither an
+# any-to-any checkpoint (Omni, MiniCPM-o: the audio tower is not a route we serve), an embedding or a
+# classification model, nor a checkpoint another row already covers. Every one of them is the same
+# checkpoint as a served row, so checkpoint, mmproj and labels are copies and the test enforces that;
+# id -> (the served row, the file the CPU load check loads, "" when it is not downloaded here).
+REST = {
+    "K2-Horizon-0.9B-1bit": ("K2-Horizon-0.9B-GGUF", "K2-Horizon-1B-Q4_K_M.gguf"),
+    "K2-Horizon-3.7B-1bit": ("K2-Horizon-3.7B-GGUF", "K2-Horizon-4B-Q4_K_M.gguf"),
+    "K2-Horizon-7B-1bit": ("K2-Horizon-7B-GGUF", "K2-Horizon-7B-Q4_K_M.gguf"),
+    "K2-Horizon-32B-1bit": ("K2-Horizon-32B-GGUF", "K2-Horizon-32B-Q4_K_M.gguf"),
+    "K2-Horizon-MoVA-36B-A4B-1bit": ("K2-Horizon-MoVA-36B-A4B-GGUF", "K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf"),
+    "Qwen2.5-Coder-32B-Instruct-1bit": ("Qwen2.5-Coder-32B-Instruct-GGUF", "Qwen2.5-Coder-32B-Instruct-Q4_K_M.gguf"),
+    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-1bit": ("NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF", "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q4_K_XL.gguf"),
+    "Nemotron-3-Nano-30B-A3B-1bit": ("Nemotron-3-Nano-30B-A3B-GGUF", "Nemotron-3-Nano-30B-A3B-UD-Q4_K_XL.gguf"),
+    "Llama-4-Scout-17B-16E-Instruct-1bit": ("Llama-4-Scout-17B-16E-Instruct-GGUF", "Llama-4-Scout-17B-16E-Instruct-Q4_K_S.gguf"),
+    "GLM-4.5-Air-UD-Q4K-XL-1bit": ("GLM-4.5-Air-UD-Q4K-XL-GGUF", "GLM-4.5-Air-UD-Q4_K_XL-00001-of-00004.gguf"),
+    "MiniCPM-V-4-1bit": ("MiniCPM-V-4-GGUF", "ggml-model-Q4_K_M.gguf"),
+    "MiniCPM-V-4.5-1bit": ("MiniCPM-V-4.5-GGUF", "MiniCPM-V-4_5-Q4_K_M.gguf"),
+    "MiniCPM4-8B-1bit": ("MiniCPM4-8B-GGUF", "MiniCPM4-8B-Q4_K_M.gguf"),
+    "MiniCPM4.1-8B-1bit": ("MiniCPM4.1-8B-GGUF", "MiniCPM4.1-8B-Q4_K_M.gguf"),
+    "LFM2-8B-A1B-1bit": ("LFM2-8B-A1B-GGUF", "LFM2-8B-A1B-Q4_K_M.gguf"),
+    "LFM2-24B-A2B-1bit": ("LFM2-24B-A2B-GGUF", "LFM2-24B-A2B-Q4_K_M.gguf"),
+    "granite-4.0-h-tiny-1bit": ("granite-4.0-h-tiny-GGUF", "granite-4.0-h-tiny-Q4_K_M.gguf"),
+    "Devstral-Small-2507-1bit": ("Devstral-Small-2507-GGUF", "Devstral-Small-2507-Q4_K_M.gguf"),
+    "Cogito-v2-llama-109B-MoE-1bit": ("Cogito-v2-llama-109B-MoE-GGUF", "Cogito-v2-preview-llama-109B-MoE-Q4_K_M.gguf"),
+    "Playable1-1bit": ("Playable1-GGUF", "Playable1-q4_k_m.gguf"),
 }
 
 KINDS = {"chat", "embeddings", "reranking"}
@@ -187,13 +215,38 @@ def static_checks(catalogue):
     dups = sorted({c for c in cks if cks.count(c) > 1})
     check("the engine#3741 rows point at ten different files", not dups, ", ".join(dups))
 
+    missing = [k for k in REST if k not in one]
+    check("every second-tranche row is in the catalogue", not missing, ", ".join(missing))
+
+    copies = []
+    for mid, (served_row, _) in REST.items():
+        mine, theirs = one.get(mid), catalogue.get(served_row)
+        if not mine or not theirs:
+            copies.append("%s: no %s to copy" % (mid, served_row))
+            continue
+        for field in ("checkpoint", "mmproj", "labels"):
+            if mine.get(field) != theirs.get(field):
+                copies.append("%s.%s: %r vs %r" % (mid, field, mine.get(field), theirs.get(field)))
+        if abs(float(mine.get("size") or 0) - float(theirs.get("size") or 0)) > 0.1:
+            copies.append("%s.size: %r vs %r" % (mid, mine.get("size"), theirs.get("size")))
+        if mine.get("recipe") != "onebit" or mine.get("suggested"):
+            copies.append("%s: recipe %r, suggested %r" % (mid, mine.get("recipe"), mine.get("suggested")))
+    check("every second-tranche row copies its served row", not copies, "; ".join(copies))
+
+    ours = [one[k] for k in list(NEW_ROWS) + list(REST) if k in one]
+    cks = [r.get("checkpoint") for r in ours]
+    dups = sorted({c for c in cks if cks.count(c) > 1})
+    check("no two engine#3741 rows pull the same file", not dups, ", ".join(dups))
+
 
 def smoke_dir_files(one, smoke_dir):
     """The files each new row's checkpoint resolves to, the first shard for a sharded file."""
     found = {}
-    for mid, base in NEW_ROWS.items():
+    files = dict(NEW_ROWS)
+    files.update({mid: fn for mid, (_, fn) in REST.items() if fn})
+    for mid, base in files.items():
         p = os.path.join(smoke_dir, base)
-        found[mid] = p if os.path.exists(p) else None
+        found[mid] = (p if os.path.exists(p) else None, base)
         ck = one.get(mid, {}).get("checkpoint", "")
         want = ck.partition(":")[2]
         if want and want.lower().endswith(".gguf") and want.rsplit("/", 1)[-1] != base:
@@ -204,10 +257,10 @@ def smoke_dir_files(one, smoke_dir):
 
 def smoke(one, smoke_dir, llama):
     found = smoke_dir_files(one, smoke_dir)
-    for mid, path in found.items():
+    for mid, (path, base) in found.items():
         name = "CPU load check: %s" % mid
         if not path:
-            skip(name, "no %s in %s" % (NEW_ROWS[mid], smoke_dir))
+            skip(name, "no %s in %s" % (base, smoke_dir))
             continue
         # one ceiling for a 3 GB file would call a 78 GB three-shard model "timed out" over a size that
         # is the model, not the load: 300 s plus 40 s per GB leaves the small files the same budget
