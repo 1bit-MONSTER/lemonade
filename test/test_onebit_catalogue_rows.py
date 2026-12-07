@@ -35,19 +35,25 @@ test pins two things:
              --smoke-dir ~/models/3741 --llama build/bin/llama-cli
 
      Without --smoke-dir the smoke rows print SKIP with the reason, so a plain run is a catalogue check
-     and a run with a directory of the ten files is the real proof.
+     and a run with a directory of the files is a CPU load check.
+
+     **It is not the onebit-route proof.** It loads the same file a served `llamacpp` row already loads,
+     with `llama-cli`, so it stays green even if the `onebit` route refuses the model -- and a strict
+     placement load is exactly what refuses. The route proof is the protocol in
+     `docs/dev/onebit-catalog-proofs.md` (`lemonade load NAME --onebit hrx`); until a row has one it is
+     recorded there as added and not proven, not claimed as proven here.
 
 The ten files the rows name (basename in --smoke-dir):
 
-    Qwen3.5-27B-UD-Q4_K_XL.gguf                    Qwen3.5-27B-1bit
-    Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf             Qwen2.5-VL-3B-Instruct-1bit
-    gemma-3-4b-it-Q4_K_M.gguf                      Gemma-3-4b-it-1bit
-    DeepSeek-R1-0528-Qwen3-8B-Q4_1.gguf            DeepSeek-Qwen3-8B-1bit
-    LFM2.5-8B-A1B-Q4_K_M.gguf                      LFM2.5-8B-A1B-1bit
-    Qwen3-30B-A3B-Q4_0.gguf                        Qwen3-30B-A3B-1bit
-    Qwen3-Next-80B-A3B-Instruct-UD-Q4_K_XL.gguf    Qwen3-Next-80B-A3B-Instruct-1bit
-    Qwen3-Coder-Next-MXFP4_MOE.gguf                Qwen3-Coder-Next-1bit
-    gpt-oss-120b-MXFP4.gguf                        gpt-oss-120b-mxfp4-1bit
+    Qwen3.5-27B-UD-Q4_K_XL.gguf                       Qwen3.5-27B-1bit
+    Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf                Qwen2.5-VL-3B-Instruct-1bit
+    gemma-3-4b-it-Q4_K_M.gguf                         Gemma-3-4b-it-1bit
+    DeepSeek-R1-0528-Qwen3-8B-Q4_1.gguf               DeepSeek-Qwen3-8B-1bit
+    LFM2.5-8B-A1B-Q4_K_M.gguf                         LFM2.5-8B-A1B-1bit
+    LFM3-VL-2B-Q4_K_M.gguf                            LFM3-VL-2B-1bit
+    Qwen3-Next-80B-A3B-Instruct-UD-Q4_K_XL.gguf       Qwen3-Next-80B-A3B-Instruct-1bit
+    Qwen3-Coder-Next-MXFP4_MOE.gguf                   Qwen3-Coder-Next-1bit
+    gpt-oss-120b-MXFP4.gguf                           gpt-oss-120b-mxfp4-1bit
     Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf  Qwen3.5-122B-A10B-1bit (all three shards beside it)
 """
 import argparse
@@ -74,18 +80,31 @@ NEW_ROWS = {
     "Qwen3.5-122B-A10B-1bit": "Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf",
 }
 
-# Four of the ten are the same checkpoint as a row the catalogue already serves: the checkpoint string
-# is copied from that row rather than re-invented, so a quant directory or a shard set is named the way
-# the served row names it (`repo:Q4_K_M`, `repo:UD-Q4_K_XL`) instead of pinning a file inside it.
+# All ten are the same checkpoint as a row the catalogue already serves: checkpoint, mmproj, labels and
+# size are copied from that row rather than re-invented, so a quant directory or a shard set is named the
+# way the served row names it (`repo:Q4_K_M`, `repo:UD-Q4_K_XL`) instead of pinning a file inside it, and
+# no row can advertise a label its sibling does not or drop one it has.
 SIBLING = {
+    "Qwen3.5-27B-1bit": "Qwen3.5-27B-GGUF",
     "Qwen2.5-VL-3B-Instruct-1bit": "Qwen2.5-VL-3B-Instruct-GGUF",
     "Gemma-3-4b-it-1bit": "Gemma-3-4b-it-GGUF",
     "DeepSeek-Qwen3-8B-1bit": "DeepSeek-Qwen3-8B-GGUF",
+    "LFM2.5-8B-A1B-1bit": "LFM2.5-8B-A1B",
+    "LFM3-VL-2B-1bit": "LFM3-VL-2B-GGUF",
+    "Qwen3-Next-80B-A3B-Instruct-1bit": "Qwen3-Next-80B-A3B-Instruct-GGUF",
+    "Qwen3-Coder-Next-1bit": "Qwen3-Coder-Next-GGUF",
+    "gpt-oss-120b-mxfp4-1bit": "gpt-oss-120b-mxfp-GGUF",
     "Qwen3.5-122B-A10B-1bit": "Qwen3.5-122B-A10B-GGUF",
 }
 
 KINDS = {"chat", "embeddings", "reranking"}
-LABELS = {"chat", "reasoning", "tool-calling", "coding", "embeddings", "reranking", "vision", "mtp"}
+# every label the catalogue uses, sorted, so a row cannot carry one the catalogue does not know -- and a
+# served row that invents a new one fails `the catalogue's own label vocabulary is all in LABELS` below
+# instead of silently widening this set
+LABELS = {"3d", "audio-generation", "chat", "chat-transcription", "classification", "coding", "custom",
+          "dflash", "edit", "embeddings", "hot", "image", "image-to-video", "llamacpp", "mtp",
+          "on-demand", "realtime-transcription", "reasoning", "reranking", "systemone", "tool-calling",
+          "transcription", "tts", "upscaling", "video", "vision", "voice-design", "zero-shot"}
 
 failures = []
 skips = []
@@ -136,18 +155,26 @@ def static_checks(catalogue):
 
     diffs = []
     for mid, sibling in SIBLING.items():
-        mine = (one.get(mid) or {}).get("checkpoint")
-        theirs = (catalogue.get(sibling) or {}).get("checkpoint")
-        if theirs is None:
+        mine, theirs = one.get(mid), catalogue.get(sibling)
+        if not mine or not theirs:
             diffs.append("%s: no %s to copy" % (mid, sibling))
-        elif mine != theirs:
-            diffs.append("%s: %r vs %r" % (mid, mine, theirs))
-    check("a row that shares a checkpoint names it exactly as the served row does", not diffs, "; ".join(diffs))
+            continue
+        # the served row's own strings, field by field: a checkpoint renamed underneath a sibling, a
+        # dropped label and a moved size all surface here
+        for field in ("checkpoint", "mmproj", "labels", "size"):
+            if mine.get(field) != theirs.get(field):
+                diffs.append("%s.%s: %r vs %r" % (mid, field, mine.get(field), theirs.get(field)))
+    check("every engine#3741 row copies its served row's checkpoint, mmproj, labels and size",
+          not diffs, "; ".join(diffs))
 
     bad_lab = [k for k, v in one.items()
                if not isinstance(v.get("labels"), list) or not v["labels"]
                or not set(v["labels"]) & KINDS or set(v["labels"]) - LABELS]
     check("every onebit row names a kind and only known labels", not bad_lab, ", ".join(bad_lab))
+
+    used = sorted({l for r in catalogue.values() if isinstance(r, dict) for l in (r.get("labels") or [])})
+    unknown = [l for l in used if l not in LABELS]
+    check("the catalogue's own label vocabulary is all in LABELS", not unknown, ", ".join(unknown))
 
     bad_size = [k for k, v in one.items()
                 if not isinstance(v.get("size"), (int, float)) or v["size"] <= 0]
@@ -178,28 +205,38 @@ def smoke_dir_files(one, smoke_dir):
 def smoke(one, smoke_dir, llama):
     found = smoke_dir_files(one, smoke_dir)
     for mid, path in found.items():
-        name = "CPU smoke: %s" % mid
+        name = "CPU load check: %s" % mid
         if not path:
             skip(name, "no %s in %s" % (NEW_ROWS[mid], smoke_dir))
             continue
+        # one ceiling for a 3 GB file would call a 78 GB three-shard model "timed out" over a size that
+        # is the model, not the load: 300 s plus 40 s per GB leaves the small files the same budget
+        size = float((one.get(mid) or {}).get("size") or 0)
+        timeout = int(300 + 40 * size)
         # -c 4096: a 128k-trained model would otherwise size its KV cache from the file and the
-        # smoke would be measuring the box's RAM, not whether the checkpoint loads
+        # check would be measuring the box's RAM, not whether the checkpoint loads
         cmd = [llama, "-m", path, "-p", "The capital of France is", "-n", "8",
                "--temp", "0", "-s", "1", "-st", "-c", "4096"]
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
-            check(name, False, "timed out after 1800 s")
+            check(name, False, "timed out after %d s" % timeout)
             continue
         out = (r.stdout or "") + (r.stderr or "")
-        ok = r.returncode == 0 and "error" not in out.lower()[:4000]
+        low = out.lower()
+        # a working model can print the word "error" in its own text (a prompt echo, a warning), so this
+        # is the exit code plus llama.cpp's own failure lines, not a substring hunt over the transcript
+        broke = [m for m in ("failed to load", "error loading", "failed to allocate",
+                             "unknown model architecture", "error: unable to") if m in low]
+        ok = r.returncode == 0 and not broke
+        detail = "rc=%d%s" % (r.returncode, ("; " + ", ".join(broke)) if broke else "")
         tail = " ".join(out.split()[-12:]) if out else "(no output)"
-        check(name, ok, "rc=%d; ...%s" % (r.returncode, tail[-200:]))
+        check(name, ok, "%s; ...%s" % (detail, tail[-200:]))
 
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--smoke-dir", help="directory holding the ten files; enables the CPU smoke")
+    ap.add_argument("--smoke-dir", help="directory holding the files; enables the CPU load check")
     ap.add_argument("--llama", default="llama-cli", help="llama-cli to smoke with (default: from PATH)")
     ap.add_argument("--cli-binary", help="accepted for the CI matrix's shared arguments; unused")
     a = ap.parse_args(argv)
@@ -211,7 +248,7 @@ def main(argv):
 
     if not a.smoke_dir:
         for mid in NEW_ROWS:
-            skip("CPU smoke: %s" % mid, "no --smoke-dir (the files are 3-78 GB; see the docstring)")
+            skip("CPU load check: %s" % mid, "no --smoke-dir (the files are 3-78 GB; see the docstring)")
     elif not shutil.which(a.llama) and not os.path.exists(a.llama):
         check("the smoke binary exists", False, a.llama)
     else:

@@ -16,10 +16,12 @@ limitations under the License.
 -->
 # The onebit catalog, entry by entry
 
-`src/cpp/resources/server_models.json` carries 27 `onebit` entries: **22 proven on the HRX route** (the rows
-below, one per catalog entry), **1 added and not proven yet** (flint-40b-a2.5b — it loads and then its
-logits are all NaN, so the row has one named blocker in the engine: #1539, see the note below), and 4 NPU
-model directories (a separate route, added in #20). This page records how each HRX
+`src/cpp/resources/server_models.json` carries 37 `onebit` entries: **22 proven on the HRX route** (the rows
+below, one per catalog entry), **11 added and not proven yet** — flint-40b-a2.5b, which loads and then has
+all-NaN logits (one named blocker in the engine: #1539, see the note below), and the ten rows #75 adds for
+engine#3741 (they were never through the route; what blocks them and what was checked instead is in
+[Added to the catalog but not proven yet](#added-to-the-catalog-but-not-proven-yet)) — and 4 NPU model
+directories (a separate route, added in #20). This page records how each HRX
 entry was proven on Strix Halo, so a reader can tell an entry that runs from one that was only added.
 
 ## What "proven" means here
@@ -184,11 +186,43 @@ re-measured rows).
   another agent's compile, which the fleet's queue now serialises: the same models measured 45.2 / 48.5 /
   96.0 tok/s in the 22 Oct run and their 23 Oct re-run is what this table carries.
 
+## Added to the catalog but not proven yet
+
+engine#3741 added ten `onebit` rows for checkpoints that were offered only on upstream `llamacpp`. None of
+them has been through the protocol above, so none of them is proven — they are catalogued, which is a
+different claim.
+
+| row | checkpoint | what was checked | what blocks the proof |
+|---|---|---|---|
+| Qwen3.5-27B-1bit | `unsloth/Qwen3.5-27B-GGUF:UD-Q4_K_XL` | arch `qwen35` in the file header, in the fork's 177; `llama-cli` loads and answers on the CPU | no `lemonade load --onebit hrx`; 18.5 GB |
+| Qwen2.5-VL-3B-Instruct-1bit | `ggml-org/Qwen2.5-VL-3B-Instruct-GGUF:Q4_K_M` | arch `qwen2vl` read through the quant dir, registered; CPU load and reply | same; 3.27 GB |
+| Gemma-3-4b-it-1bit | `ggml-org/gemma-3-4b-it-GGUF:Q4_K_M` | arch `gemma3`; CPU load and reply | same; 3.34 GB |
+| DeepSeek-Qwen3-8B-1bit | `unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF:Q4_1` | arch `qwen3`; CPU load and reply | same; 5.25 GB |
+| LFM2.5-8B-A1B-1bit | `LiquidAI/LFM2.5-8B-A1B-GGUF:Q4_K_M` | arch `lfm2moe`; CPU load and reply | same; 5.16 GB |
+| LFM3-VL-2B-1bit | `LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M` | arch `lfm3`; CPU load and reply | same; 1.48 GB |
+| Qwen3-Next-80B-A3B-Instruct-1bit | `unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:UD-Q4_K_XL` | arch `qwen3next`; CPU load check **skipped** (46.1 GB) | same; 46.1 GB does not fit the box |
+| Qwen3-Coder-Next-1bit | `unsloth/Qwen3-Coder-Next-GGUF:Qwen3-Coder-Next-MXFP4_MOE.gguf` | arch `qwen3next`; CPU load check **skipped** (48.0 GB) | same; 48.0 GB |
+| gpt-oss-120b-mxfp4-1bit | `ggml-org/gpt-oss-120b-GGUF:gpt-oss-120b-MXFP4.gguf` | arch `gpt-oss`; CPU load check **skipped** (63.4 GB) | same; 63.4 GB |
+| Qwen3.5-122B-A10B-1bit | `unsloth/Qwen3.5-122B-A10B-GGUF:UD-Q4_K_XL` | arch `qwen35moe`; CPU load check **skipped** (77.9 GB with its 3 shards) | same; 77.9 GB |
+
+The blocker is one of disk and time, not a refusal: 272.4 GB across the ten, and the same free-disk floor that
+keeps the hot models below out of the catalog. "Checked" means two things only — the checkpoint's
+`general.architecture` read out of the GGUF header is one of the 177 strings the fork registers, and where
+the file was fetched, `llama-cli -m <file> -p "The capital of France is" -n 8 --temp 0 -s 1 -c 4096` exits 0
+(`test/test_onebit_catalogue_rows.py --smoke-dir DIR --llama PATH`). **Neither tells you the `onebit` route
+accepts the model**: strict placement is the default there, and a graph node the kernels cannot run refuses
+the load. That is exactly the refusal a proof would catch and this check cannot.
+
+To finish one: run the four steps above for the row, on a box with the row's file and room for it, and add
+the line to the table. `Qwen3-Coder-Next`, `gpt-oss-120b` and `Nemotron-3.5-Lightning-30B-A3B` are the
+three in the rule-out table below that are now catalogued but still unproven, so they are the ones whose
+result would move a reader's expectation most.
+
 ## Not in the catalog yet
 
 | model | why |
 |---|---|
-| Qwen3.6-35B-A3B, Gemma-4-26B-A4B-it, Gemma-4-31B-it, Qwen3.6-27B-MTP, Muse-Glimmer-30B, Nemotron-3.5-Lightning-30B-A3B, Qwen3-Coder-Next, gpt-oss-120b | Lemonade's hot models never proven on onebit: a download of 19-63 GB would break the box's free-disk floor. Not a known HRX refusal. |
+| Qwen3.6-35B-A3B, Gemma-4-26B-A4B-it, Gemma-4-31B-it, Qwen3.6-27B-MTP, Muse-Glimmer-30B, Nemotron-3.5-Lightning-30B-A3B, Qwen3-Coder-Next, gpt-oss-120b | Lemonade's hot models never proven on onebit: a download of 19-63 GB would break the box's free-disk floor. Not a known HRX refusal. Three of them (`Nemotron-3.5-Lightning-30B-A3B`, `Qwen3-Coder-Next`, `gpt-oss-120b`) are now catalogued as `onebit` rows by #75 and still unproven — see the section above. |
 | Gemma-4 MTP variants (separate draft file) | a onebit entry cannot carry a draft checkpoint; the engine drafts only from a model's own MTP head. |
 | vision through onebit | the backend passes no `mmproj`; vision models are catalogued text-only. |
 | NPU model directories (Qwen3-0.6B/1.7B/4B-NPU, Qwen3.6-35B-A3B-NPU) | the NPU route, added in #20 and proven there; out of scope for this page. |

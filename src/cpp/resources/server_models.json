@@ -4184,6 +4184,7 @@
         "recipe": "onebit",
         "labels": [
             "chat",
+            "reasoning",
             "vision"
         ],
         "size": 1.48,
@@ -4205,7 +4206,8 @@
         "labels": [
             "chat",
             "coding",
-            "tool-calling"
+            "tool-calling",
+            "hot"
         ],
         "size": 48.0,
         "suggested": false
@@ -4215,6 +4217,7 @@
         "recipe": "onebit",
         "labels": [
             "chat",
+            "hot",
             "reasoning",
             "tool-calling"
         ],
