@@ -30,6 +30,7 @@
 using lemon::backends::onebit::NpuLoadBackoff;
 using lemon::backends::onebit::npu_load_backoff_delay;
 using lemon::backends::onebit::npu_load_backoff_give_up;
+using lemon::backends::onebit::npu_gguf_refusal;
 using lemon::backends::onebit::npu_load_backoff_more;
 using lemon::backends::onebit::npu_start_action;
 using lemon::backends::onebit::NpuStartAction;
@@ -129,6 +130,21 @@ int main() {
           why.find("serve exited before it was ready") != std::string::npos);
     check("the give-up line says what fixes a dead array",
           why.find("modprobe -r amdxdna") != std::string::npos);
+
+    // engine#3958: a GGUF entry asked for the NPU is refused with the real reason, before any child or retry.
+    check("a GGUF on the NPU is refused",
+          npu_gguf_refusal("Qwen3-4B-Instruct-2507-1bit", "/models/qwen3-4b-q4_k_m.gguf", "npu").find(
+              "is a GGUF") != std::string::npos);
+    const std::string r = npu_gguf_refusal("Qwen3-4B-Instruct-2507-1bit", "/models/qwen3.gguf", "npu");
+    check("the refusal says what to do instead",
+          r.find("-NPU build") != std::string::npos && r.find("onebit_backend=hrx") != std::string::npos);
+    check("the refusal does not blame the driver", r.find("modprobe") == std::string::npos);
+    check("the same GGUF on HRX is allowed",
+          npu_gguf_refusal("m", "/models/qwen3.gguf", "hrx").empty());
+    check("an NPU pack directory is not a GGUF refusal",
+          npu_gguf_refusal("m", "/models/Qwen3-0.6B-NPU-1bit", "npu").empty());
+    check("auto is left to the engine",
+          npu_gguf_refusal("m", "/models/qwen3.gguf", "auto").empty());
 
     if (failures == 0) {
         std::printf("\nAll npu_load_backoff tests passed\n");

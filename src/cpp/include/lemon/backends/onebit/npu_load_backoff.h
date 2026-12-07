@@ -87,6 +87,21 @@ inline std::string npu_load_backoff_give_up(const std::string& detail, int attem
            "(modprobe -r amdxdna && modprobe amdxdna)";
 }
 
+// A GGUF entry asked to run on the NPU. On a release the NPU serves Q4NX packs, so `1bit serve` would try a
+// GGUF->Q4NX repack, find no converter (`GGUF repack failed (rc=1)`), and the load would retry seven times before
+// handing the operator "the driver needs a reload" — which is not what is wrong (engine#3958). Refusing here, with
+// the reason and the two ways out, costs no child process and no retry. Named and pure so it is asserted without a
+// device; an NPU pack directory never ends in `.gguf`, so `is_npu_model_path()` checkpoints pass through.
+inline std::string npu_gguf_refusal(const std::string& model_name, const std::string& model,
+                                    const std::string& device) {
+    if (device != "npu") return std::string();
+    const std::string ext = ".gguf";
+    if (model.size() < ext.size() || model.compare(model.size() - ext.size(), ext.size(), ext) != 0)
+        return std::string();
+    return "'" + model_name + "' is a GGUF; on a release the NPU serves Q4NX packs, and this model is not one: use the "
+           "-NPU build of it, or onebit_backend=hrx for this one";
+}
+
 }  // namespace onebit
 }  // namespace backends
 }  // namespace lemon
