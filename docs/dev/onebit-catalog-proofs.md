@@ -16,12 +16,14 @@ limitations under the License.
 -->
 # The onebit catalog, entry by entry
 
-`src/cpp/resources/server_models.json` carries 37 `onebit` entries: **22 proven on the HRX route** (the rows
-below, one per catalog entry), **11 added and not proven yet** — flint-40b-a2.5b, which loads and then has
-all-NaN logits (one named blocker in the engine: #1539, see the note below), and the ten rows #75 adds for
-engine#3741 (they were never through the route; what blocks them and what was checked instead is in
-[Added to the catalog but not proven yet](#added-to-the-catalog-but-not-proven-yet)) — and 4 NPU model
-directories (a separate route, added in #20). This page records how each HRX
+`src/cpp/resources/server_models.json` carries 38 `onebit` entries: **22 proven on the HRX route** (the rows
+below, one per catalog entry), **12 added and not proven yet** — flint-40b-a2.5b, which loads and then has
+all-NaN logits (one named blocker in the engine: #1539, see the note below); `Inkling-2-Mini-1bit`, which is
+in the catalogue and has no proof recorded on this page (it predates this PR: the page said 27 against a file
+of 28, so it was the gap then too, and this page cannot say whether it was proven elsewhere); and the ten
+rows #75 adds for engine#3741 (they were never through the route; what blocks them and what was checked
+instead is in [Added to the catalog but not proven yet](#added-to-the-catalog-but-not-proven-yet)) — and 4
+NPU model directories (a separate route, added in #20). This page records how each HRX
 entry was proven on Strix Halo, so a reader can tell an entry that runs from one that was only added.
 
 ## What "proven" means here
@@ -214,15 +216,15 @@ accepts the model**: strict placement is the default there, and a graph node the
 the load. That is exactly the refusal a proof would catch and this check cannot.
 
 To finish one: run the four steps above for the row, on a box with the row's file and room for it, and add
-the line to the table. `Qwen3-Coder-Next`, `gpt-oss-120b` and `Nemotron-3.5-Lightning-30B-A3B` are the
-three in the rule-out table below that are now catalogued but still unproven, so they are the ones whose
-result would move a reader's expectation most.
+the line to the table. `Qwen3-Coder-Next` and `gpt-oss-120b` are the two rows in the rule-out table below
+that this PR catalogues while leaving unproven, so they are the ones whose result would move a reader's
+expectation most.
 
 ## Not in the catalog yet
 
 | model | why |
 |---|---|
-| Qwen3.6-35B-A3B, Gemma-4-26B-A4B-it, Gemma-4-31B-it, Qwen3.6-27B-MTP, Muse-Glimmer-30B, Nemotron-3.5-Lightning-30B-A3B, Qwen3-Coder-Next, gpt-oss-120b | Lemonade's hot models never proven on onebit: a download of 19-63 GB would break the box's free-disk floor. Not a known HRX refusal. Three of them (`Nemotron-3.5-Lightning-30B-A3B`, `Qwen3-Coder-Next`, `gpt-oss-120b`) are now catalogued as `onebit` rows by #75 and still unproven — see the section above. |
+| Qwen3.6-35B-A3B, Gemma-4-26B-A4B-it, Gemma-4-31B-it, Qwen3.6-27B-MTP, Muse-Glimmer-30B, Nemotron-3.5-Lightning-30B-A3B, Qwen3-Coder-Next, gpt-oss-120b | Lemonade's hot models never proven on onebit: a download of 19-63 GB would break the box's free-disk floor. Not a known HRX refusal. Two of them (`Qwen3-Coder-Next`, `gpt-oss-120b`) are now catalogued as `onebit` rows by #75 and still unproven — see the section above; `Nemotron-3.5-Lightning-30B-A3B` stays here, it has no `onebit` row. |
 | Gemma-4 MTP variants (separate draft file) | a onebit entry cannot carry a draft checkpoint; the engine drafts only from a model's own MTP head. |
 | vision through onebit | the backend passes no `mmproj`; vision models are catalogued text-only. |
 | NPU model directories (Qwen3-0.6B/1.7B/4B-NPU, Qwen3.6-35B-A3B-NPU) | the NPU route, added in #20 and proven there; out of scope for this page. |
