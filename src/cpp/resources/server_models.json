@@ -4124,5 +4124,113 @@
         ],
         "size": 25.1,
         "suggested": true
+    },
+    "Qwen3.5-27B-1bit": {
+        "checkpoint": "unsloth/Qwen3.5-27B-GGUF:Qwen3.5-27B-UD-Q4_K_XL.gguf",
+        "mmproj": "mmproj-F16.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "vision",
+            "tool-calling"
+        ],
+        "size": 18.5,
+        "suggested": false
+    },
+    "Qwen2.5-VL-3B-Instruct-1bit": {
+        "checkpoint": "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF:Q4_K_M",
+        "mmproj": "mmproj-Qwen2.5-VL-3B-Instruct-f16.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "vision"
+        ],
+        "size": 3.27,
+        "suggested": false
+    },
+    "Gemma-3-4b-it-1bit": {
+        "checkpoint": "ggml-org/gemma-3-4b-it-GGUF:Q4_K_M",
+        "mmproj": "mmproj-model-f16.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "vision"
+        ],
+        "size": 3.34,
+        "suggested": false
+    },
+    "DeepSeek-Qwen3-8B-1bit": {
+        "checkpoint": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF:Q4_1",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "reasoning"
+        ],
+        "size": 5.25,
+        "suggested": false
+    },
+    "LFM2.5-8B-A1B-1bit": {
+        "checkpoint": "LiquidAI/LFM2.5-8B-A1B-GGUF:LFM2.5-8B-A1B-Q4_K_M.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat"
+        ],
+        "size": 5.16,
+        "suggested": false
+    },
+    "LFM3-VL-2B-1bit": {
+        "checkpoint": "LiquidAI/LFM3-VL-2B-GGUF:LFM3-VL-2B-Q4_K_M.gguf",
+        "mmproj": "mmproj-LFM3-VL-2B-F16.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "vision"
+        ],
+        "size": 1.48,
+        "suggested": false
+    },
+    "Qwen3-Next-80B-A3B-Instruct-1bit": {
+        "checkpoint": "unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:Qwen3-Next-80B-A3B-Instruct-UD-Q4_K_XL.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "tool-calling"
+        ],
+        "size": 46.1,
+        "suggested": false
+    },
+    "Qwen3-Coder-Next-1bit": {
+        "checkpoint": "unsloth/Qwen3-Coder-Next-GGUF:Qwen3-Coder-Next-MXFP4_MOE.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "coding",
+            "tool-calling"
+        ],
+        "size": 48.0,
+        "suggested": false
+    },
+    "gpt-oss-120b-mxfp4-1bit": {
+        "checkpoint": "ggml-org/gpt-oss-120b-GGUF:gpt-oss-120b-MXFP4.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "reasoning",
+            "tool-calling"
+        ],
+        "size": 63.4,
+        "suggested": false
+    },
+    "Qwen3.5-122B-A10B-1bit": {
+        "checkpoint": "unsloth/Qwen3.5-122B-A10B-GGUF:UD-Q4_K_XL",
+        "mmproj": "mmproj-F16.gguf",
+        "recipe": "onebit",
+        "labels": [
+            "chat",
+            "vision",
+            "tool-calling"
+        ],
+        "size": 77.9,
+        "suggested": false
     }
 }

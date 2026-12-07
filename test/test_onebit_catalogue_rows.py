@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+# Copyright 2026 bong-water-water-bong
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""The catalogue rows engine#3741 adds, plus a CPU smoke for each one.
+
+`src/cpp/resources/server_models.json` is the model list the appliance serves. The `onebit` rows are
+ours: a checkpoint our engine loads, not someone else's backend. engine#3741 asked for the ten most
+downloaded catalogue GGUFs that were offered only on upstream `llamacpp` and whose architecture our
+llama.cpp already registers. The rows were picked by, in order: keep `llamacpp` rows only; keep the ones
+whose GGUF `general.architecture` the fork registers (read from the file header, not guessed); drop the
+families that already have a row on a route we own (`loom`, `ryzenai-llm`, `llamacpp-hrx`, `rocmfpx`,
+`onebit`); drop the any-to-any models, whose audio tower is not a route we serve; one row per model where
+two catalogue entries share a checkpoint (gpt-oss-120b); then rank by Hugging Face 30-day downloads. This
+test pins two things:
+
+  1. **the rows are there and well formed** -- our naming, a `repo` or `repo:variant` checkpoint, a
+     kind label, a size, `suggested` unset (nothing is advertised as a sweet spot without a measured
+     ladder at the 95 % same-top-1 bar, engine rule);
+  2. **each one loads and answers on the CPU** -- opt-in, because the files are 3 GB to 78 GB and CI has
+     neither the disk nor the bandwidth:
+
+         python3 test/test_onebit_catalogue_rows.py \\
+             --smoke-dir ~/models/3741 --llama build/bin/llama-cli
+
+     Without --smoke-dir the smoke rows print SKIP with the reason, so a plain run is a catalogue check
+     and a run with a directory of the ten files is the real proof.
+
+The ten files the rows name (basename in --smoke-dir):
+
+    Qwen3.5-27B-UD-Q4_K_XL.gguf                    Qwen3.5-27B-1bit
+    Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf             Qwen2.5-VL-3B-Instruct-1bit
+    gemma-3-4b-it-Q4_K_M.gguf                      Gemma-3-4b-it-1bit
+    DeepSeek-R1-0528-Qwen3-8B-Q4_1.gguf            DeepSeek-Qwen3-8B-1bit
+    LFM2.5-8B-A1B-Q4_K_M.gguf                      LFM2.5-8B-A1B-1bit
+    Qwen3-30B-A3B-Q4_0.gguf                        Qwen3-30B-A3B-1bit
+    Qwen3-Next-80B-A3B-Instruct-UD-Q4_K_XL.gguf    Qwen3-Next-80B-A3B-Instruct-1bit
+    Qwen3-Coder-Next-MXFP4_MOE.gguf                Qwen3-Coder-Next-1bit
+    gpt-oss-120b-MXFP4.gguf                        gpt-oss-120b-mxfp4-1bit
+    Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf  Qwen3.5-122B-A10B-1bit (all three shards beside it)
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CATALOGUE = os.path.join(HERE, "..", "src", "cpp", "resources", "server_models.json")
+
+# engine#3741: id -> the file the row's checkpoint resolves to (basename, as it lands in --smoke-dir)
+NEW_ROWS = {
+    "Qwen3.5-27B-1bit": "Qwen3.5-27B-UD-Q4_K_XL.gguf",
+    "Qwen2.5-VL-3B-Instruct-1bit": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+    "Gemma-3-4b-it-1bit": "gemma-3-4b-it-Q4_K_M.gguf",
+    "DeepSeek-Qwen3-8B-1bit": "DeepSeek-R1-0528-Qwen3-8B-Q4_1.gguf",
+    "LFM2.5-8B-A1B-1bit": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+    "LFM3-VL-2B-1bit": "LFM3-VL-2B-Q4_K_M.gguf",
+    "Qwen3-Next-80B-A3B-Instruct-1bit": "Qwen3-Next-80B-A3B-Instruct-UD-Q4_K_XL.gguf",
+    "Qwen3-Coder-Next-1bit": "Qwen3-Coder-Next-MXFP4_MOE.gguf",
+    "gpt-oss-120b-mxfp4-1bit": "gpt-oss-120b-MXFP4.gguf",
+    "Qwen3.5-122B-A10B-1bit": "Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf",
+}
+
+# Four of the ten are the same checkpoint as a row the catalogue already serves: the checkpoint string
+# is copied from that row rather than re-invented, so a quant directory or a shard set is named the way
+# the served row names it (`repo:Q4_K_M`, `repo:UD-Q4_K_XL`) instead of pinning a file inside it.
+SIBLING = {
+    "Qwen2.5-VL-3B-Instruct-1bit": "Qwen2.5-VL-3B-Instruct-GGUF",
+    "Gemma-3-4b-it-1bit": "Gemma-3-4b-it-GGUF",
+    "DeepSeek-Qwen3-8B-1bit": "DeepSeek-Qwen3-8B-GGUF",
+    "Qwen3.5-122B-A10B-1bit": "Qwen3.5-122B-A10B-GGUF",
+}
+
+KINDS = {"chat", "embeddings", "reranking"}
+LABELS = {"chat", "reasoning", "tool-calling", "coding", "embeddings", "reranking", "vision", "mtp"}
+
+failures = []
+skips = []
+
+
+def check(name, ok, detail=""):
+    print("[%s] %s%s" % ("PASS" if ok else "FAIL", name, (" -- " + detail) if detail and not ok else ""))
+    if not ok:
+        failures.append(name)
+
+
+def skip(name, why):
+    print("[SKIP] %s -- %s" % (name, why))
+    skips.append(name)
+
+
+def rows(catalogue):
+    return {k: v for k, v in catalogue.items()
+            if isinstance(v, dict) and v.get("recipe") == "onebit"}
+
+
+def static_checks(catalogue):
+    one = rows(catalogue)
+    check("the catalogue holds onebit rows at all", bool(one), "%d" % len(one))
+    missing = [k for k in NEW_ROWS if k not in one]
+    check("every engine#3741 row is in the catalogue", not missing, ", ".join(missing))
+
+    # only this PR's rows: `flint-40b-a2.5b` predates the -1bit rule and is not renamed here
+    bad_name = [k for k in NEW_ROWS if not k.endswith("-1bit")]
+    check("every engine#3741 row is named -1bit", not bad_name, ", ".join(bad_name))
+
+    bad_ck = []
+    for k, v in one.items():
+        ck = v.get("checkpoint")
+        if ck is None and isinstance(v.get("checkpoints"), dict):
+            ck = v["checkpoints"].get("main")
+        if not isinstance(ck, str) or " " in ck:
+            bad_ck.append(k)
+            continue
+        repo, _, variant = ck.partition(":")
+        if repo.count("/") != 1 or not all(repo.split("/")):
+            bad_ck.append(k)
+        if variant and not variant.lower().endswith(".gguf") and k in NEW_ROWS and k not in SIBLING:
+            # a quant tag is allowed upstream (`Q4_K_M`), but one we write names the file -- unless the
+            # row copies a served sibling's string, which is checked below
+            bad_ck.append(k)
+    check("every onebit checkpoint is a repo or repo:variant", not bad_ck, ", ".join(bad_ck))
+
+    diffs = []
+    for mid, sibling in SIBLING.items():
+        mine = (one.get(mid) or {}).get("checkpoint")
+        theirs = (catalogue.get(sibling) or {}).get("checkpoint")
+        if theirs is None:
+            diffs.append("%s: no %s to copy" % (mid, sibling))
+        elif mine != theirs:
+            diffs.append("%s: %r vs %r" % (mid, mine, theirs))
+    check("a row that shares a checkpoint names it exactly as the served row does", not diffs, "; ".join(diffs))
+
+    bad_lab = [k for k, v in one.items()
+               if not isinstance(v.get("labels"), list) or not v["labels"]
+               or not set(v["labels"]) & KINDS or set(v["labels"]) - LABELS]
+    check("every onebit row names a kind and only known labels", not bad_lab, ", ".join(bad_lab))
+
+    bad_size = [k for k, v in one.items()
+                if not isinstance(v.get("size"), (int, float)) or v["size"] <= 0]
+    check("every onebit row has a positive size in GB", not bad_size, ", ".join(bad_size))
+
+    suggested = [k for k in NEW_ROWS if one.get(k, {}).get("suggested")]
+    check("no engine#3741 row claims `suggested` without a measured ladder", not suggested, ", ".join(suggested))
+
+    cks = [one[k]["checkpoint"] for k in NEW_ROWS if k in one]
+    dups = sorted({c for c in cks if cks.count(c) > 1})
+    check("the engine#3741 rows point at ten different files", not dups, ", ".join(dups))
+
+
+def smoke_dir_files(one, smoke_dir):
+    """The files each new row's checkpoint resolves to, the first shard for a sharded file."""
+    found = {}
+    for mid, base in NEW_ROWS.items():
+        p = os.path.join(smoke_dir, base)
+        found[mid] = p if os.path.exists(p) else None
+        ck = one.get(mid, {}).get("checkpoint", "")
+        want = ck.partition(":")[2]
+        if want and want.lower().endswith(".gguf") and want.rsplit("/", 1)[-1] != base:
+            check("%s: the test's file name matches the row" % mid, False,
+                  "%r vs %r" % (base, want.rsplit("/", 1)[-1]))
+    return found
+
+
+def smoke(one, smoke_dir, llama):
+    found = smoke_dir_files(one, smoke_dir)
+    for mid, path in found.items():
+        name = "CPU smoke: %s" % mid
+        if not path:
+            skip(name, "no %s in %s" % (NEW_ROWS[mid], smoke_dir))
+            continue
+        # -c 4096: a 128k-trained model would otherwise size its KV cache from the file and the
+        # smoke would be measuring the box's RAM, not whether the checkpoint loads
+        cmd = [llama, "-m", path, "-p", "The capital of France is", "-n", "8",
+               "--temp", "0", "-s", "1", "-st", "-c", "4096"]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+        except subprocess.TimeoutExpired:
+            check(name, False, "timed out after 1800 s")
+            continue
+        out = (r.stdout or "") + (r.stderr or "")
+        ok = r.returncode == 0 and "error" not in out.lower()[:4000]
+        tail = " ".join(out.split()[-12:]) if out else "(no output)"
+        check(name, ok, "rc=%d; ...%s" % (r.returncode, tail[-200:]))
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--smoke-dir", help="directory holding the ten files; enables the CPU smoke")
+    ap.add_argument("--llama", default="llama-cli", help="llama-cli to smoke with (default: from PATH)")
+    ap.add_argument("--cli-binary", help="accepted for the CI matrix's shared arguments; unused")
+    a = ap.parse_args(argv)
+
+    with open(CATALOGUE, encoding="utf-8") as f:
+        catalogue = json.load(f)
+    one = rows(catalogue)
+    static_checks(catalogue)
+
+    if not a.smoke_dir:
+        for mid in NEW_ROWS:
+            skip("CPU smoke: %s" % mid, "no --smoke-dir (the files are 3-78 GB; see the docstring)")
+    elif not shutil.which(a.llama) and not os.path.exists(a.llama):
+        check("the smoke binary exists", False, a.llama)
+    else:
+        smoke(one, a.smoke_dir, a.llama)
+
+    print("\n%d checks failed, %d skipped, %d onebit rows"
+          % (len(failures), len(skips), len(one)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
