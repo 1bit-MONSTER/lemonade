@@ -265,6 +265,10 @@ void OnebitServer::load(const std::string& model_name,
     // checkpoint can run on is a property of the checkpoint, so a caller asking for another one is corrected
     // here, with the reason in the log, instead of being handed to the engine to refuse.
     const bool npu_pack = onebit::is_npu_model_path(model);
+    // A GGUF on the NPU is refused before anything starts: the repack cannot work on a release, and the retry
+    // loop would end in a driver hint that is not the problem (engine#3958).
+    if (const std::string why = onebit::npu_gguf_refusal(model_name, model, device); !why.empty())
+        throw std::runtime_error(why);
     if (npu_pack && device != "npu") {
         LOG(WARNING, "1bit") << "'" << model_name << "' is an NPU model directory; it cannot run on '" << device
                              << "', so this load uses npu" << std::endl;
