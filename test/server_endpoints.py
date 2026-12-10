@@ -7254,8 +7254,10 @@ class EndpointTests(ServerTestBase):
             ggufs=[shard1, shard2], gguf_sizes={shard2: shard2_bytes}
         ) as extra_dir:
             shard1_bytes = os.path.getsize(os.path.join(extra_dir, *shard1.split("/")))
-            expected_gb = (shard1_bytes + shard2_bytes) / (1024**3)
-            shard1_only_gb = shard1_bytes / (1024**3)
+            # ModelInfo::size is decimal GB (lemon/model_size.h: kBytesPerGigabyte),
+            # the unit tools/model_sizes.py writes the catalogue rows in.
+            expected_gb = (shard1_bytes + shard2_bytes) / 1e9
+            shard1_only_gb = shard1_bytes / 1e9
 
             self.assertExtraModelsListed(extra_dir, {folder: f"{folder}/"})
 
