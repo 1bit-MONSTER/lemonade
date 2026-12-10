@@ -25,6 +25,7 @@ public:
 
 namespace hrx {
 std::vector<std::string> build_server_argv(const std::string& gguf_path,
+                                           const std::string& mmproj_path,
                                            int ctx_size,
                                            int port,
                                            const std::string& hrx_args);
