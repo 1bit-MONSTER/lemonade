@@ -4302,6 +4302,13 @@ if(BUILD_TESTING AND EXISTS "${_ANTHROPIC_ERROR_TEST_SRC}")
     add_cpp_ci_test(AnthropicErrorTest CI ON COMMAND test_anthropic_error)
 endif()
 
+set(_OPTION_REJECTION_TEST_SRC "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_option_rejection.cpp")
+if(BUILD_TESTING AND EXISTS "${_OPTION_REJECTION_TEST_SRC}")
+    add_executable(test_option_rejection test/cpp/test_option_rejection.cpp)
+    target_link_libraries(test_option_rejection PRIVATE lemonade-server-core)
+    add_cpp_ci_test(OptionRejectionTest CI ON COMMAND test_option_rejection)
+endif()
+
 set(_OLLAMA_OUTPUT_TEST_SRC "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_ollama_output.cpp")
 if(BUILD_TESTING AND EXISTS "${_OLLAMA_OUTPUT_TEST_SRC}")
     add_executable(test_ollama_output test/cpp/test_ollama_output.cpp)

@@ -138,8 +138,12 @@ public:
                 for (const auto& [key, value] : body.items()) {
                     if (key == kModelName.name) continue;
                     if (!allowed.count(key)) {
-                        write_plain_error(r, kUnknownOption, "Unknown option '" + key +
-                                          "' for recipe '" + info.recipe + "'");
+                        // ctx_size has its own answer for a recipe that cannot take it:
+                        // "unknown option" would hide why the value cannot be honoured.
+                        write_plain_error(r, kUnknownOption,
+                                          key == model_options::kCtxSize.name
+                                              ? ctx_size_fixed_message(info.recipe, info.max_context_window)
+                                              : "Unknown option '" + key + "' for recipe '" + info.recipe + "'");
                         return false;
                     }
                     if (is_live_process_option(key)) {
