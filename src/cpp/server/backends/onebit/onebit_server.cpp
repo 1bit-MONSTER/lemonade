@@ -82,9 +82,12 @@ public:
     InstallCheck check_install(const std::string&, bool) const override {
         const std::string bin = onebit::resolve_binary();
         bool found = false;
-        if (bin.find('/') != std::string::npos) {
+        if (std::filesystem::path(bin).has_parent_path()) {
             std::error_code ec;
-            found = std::filesystem::is_regular_file(bin, ec) && ::access(bin.c_str(), X_OK) == 0;
+            found = std::filesystem::is_regular_file(bin, ec);
+#ifndef _WIN32
+            found = found && ::access(bin.c_str(), X_OK) == 0;
+#endif
         } else {
             found = !utils::find_executable_in_path(bin).empty();
         }
