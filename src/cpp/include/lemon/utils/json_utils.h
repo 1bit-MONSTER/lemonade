@@ -45,6 +45,15 @@ public:
         return default_value;
     }
 
+    // Replace bytes that are not valid UTF-8 with U+FFFD, in place, for every string in
+    // the value (root included). nlohmann::json refuses to serialize such a string at all
+    // (type_error.316), and the strings in a status object can come from the OS: a Windows
+    // path or a localized message is in the ANSI code page, not UTF-8.
+    static void sanitize_strings(json& value);
+
+    // The same conversion for one string, used where a value is built by hand.
+    static std::string sanitize_string(const std::string& text);
+
     // Encode binary data to base64 string
     static std::string base64_encode(const std::string& input);
 
