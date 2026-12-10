@@ -12,7 +12,6 @@
 #include "lemon/utils/process_manager.h"
 #include "lemon/utils/path_utils.h"
 #include <set>
-#include <unistd.h>
 
 #include <lemon/utils/aixlog.hpp>
 
