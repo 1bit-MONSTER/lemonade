@@ -2886,7 +2886,10 @@ if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_load_call
         ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/include
         ${CMAKE_CURRENT_BINARY_DIR}/include
     )
-    target_link_libraries(test_load_caller PRIVATE httplib)
+    # lemonade-httplib, not httplib: the target only exists on the bundled path, while an image with
+    # system cpp-httplib (the CI container has 0.26.0) turns the bare name into -lhttplib and the link
+    # fails; lemonade-httplib carries the include dirs and whatever TLS/thread libraries were detected.
+    target_link_libraries(test_load_caller PRIVATE lemonade-httplib)
     include(CTest)
     add_cpp_ci_test(LoadCallerTest CI ON COMMAND test_load_caller)
 endif()
