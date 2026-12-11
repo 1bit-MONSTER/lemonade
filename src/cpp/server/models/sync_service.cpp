@@ -4,6 +4,7 @@
 #include <lemon/models/store.h>
 #include <lemon/runtime_config.h>
 #include <lemon/utils/aixlog.hpp>
+#include <lemon/utils/json_utils.h>
 
 #include <algorithm>
 #include <utility>
@@ -81,7 +82,7 @@ json SyncService::sync(const std::vector<std::string>& target_models, bool dry_r
 
         json status_info = status();
         bool running = status_info.value("already_in_progress", false);
-        return json{
+        json result{
             {"status", running ? "in_progress" : (failed_models.empty() ? "success" : "failed")},
             {"dry_run", true},
             {"already_in_progress", running},
@@ -93,6 +94,8 @@ json SyncService::sync(const std::vector<std::string>& target_models, bool dry_r
             {"models_up_to_date", models_up_to_date},
             {"failed_models", failed_models}
         };
+        utils::JsonUtils::sanitize_strings(result);
+        return result;
     }
 
     const Enqueued enqueue_res = enqueue(target_models, attach_if_running);
@@ -198,6 +201,10 @@ json SyncService::status_locked() const {
             {"percent", state_.percent}
         };
     }
+    // Model names, file paths and error text reach this object from the OS and from
+    // backends, so a non-UTF-8 byte (a Windows path in the ANSI code page, a localized
+    // message) would make the route's dump() throw instead of answering.
+    utils::JsonUtils::sanitize_strings(j);
     return j;
 }
 
