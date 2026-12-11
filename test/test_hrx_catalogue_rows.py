@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# Copyright 2026 bong-water-water-bong
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""The llamacpp-hrx rows engine#3741 adds for models that were offered only on upstream `llamacpp`.
+
+Each row serves a model on our HRX route that, before it, had no `llamacpp-hrx` row in the catalogue. The
+quant rule (engine#3741): Q4_K_M from the official repo, else from unsloth; the nearest unsloth file where no
+plain Q4_K_M exists, named in `docs/dev/hrx-catalog-proofs.md`. Each row's file is pinned there by revision
+and sha256, together with the served-model check that proved it on Strix Halo.
+
+This test pins, offline:
+  1. every row is present, recipe `llamacpp-hrx`, `repo:file.gguf` checkpoint exactly as proven;
+  2. the row has its upstream `llamacpp` sibling, and copies only labels the HRX route serves (no `vision`
+     while the row carries no `mmproj`; no `mtp` while draft-mtp faults on the pinned HRX build);
+  3. the proofs page names the row, its revision and its sha256.
+
+    python3 test/test_hrx_catalogue_rows.py
+"""
+
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CATALOGUE = os.path.join(HERE, "..", "src", "cpp", "resources", "server_models.json")
+PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
+
+# row -> (llamacpp sibling, checkpoint, revision, sha256)
+ROWS = {
+    "Qwen3-8B-HRX": (
+        "Qwen3-8B-GGUF",
+        "Qwen/Qwen3-8B-GGUF:Qwen3-8B-Q4_K_M.gguf",
+        "7c41481f57cb95916b40956ab2f0b139b296d974",
+        "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+    ),
+    "Qwen3.5-4B-MTP-HRX": (
+        "Qwen3.5-4B-MTP-GGUF",
+        "unsloth/Qwen3.5-4B-MTP-GGUF:Qwen3.5-4B-Q4_K_M.gguf",
+        "86835bf9949e4d14d6860f7910b1340ad4f271a9",
+        "3874209241c9a397e2f62cd3f70f80fd2dfbf0dfccb6838416bdb48a714e8630",
+    ),
+    "MiniCPM-o-4.5-HRX": (
+        "MiniCPM-o-4.5-Vision-GGUF",
+        "openbmb/MiniCPM-o-4_5-gguf:MiniCPM-o-4_5-Q4_K_M.gguf",
+        "47eeee5b877167846601d816a192f9a2ee62fc25",
+        "1237a97ee081b8abebc47aa7dad565701e8f5f904cdc92f6723ac4281bbc0932",
+    ),
+    "MiniCPM-o-2.6-HRX": (
+        "MiniCPM-o-2.6-Vision-GGUF",
+        "openbmb/MiniCPM-o-2_6-gguf:Model-7.6B-Q4_K_M.gguf",
+        "4659f57732eddf7996cdafbd1a646c1db5ff1084",
+        "4f635fc0c0bb88d50ccd9cf1f1e5892b5cb085ff88fe0d8e1148fd9a8a836bc2",
+    ),
+}
+
+failures = []
+
+
+def check(name, ok, detail=""):
+    print(
+        "[%s] %s%s"
+        % (
+            "PASS" if ok else "FAIL",
+            name,
+            (" -- " + detail) if detail and not ok else "",
+        )
+    )
+    if not ok:
+        failures.append(name)
+
+
+def main():
+    cat = json.load(open(CATALOGUE))
+    proofs = open(PROOFS).read()
+    for row, (sib, ckpt, rev, sha) in ROWS.items():
+        e = cat.get(row)
+        check(row + " present", e is not None)
+        if e is None:
+            continue
+        check(row + " recipe", e.get("recipe") == "llamacpp-hrx", e.get("recipe"))
+        check(
+            row + " checkpoint",
+            e.get("checkpoint") == ckpt,
+            "%s != %s" % (e.get("checkpoint"), ckpt),
+        )
+        check(row + " size", isinstance(e.get("size"), (int, float)) and e["size"] > 0)
+        s = cat.get(sib)
+        check(row + " sibling " + sib, s is not None and s.get("recipe") == "llamacpp")
+        if s is not None:
+            extra = set(e.get("labels", [])) - set(s.get("labels", []))
+            check(
+                row + " labels from sibling",
+                not extra,
+                "not on the sibling: %s" % sorted(extra),
+            )
+        if "mmproj" not in e:
+            check(
+                row + " no vision label without mmproj",
+                "vision" not in e.get("labels", []),
+            )
+        check(row + " no mtp label", "mtp" not in e.get("labels", []))
+        check(row + " not suggested", e.get("suggested") is False)
+        check(row + " proof row", ("| " + row + " |") in proofs)
+        check(row + " revision pinned", rev in proofs)
+        check(row + " sha256 pinned", sha in proofs)
+    print("%d checks failed, %d rows" % (len(failures), len(ROWS)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
