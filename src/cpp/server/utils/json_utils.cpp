@@ -180,9 +180,17 @@ void JsonUtils::sanitize_strings(json& value) {
         return;
     }
     if (value.is_object()) {
+        // Keys are data too: `sync` status maps are keyed by model name, and a name
+        // that came from a CP1250 path is bytes, not UTF-8. Rebuild instead of walking
+        // in place, because sanitising a key moves the entry. Two keys that collapse
+        // onto the same sanitised name keep the later one, which is what a status
+        // object wants (one entry per model, last write wins).
+        json rebuilt = json::object();
         for (auto it = value.begin(); it != value.end(); ++it) {
             sanitize_strings(it.value());
+            rebuilt[sanitize_string(it.key())] = it.value();
         }
+        value = std::move(rebuilt);
     }
 }
 

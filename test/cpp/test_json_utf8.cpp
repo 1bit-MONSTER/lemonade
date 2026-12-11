@@ -1,6 +1,7 @@
 #include "lemon/utils/json_utils.h"
 
 #include <cstdio>
+#include <map>
 #include <string>
 
 using lemon::utils::JsonUtils;
@@ -76,6 +77,36 @@ void test_nested_values_and_arrays() {
     check(status["progress"]["bytes_total"].get<int>() == 10, "numbers are untouched");
 }
 
+void test_object_keys_are_sanitized() {
+    // `SyncService::status_locked()` puts a std::map<std::string,std::string> under
+    // "failed_models", so nlohmann makes the model names object *keys*. A name that
+    // came from a CP1250 path is the case the whole fix exists for.
+    std::map<std::string, std::string> failed{{"Bielik-" + std::string(1, static_cast<char>(0xBF)) + "-GGUF",
+                                               "download failed"}};
+    json status{{"failed_models", failed}, {"terminal_error", kWindows1250Z}};
+    check(dump_throws(status), "an invalid UTF-8 byte in a key makes dump() throw");
+
+    JsonUtils::sanitize_strings(status);
+    check(!dump_throws(status), "sanitized keys serialize");
+    // "\xBD-" would be read as one hex escape (0xBD followed by '-' is fine, but keep it
+    // unambiguous): build the expected key from U+FFFD explicitly.
+    const std::string kReplacement = "\xEF\xBF\xBD";
+    const std::string expected_key = "Bielik-" + kReplacement + "-GGUF";
+    check(status["failed_models"].contains(expected_key), "the key's bad byte becomes one U+FFFD");
+    check(status["failed_models"][expected_key].get<std::string>() == "download failed",
+          "the key's value is untouched");
+
+    // Two keys can collapse onto one sanitised key; the later one wins.
+    const std::string replacement_a = kReplacement + "a";
+    std::map<std::string, std::string> collide{{std::string(1, static_cast<char>(0xBF)) + "a", "first"},
+                                              {replacement_a, "second"}};
+    json collapsed{{"failed_models", collide}};
+    JsonUtils::sanitize_strings(collapsed);
+    check(collapsed["failed_models"].size() == 1, "collapsing keys leave one entry");
+    check(collapsed["failed_models"][replacement_a].get<std::string>() == "second",
+          "the later colliding key wins");
+}
+
 } // namespace
 
 int main() {
@@ -84,6 +115,7 @@ int main() {
     test_valid_text_is_untouched();
     test_malformed_sequences_are_replaced();
     test_nested_values_and_arrays();
+    test_object_keys_are_sanitized();
     printf("\n%s (%d failure(s))\n", failures == 0 ? "All JSON text checks passed" : "FAILED", failures);
     return failures == 0 ? 0 : 1;
 }
