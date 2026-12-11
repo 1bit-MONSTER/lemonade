@@ -116,6 +116,84 @@ bool JsonUtils::has_key(const json& j, const std::string& key) {
     return j.contains(key) && !j[key].is_null();
 }
 
+namespace {
+
+// Length of the UTF-8 sequence that starts at text[i], or 0 when the byte there
+// does not start a well-formed sequence (overlong, surrogate, out of range, or
+// truncated).
+size_t utf8_sequence_length(const std::string& text, size_t i) {
+    const unsigned char lead = static_cast<unsigned char>(text[i]);
+    size_t length = 0;
+    unsigned int codepoint = 0;
+    if (lead < 0x80) return 1;
+    if ((lead & 0xE0) == 0xC0) { length = 2; codepoint = lead & 0x1F; }
+    else if ((lead & 0xF0) == 0xE0) { length = 3; codepoint = lead & 0x0F; }
+    else if ((lead & 0xF8) == 0xF0) { length = 4; codepoint = lead & 0x07; }
+    else return 0;
+    if (i + length > text.size()) return 0;
+    for (size_t k = 1; k < length; ++k) {
+        const unsigned char continuation = static_cast<unsigned char>(text[i + k]);
+        if ((continuation & 0xC0) != 0x80) return 0;
+        codepoint = (codepoint << 6) | (continuation & 0x3F);
+    }
+    if (length == 2 && codepoint < 0x80) return 0;                       // overlong
+    if (length == 3 && codepoint < 0x800) return 0;                      // overlong
+    if (length == 4 && codepoint < 0x10000) return 0;                    // overlong
+    if (codepoint > 0x10FFFF) return 0;                                  // beyond Unicode
+    if (codepoint >= 0xD800 && codepoint <= 0xDFFF) return 0;            // surrogate half
+    return length;
+}
+
+} // namespace
+
+std::string JsonUtils::sanitize_string(const std::string& text) {
+    const char* const replacement = "\xEF\xBF\xBD";  // U+FFFD
+    std::string out;
+    out.reserve(text.size());
+    size_t i = 0;
+    while (i < text.size()) {
+        const size_t length = utf8_sequence_length(text, i);
+        if (length == 0) {
+            out += replacement;
+            ++i;
+            continue;
+        }
+        out.append(text, i, length);
+        i += length;
+    }
+    return out;
+}
+
+void JsonUtils::sanitize_strings(json& value) {
+    if (value.is_string()) {
+        const std::string text = value.get<std::string>();
+        const std::string safe = sanitize_string(text);
+        if (safe != text) {
+            value = safe;
+        }
+        return;
+    }
+    if (value.is_array()) {
+        for (auto& element : value) {
+            sanitize_strings(element);
+        }
+        return;
+    }
+    if (value.is_object()) {
+        // Keys are data too: `sync` status maps are keyed by model name, and a name
+        // that came from a CP1250 path is bytes, not UTF-8. Rebuild instead of walking
+        // in place, because sanitising a key moves the entry. Two keys that collapse
+        // onto the same sanitised name keep the later one, which is what a status
+        // object wants (one entry per model, last write wins).
+        json rebuilt = json::object();
+        for (auto it = value.begin(); it != value.end(); ++it) {
+            sanitize_strings(it.value());
+            rebuilt[sanitize_string(it.key())] = it.value();
+        }
+        value = std::move(rebuilt);
+    }
+}
+
 std::string JsonUtils::base64_encode(const std::string& input) {
     static const char base64_chars[] =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
