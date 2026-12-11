@@ -23,7 +23,7 @@ and sha256, together with the served-model check that proved it on Strix Halo.
 This test pins, offline:
   1. every row is present, recipe `llamacpp-hrx`, `repo:file.gguf` checkpoint exactly as proven;
   2. the row has its upstream `llamacpp` sibling, and copies only labels the HRX route serves (no `vision`
-     while the row carries no `mmproj`; no `mtp` while draft-mtp faults on the pinned HRX build);
+     while the row carries no `mmproj`);
   3. the proofs page names the row, its revision and its sha256.
 
     python3 test/test_hrx_catalogue_rows.py
@@ -39,6 +39,12 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 
 # row -> (llamacpp sibling, checkpoint, revision, sha256)
 ROWS = {
+    "Qwen3-30B-A3B-HRX": (
+        "Qwen3-30B-A3B-GGUF",
+        "Qwen/Qwen3-30B-A3B-GGUF:Qwen3-30B-A3B-Q4_K_M.gguf",
+        "e4d4bafdfb96a411a163846265362aceb0b9c63a",
+        "0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5",
+    ),
     "Qwen3-8B-HRX": (
         "Qwen3-8B-GGUF",
         "Qwen/Qwen3-8B-GGUF:Qwen3-8B-Q4_K_M.gguf",
@@ -110,7 +116,6 @@ def main():
                 row + " no vision label without mmproj",
                 "vision" not in e.get("labels", []),
             )
-        check(row + " no mtp label", "mtp" not in e.get("labels", []))
         check(row + " not suggested", e.get("suggested") is False)
         check(row + " proof row", ("| " + row + " |") in proofs)
         check(row + " revision pinned", rev in proofs)

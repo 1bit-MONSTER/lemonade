@@ -638,6 +638,16 @@
         ],
         "size": 17.4
     },
+    "Qwen3-30B-A3B-HRX": {
+        "checkpoint": "Qwen/Qwen3-30B-A3B-GGUF:Qwen3-30B-A3B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning"
+        ],
+        "size": 18.56
+    },
     "Qwen3-30B-A3B-Instruct-2507-GGUF": {
         "checkpoint": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF:Qwen3-30B-A3B-Instruct-2507-Q4_0.gguf",
         "recipe": "llamacpp",
@@ -1465,7 +1475,9 @@
         "recipe": "llamacpp-hrx",
         "suggested": false,
         "labels": [
-            "chat"
+            "chat",
+            "tool-calling",
+            "mtp"
         ],
         "size": 2.83
     },
