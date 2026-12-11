@@ -10,6 +10,7 @@
 #include "lemon/recipe_options.h"
 #include "lemon/utils/custom_args.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <exception>
 #include <fstream>
@@ -107,6 +108,28 @@ void check_launch_contract() {
               hrx::build_server_argv("/models/qualified.gguf", "", 32768, 14123,
                                      ""),
               "--mmproj") == false);
+
+    const std::vector<std::string> expected_embeddings_argv = {
+        "-m", "/models/embedder.gguf",
+        "--ctx-size", "8192",
+        "--device", "HRX0",
+        "--port", "14123",
+        "--jinja",
+        "--metrics",
+        "--embeddings",
+        "--parallel", "1",
+    };
+    check("HRX starts an embedding model with --embeddings",
+          hrx::build_server_argv("/models/embedder.gguf", "", 8192, 14123, "",
+                                 true) == expected_embeddings_argv);
+    check("HRX serves embeddings through its capability mask",
+          (hrx::capabilities() & lemon::CAP_EMBEDDINGS) != 0);
+    check("HRX still declines reranking",
+          (hrx::capabilities() & lemon::CAP_RERANKING) == 0);
+    check("HRX descriptor lists the embeddings mode",
+          std::find(hrx::descriptor.supported_modes.begin(),
+                    hrx::descriptor.supported_modes.end(),
+                    "embeddings") != hrx::descriptor.supported_modes.end());
 
     const std::vector<std::pair<std::string, std::string>> expected_environment = {
         {"GGML_DISABLE_VULKAN", "1"},

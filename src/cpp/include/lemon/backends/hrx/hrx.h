@@ -61,7 +61,7 @@ inline const BackendDescriptor descriptor = {
         {"hrx", {"Early access for AMD's experimental HRX GPU backend for llama.cpp.",
                  "AMD ROCm", "AMD ROCm", "MIT", "https://github.com/ROCm/ggml-staging-automation"}},
     },
-    /*supported_modes*/ {"chat"},
+    /*supported_modes*/ {"chat", "embeddings"},
     /*required_checkpoints*/ {"main"},
     /*default_capabilities*/ {},
     /*web_display_name*/ "",
