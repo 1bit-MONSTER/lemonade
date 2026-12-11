@@ -5,6 +5,7 @@
 #include "lemon/gguf_reader.h"
 #include "lemon/gguf_shard_utils.h"
 #include "lemon/hf_variants.h"
+#include "lemon/model_size.h"
 #include "lemon/models/model_index.h"
 #include "lemon/utils/aixlog.hpp"
 #include "lemon/utils/path_utils.h"
@@ -284,7 +285,7 @@ std::map<std::string, ModelInfo> ScanCatalog::enumerate(
                 total_size += fs::file_size(model_file);
             } catch (...) {}
         }
-        info.size = static_cast<double>(total_size) / (1024.0 * 1024.0 * 1024.0);
+        info.size = lemon::units::bytes_to_gigabyte(total_size);
 
         if (!mmproj_file.empty()) {
             info.checkpoints["mmproj"] = mmproj_file.filename().string();
@@ -405,7 +406,7 @@ void ScanCatalog::scan_directory(
         uint64_t file_size = 0;
         try {
             file_size = static_cast<uint64_t>(fs::file_size(gguf_path));
-            total_size += static_cast<double>(file_size) / (1024.0 * 1024.0 * 1024.0);
+            total_size += lemon::units::bytes_to_gigabyte(file_size);
         } catch (...) {}
 
         if (gguf_reader_detail::contains_ignore_case(gguf_path.filename().string(), "mmproj")) {
@@ -466,7 +467,7 @@ void ScanCatalog::scan_directory(
             ModelInfo info = init_info(variant_id);
             info.checkpoints["main"] = path.string();
             info.resolved_paths["main"] = path.string();
-            info.size = static_cast<double>(v.size_bytes) / (1024.0 * 1024.0 * 1024.0);
+            info.size = lemon::units::bytes_to_gigabyte(v.size_bytes);
 
             if (!deployment_label.empty()) {
                 add_label_once(info.labels, deployment_label);

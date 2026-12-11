@@ -15,11 +15,14 @@
 
 #include "lemon/backends/onebit/laya_client.h"
 
+#ifndef _WIN32
+// The daemon is a child process spoken to over pipes; see the guard on the implementation below.
 #include <poll.h>
 #include <signal.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#endif
 
 #include <cerrno>
 #include <chrono>
@@ -38,6 +41,8 @@ namespace lemon {
 namespace backends {
 namespace onebit {
 namespace {
+
+#ifndef _WIN32
 
 using json = nlohmann::json;
 
@@ -310,11 +315,23 @@ Daemon& daemon() {
     return instance;
 }
 
+#endif  // !_WIN32
+
 }  // namespace
 
+#ifndef _WIN32
 LayaAnswer laya_decide(const std::string& text) { return daemon().decide(text); }
 
 void laya_shutdown() { daemon().stop(); }
+#else
+// Windows has no pipe-backed ProcessPlatform to host the daemon (ProcessPlatform::spawn only offers
+// inherit_output), so the backend answers "no decision" instead of failing to build, the same way
+// fastflowlm returns "" where its external tool does not exist. LayaAnswer.ok == false is the
+// documented safe failure: the caller reports a failed classifier, never a wrong route.
+LayaAnswer laya_decide(const std::string&) { return LayaAnswer{}; }
+
+void laya_shutdown() {}
+#endif
 
 }  // namespace onebit
 }  // namespace backends
