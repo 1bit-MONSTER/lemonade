@@ -509,6 +509,15 @@
         ],
         "size": 6.12
     },
+    "MiniCPM-o-4.5-HRX": {
+        "checkpoint": "openbmb/MiniCPM-o-4_5-gguf:MiniCPM-o-4_5-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 5.03
+    },
     "MiniCPM-o-2.6-Vision-GGUF": {
         "source": "modelscope",
         "checkpoint": "OpenBMB/MiniCPM-o-2_6-gguf:Model-7.6B-Q4_K_M.gguf",
@@ -520,6 +529,15 @@
             "vision"
         ],
         "size": 5.73
+    },
+    "MiniCPM-o-2.6-HRX": {
+        "checkpoint": "openbmb/MiniCPM-o-2_6-gguf:Model-7.6B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 4.68
     },
     "Qwen3-0.6B-GGUF": {
         "checkpoint": "unsloth/Qwen3-0.6B-GGUF:Q4_0",
@@ -570,6 +588,16 @@
         ],
         "size": 5.25
     },
+    "Qwen3-8B-HRX": {
+        "checkpoint": "Qwen/Qwen3-8B-GGUF:Qwen3-8B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning"
+        ],
+        "size": 5.03
+    },
     "DeepSeek-Qwen3-8B-GGUF": {
         "checkpoint": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF:Q4_1",
         "recipe": "llamacpp",
@@ -609,6 +637,16 @@
             "reasoning"
         ],
         "size": 17.4
+    },
+    "Qwen3-30B-A3B-HRX": {
+        "checkpoint": "Qwen/Qwen3-30B-A3B-GGUF:Qwen3-30B-A3B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning"
+        ],
+        "size": 18.56
     },
     "Qwen3-30B-A3B-Instruct-2507-GGUF": {
         "checkpoint": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF:Qwen3-30B-A3B-Instruct-2507-Q4_0.gguf",
@@ -1431,6 +1469,17 @@
             "mtp"
         ],
         "size": 3.66
+    },
+    "Qwen3.5-4B-MTP-HRX": {
+        "checkpoint": "unsloth/Qwen3.5-4B-MTP-GGUF:Qwen3.5-4B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "tool-calling",
+            "mtp"
+        ],
+        "size": 2.83
     },
     "Qwen3.5-9B-GGUF": {
         "checkpoint": "unsloth/Qwen3.5-9B-GGUF:Qwen3.5-9B-UD-Q4_K_XL.gguf",

@@ -1,0 +1,91 @@
+<!--
+Copyright 2026 bong-water-water-bong
+SPDX-License-Identifier: Apache-2.0
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+# llamacpp-hrx catalogue rows added for engine#3741, entry by entry
+
+engine#3741 asks that every model the catalogue lists runs on a route we own. This page records the
+`llamacpp-hrx` rows added for models that, before them, were offered only on upstream `llamacpp`, and how
+each was proven on Strix Halo (gfx1151). `test/test_hrx_catalogue_rows.py` checks that each row below is in
+`src/cpp/resources/server_models.json` with the checkpoint, revision and sha256 named here.
+
+## Quant rule
+
+Q4_K_M from the model's official repo; unsloth's Q4_K_M where the official repo has none. The catalogue
+checkpoint has no revision field, so the revision each file was proven at is pinned here, with its sha256
+(equal to the Hugging Face LFS oid at that revision).
+
+## What "proven" means here
+
+The route the appliance serves, end to end: a `lemond` (2026.50.7+1bit, from the 1bit package) with this
+branch's `server_models.json`, started by the package's `lemond-onebit`, which sets `LEMONADE_HRX_HRX_BIN` to the
+package's `lemonade-hrx` (engine#3399). `lemonade-hrx` execs the engine's own HRX `llama-server` (build 11210,
+`a6ff6c124`, engine `a4d4c5bba940`), not the `hrx-b129` download that `backend_versions.json` pins. The row is
+pulled with `POST /api/v1/pull` and loaded with `POST /api/v1/load` (`ctx_size` 4096); the child process it starts
+is recorded, for example:
+
+    .../1bit/hrx/llama/bin/llama-server -m <gguf> --ctx-size 4096 --device HRX0 --port <p> --jinja --metrics \
+        [--spec-type draft-mtp] --parallel 1 -ngl 99 --cache-reuse 256
+
+One `box-hold gpu` ticket, per entry:
+
+1. the load returns 200, the child is the engine's `llama-server`, and GPU memory (VRAM + GTT,
+   `/sys/class/drm/card0/device`) grows by more than the GGUF's size (the weights are on the GPU);
+2. one warm-up request, discarded;
+3. two greedy chat requests through `lemond` (`temperature 0`, `enable_thinking: false`): "capital of France"
+   must answer Paris; "17 * 23" must answer 391, **or** match the CPU reference on the same file
+   (MiniCPM-o-2.6: the model itself answers 401 on CPU);
+4. three 128-token generations for decode speed;
+5. no new `amdgpu` fault/timeout/reset line in `dmesg` during the entry;
+6. golden comparison (method of the `loom-benchmark` skill): the 20 `bench_common.PROMPTS`, rendered and
+   tokenized by the route's own server, 64 greedy tokens with top-5 log-probs from the route and from the
+   lemonade-sdk llama.cpp ROCm build `b1404` (gfx1151) on the same GGUF, one model loaded at a time. Every
+   prompt must match in full or first diverge at a near-tie (the two tokens within 1.0 nat in the reference's
+   distribution). Where the route's token is outside the reference's top 5, both servers are asked for a
+   prefill view (prompt plus the common prefix, top 20), as the skill does after a failure. Qwen3-8B, "Write
+   a regular expression that matches an email address.", token 37: the reference gives the two tokens
+   -0.740 (its own) and -0.671 (the route's), the route -0.770 and -0.643; both sides repeat run to run.
+
+## Entries and their proofs (2026-12-11)
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3-8B-HRX | `Qwen/Qwen3-8B-GGUF@7c41481f57cb95916b40956ab2f0b139b296d974 : Qwen3-8B-Q4_K_M.gguf` | `d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785` | 9.4 s | 169 → 5,462 (4,794) | Paris / 391 | 32.6, 34.3, 34.0 | PASS 13, 0.187; one prompt by prefill view (below) |
+| Qwen3.5-4B-MTP-HRX | `unsloth/Qwen3.5-4B-MTP-GGUF@86835bf9949e4d14d6860f7910b1340ad4f271a9 : Qwen3.5-4B-Q4_K_M.gguf` | `3874209241c9a397e2f62cd3f70f80fd2dfbf0dfccb6838416bdb48a714e8630` | 65.0 s (first load) | 169 → 4,038 (2,703) | Paris / 391 | 81.1, 80.8, 75.4 (draft-mtp, acceptance 64/177) | PASS 13, 0.244 |
+| MiniCPM-o-4.5-HRX | `openbmb/MiniCPM-o-4_5-gguf@47eeee5b877167846601d816a192f9a2ee62fc25 : MiniCPM-o-4_5-Q4_K_M.gguf` | `1237a97ee081b8abebc47aa7dad565701e8f5f904cdc92f6723ac4281bbc0932` | 3.1 s | 169 → 5,460 (4,793) | Paris / 391 | 45.0, 44.9, 44.8 | PASS 18, 0.031 |
+| MiniCPM-o-2.6-HRX | `openbmb/MiniCPM-o-2_6-gguf@4659f57732eddf7996cdafbd1a646c1db5ff1084 : Model-7.6B-Q4_K_M.gguf` | `4f635fc0c0bb88d50ccd9cf1f1e5892b5cb085ff88fe0d8e1148fd9a8a836bc2` | 4.4 s | 169 → 4,848 (4,464) | Paris. / 401 (= CPU) | 47.2, 47.1, 47.1 | PASS 12, 0.096 |
+| Qwen3-30B-A3B-HRX | `Qwen/Qwen3-30B-A3B-GGUF@e4d4bafdfb96a411a163846265362aceb0b9c63a : Qwen3-30B-A3B-Q4_K_M.gguf` | `0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5` | 35.8 s | 169 → 18,329 (17,697) | Paris / 391 | 86.3, 88.9, 91.6 | PASS 11, 0.628 |
+
+`dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
+
+## What these rows do not claim
+
+- **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
+  and no `vision` label: the `llamacpp-hrx` recipe starts chat only.
+- **MTP only where the file has the head.** `Qwen3.5-4B-MTP-HRX` carries `mtp` (and `tool-calling`), the labels
+  `lemond` stamps on it at pull from the GGUF; the recipe then adds `--spec-type draft-mtp`, and the entry above
+  ran with it. `lemond` stamps `mtp` from the GGUF's metadata whatever the row says
+  (`apply_gguf_capability_labels`, `gguf_capabilities.h`), so leaving the label off would not turn drafting off.
+  The `hrx-b129` download that `backend_versions.json` pins faults the GPU on this file's first draft decode
+  (`HSA_STATUS_ERROR_MEMORY_FAULT`, compute queue reset); that is the pin's defect, and the 1bit route does
+  not run that binary.
+- **`suggested: false`.** No row is advertised as a pick without a measured quality ladder.
+
+## Checked and not added
+
+| model | file | result on the route |
+|---|---|---|
+| Qwen2.5-Omni-3B | `ggml-org/Qwen2.5-Omni-3B-GGUF@75f1b73b : Qwen2.5-Omni-3B-Q4_K_M.gguf` | load fails: `GGML_HRX_STRICT=1` refuses the graph (`RMS_NORM f32 [2048,2]` not placed on HRX; 146 of 1233 nodes off HRX) |
+| Qwen2.5-Omni-7B | `ggml-org/Qwen2.5-Omni-7B-GGUF@89b78543 : Qwen2.5-Omni-7B-Q4_K_M.gguf` | not run on the route (same architecture as 3B); `hrx-b129` also refuses `RMS_NORM f32[3584,2]` |
