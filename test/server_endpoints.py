@@ -2355,6 +2355,53 @@ class EndpointTests(ServerTestBase):
 
         return f"http://127.0.0.1:{port}/v1", stop
 
+    def test_012e_ctx_size_refusal_names_the_bundle(self):
+        """A recipe that sizes its context from the bundle says so on the wire.
+
+        `test_option_rejection.cpp` proves the message; this proves the route
+        reaches it. A registered (never pulled) loom model is enough: the guard
+        fires before anything is loaded, so a key-name or guard-order change
+        cannot leave the helper green and the endpoint back to "Unknown option".
+        """
+        canonical_name = f"user.CtxSizeBundle-{uuid.uuid4().hex[:8]}"
+        try:
+            registered = requests.post(
+                f"{self.base_url}/models/register",
+                json={
+                    "model_name": canonical_name,
+                    "recipe": "loom",
+                    "checkpoint": "example/ctx-size-bundle-test",
+                    "labels": ["test-ctx-size-bundle"],
+                },
+                timeout=TIMEOUT_DEFAULT,
+            )
+            self.assertEqual(registered.status_code, 200, registered.text)
+            public_name = registered.json()["model_name"]
+
+            response = requests.post(
+                f"{self.base_url}/models/{public_name}/options",
+                json={"ctx_size": 8192},
+                timeout=TIMEOUT_DEFAULT,
+            )
+            self.assertEqual(response.status_code, 400, response.text)
+            error = response.json().get("error", "")
+            self.assertIn("'loom'", error, f"names the recipe: {error}")
+            self.assertIn(
+                "model bundle", error, f"names where the capacity comes from: {error}"
+            )
+            self.assertNotIn(
+                "Unknown option", error, f"does not read like a typo: {error}"
+            )
+        finally:
+            try:
+                requests.post(
+                    f"{self.base_url}/delete",
+                    json={"model_name": canonical_name},
+                    timeout=TIMEOUT_DEFAULT,
+                )
+            except Exception:
+                pass
+
     def test_012d_cloud_install_then_auth_then_chat(self):
         """End-to-end cloud workflow on the refactored server-side path.
 

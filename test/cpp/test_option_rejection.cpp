@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <string>
 
+using lemon::ctx_size_comes_from_bundle;
 using lemon::ctx_size_fixed_message;
 
 namespace {
@@ -35,6 +36,10 @@ void test_is_recipe_agnostic() {
     const std::string message = ctx_size_fixed_message("whispercpp", 1024);
     check(message.find("'whispercpp'") != std::string::npos, "applies to every recipe that fixes its own context");
     check(message.find("(1024 tokens)") != std::string::npos, "reports the capacity");
+    check(ctx_size_comes_from_bundle("loom"), "loom sizes from its bundle");
+    check(ctx_size_comes_from_bundle("trellis"), "trellis sizes from its bundle");
+    check(!ctx_size_comes_from_bundle("vllm"), "a recipe that was never measured keeps the generic refusal");
+    check(!ctx_size_comes_from_bundle(""), "an unknown recipe keeps the generic refusal");
 }
 
 } // namespace
