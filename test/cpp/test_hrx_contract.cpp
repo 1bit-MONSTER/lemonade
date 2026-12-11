@@ -57,7 +57,8 @@ void check_launch_contract() {
         "--parallel", "1",
     };
     const auto argv = hrx::build_server_argv(
-        "/models/qualified.gguf", 32768, 14123, "--threads 7 --load-mode none");
+        "/models/qualified.gguf", "", 32768, 14123,
+        "--threads 7 --load-mode none");
     check("HRX builds the complete managed argv with a benign custom tail",
           argv == expected_argv);
 
@@ -71,7 +72,7 @@ void check_launch_contract() {
         "--parallel", "1",
     };
     check("HRX pins --parallel 1 when no custom args are given",
-          hrx::build_server_argv("/models/qualified.gguf", 32768, 14123, "") ==
+          hrx::build_server_argv("/models/qualified.gguf", "", 32768, 14123, "") ==
               expected_default_argv);
 
     const std::vector<std::string> expected_override_argv = {
@@ -84,8 +85,28 @@ void check_launch_contract() {
         "-np", "2",
     };
     check("HRX lets a custom -np override the --parallel default",
-          hrx::build_server_argv("/models/qualified.gguf", 32768, 14123,
+          hrx::build_server_argv("/models/qualified.gguf", "", 32768, 14123,
                                  "-np 2") == expected_override_argv);
+
+    const std::vector<std::string> expected_vision_argv = {
+        "-m", "/models/qualified.gguf",
+        "--ctx-size", "32768",
+        "--device", "HRX0",
+        "--port", "14123",
+        "--jinja",
+        "--metrics",
+        "--mmproj", "/models/qualified-mmproj.gguf",
+        "--parallel", "1",
+    };
+    check("HRX passes the model's mmproj so a vision model can serve images",
+          hrx::build_server_argv("/models/qualified.gguf",
+                                 "/models/qualified-mmproj.gguf", 32768, 14123,
+                                 "") == expected_vision_argv);
+    check("HRX omits --mmproj for a text-only model",
+          lemon::utils::custom_args_has_flag(
+              hrx::build_server_argv("/models/qualified.gguf", "", 32768, 14123,
+                                     ""),
+              "--mmproj") == false);
 
     const std::vector<std::pair<std::string, std::string>> expected_environment = {
         {"GGML_DISABLE_VULKAN", "1"},
@@ -96,23 +117,23 @@ void check_launch_contract() {
 
 void check_admission_contract() {
     const std::set<std::string> expected_reserved_flags = {
-        "-c", "-dev", "-dr", "-hf", "-hff", "-hfr", "-m", "-mu",
+        "-c", "-dev", "-dr", "-hf", "-hff", "-hfr", "-m", "-mm", "-mu",
         "--ctx-size", "--device", "--docker-repo", "--hf-file",
-        "--hf-repo", "--jinja", "--metrics", "--model", "--model-url",
-        "--no-jinja", "--port",
+        "--hf-repo", "--jinja", "--metrics", "--mmproj", "--model",
+        "--model-url", "--no-jinja", "--port",
     };
     check("HRX reserves exactly its managed flags and aliases",
           hrx::reserved_custom_arg_flags() == expected_reserved_flags);
 
     const bool spaced_flag_rejected = throws_exception([] {
         (void)hrx::build_server_argv(
-            "/models/qualified.gguf", 4096, 14123, "-m replacement.gguf");
+            "/models/qualified.gguf", "", 4096, 14123, "-m replacement.gguf");
     });
     check("HRX rejects a space-form managed argument", spaced_flag_rejected);
 
     const bool equals_flag_rejected = throws_exception([] {
         (void)hrx::build_server_argv(
-            "/models/qualified.gguf", 4096, 14123, "--port=1");
+            "/models/qualified.gguf", "", 4096, 14123, "--port=1");
     });
     check("HRX rejects an equals-form managed argument", equals_flag_rejected);
 }
@@ -143,7 +164,8 @@ void check_mtp_contract() {
     lemon::RecipeOptions options("llamacpp-hrx", lemon::json::object());
     hrx::ops()->resolve_runtime_options(info, options);
     const auto args = hrx::build_server_argv(
-        "/models/qualified.gguf", 4096, 14123, options.get_option("hrx_args"));
+        "/models/qualified.gguf", "", 4096, 14123,
+        options.get_option("hrx_args"));
     check("MTP capability automatically reaches the HRX launch command",
           lemon::utils::custom_args_has_flag(args, "--spec-type"));
     check("MTP selects draft-mtp without overriding backend draft defaults",
