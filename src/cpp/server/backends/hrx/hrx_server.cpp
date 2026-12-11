@@ -1,7 +1,7 @@
 /**
  * HRX reuses llama-server's protocol but supports only its local-GGUF chat
- * startup branch, including embedded MTP heads. HF loading, vision/mmproj,
- * separate draft checkpoints, embeddings, reranking,
+ * startup branch, including embedded MTP heads and a model's own mmproj.
+ * HF loading, separate draft checkpoints, embeddings, reranking,
  * and generic GPU-runtime setup stay omitted because the qualified bundle owns
  * those choices. The test-visible launch builders remain local until both HRX
  * and llama.cpp can share a startup seam without either recipe's policy leaking
@@ -41,6 +41,7 @@ void validate_supported_build_host() {
 namespace hrx {
 
 std::vector<std::string> build_server_argv(const std::string& gguf_path,
+                                           const std::string& mmproj_path,
                                            int ctx_size,
                                            int port,
                                            const std::string& hrx_args) {
@@ -52,6 +53,13 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
         "--jinja",
         "--metrics",
     };
+
+    // A vision model carries its projector as a second file; without it the
+    // server answers every image request with an error even though the model
+    // advertises vision (llamacpp, rocmfpx and gufo pass it the same way).
+    if (!mmproj_path.empty()) {
+        argv.insert(argv.end(), {"--mmproj", mmproj_path});
+    }
 
     if (!hrx_args.empty()) {
         const std::string validation_error =
@@ -116,14 +124,15 @@ void HrxServer::load(const std::string& model_name,
         throw std::runtime_error(
             "GGUF file not found for checkpoint: " + model_info.checkpoint());
     }
+    const std::string mmproj_path = model_info.resolved_path("mmproj");
 
     const int ctx_size = options.get_option("ctx_size");
     const std::string hrx_args = options.get_option("hrx_args");
     const int backend_port = choose_port();
     const std::string executable =
         BackendUtils::get_backend_binary_path(*hrx::spec(), "hrx");
-    const std::vector<std::string> argv =
-        hrx::build_server_argv(gguf_path, ctx_size, backend_port, hrx_args);
+    const std::vector<std::string> argv = hrx::build_server_argv(
+        gguf_path, mmproj_path, ctx_size, backend_port, hrx_args);
     const std::vector<std::pair<std::string, std::string>> environment =
         hrx::build_server_environment();
 
