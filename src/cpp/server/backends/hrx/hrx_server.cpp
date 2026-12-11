@@ -1,7 +1,7 @@
 /**
- * HRX reuses llama-server's protocol but supports only its local-GGUF chat
- * startup branch, including embedded MTP heads and a model's own mmproj.
- * HF loading, separate draft checkpoints, embeddings, reranking,
+ * HRX reuses llama-server's protocol but supports only its local-GGUF chat and
+ * embeddings startup branches, including embedded MTP heads and a model's own
+ * mmproj. HF loading, separate draft checkpoints, reranking,
  * and generic GPU-runtime setup stay omitted because the qualified bundle owns
  * those choices. The test-visible launch builders remain local until both HRX
  * and llama.cpp can share a startup seam without either recipe's policy leaking
@@ -10,6 +10,7 @@
 
 #include "lemon/backends/hrx/hrx_server.h"
 
+#include "lemon/auto_tune.h"
 #include "lemon/backend_manager.h"
 #include "lemon/backends/backend_ops.h"
 #include "lemon/backends/backend_utils.h"
@@ -44,7 +45,8 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
                                            const std::string& mmproj_path,
                                            int ctx_size,
                                            int port,
-                                           const std::string& hrx_args) {
+                                           const std::string& hrx_args,
+                                           bool embeddings) {
     std::vector<std::string> argv = {
         "-m", gguf_path,
         "--ctx-size", std::to_string(ctx_size),
@@ -59,6 +61,10 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
     // advertises vision (llamacpp, rocmfpx and gufo pass it the same way).
     if (!mmproj_path.empty()) {
         argv.insert(argv.end(), {"--mmproj", mmproj_path});
+    }
+
+    if (embeddings) {
+        argv.push_back("--embeddings");
     }
 
     if (!hrx_args.empty()) {
@@ -126,13 +132,19 @@ void HrxServer::load(const std::string& model_name,
     }
     const std::string mmproj_path = model_info.resolved_path("mmproj");
 
-    const int ctx_size = options.get_option("ctx_size");
+    const bool embeddings = model_info.type == ModelType::EMBEDDING;
+    int ctx_size = options.get_option("ctx_size");
+    // Each string of an embeddings batch must fit the context on its own;
+    // llamacpp raises its floor the same way.
+    if (embeddings && ctx_size < EMBEDDING_CTX_SIZE) {
+        ctx_size = static_cast<int>(EMBEDDING_CTX_SIZE);
+    }
     const std::string hrx_args = options.get_option("hrx_args");
     const int backend_port = choose_port();
     const std::string executable =
         BackendUtils::get_backend_binary_path(*hrx::spec(), "hrx");
     const std::vector<std::string> argv = hrx::build_server_argv(
-        gguf_path, mmproj_path, ctx_size, backend_port, hrx_args);
+        gguf_path, mmproj_path, ctx_size, backend_port, hrx_args, embeddings);
     const std::vector<std::pair<std::string, std::string>> environment =
         hrx::build_server_environment();
 
