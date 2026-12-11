@@ -1666,6 +1666,15 @@
         ],
         "size": 0.0781
     },
+    "nomic-embed-text-v1-HRX": {
+        "checkpoint": "nomic-ai/nomic-embed-text-v1-GGUF:nomic-embed-text-v1.Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "embeddings"
+        ],
+        "size": 0.0841
+    },
     "nomic-embed-text-v2-moe-GGUF": {
         "checkpoint": "nomic-ai/nomic-embed-text-v2-moe-GGUF:Q8_0",
         "recipe": "llamacpp",
@@ -1693,6 +1702,15 @@
         ],
         "size": 4.28
     },
+    "Qwen3-Embedding-4B-HRX": {
+        "checkpoint": "Qwen/Qwen3-Embedding-4B-GGUF:Qwen3-Embedding-4B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "embeddings"
+        ],
+        "size": 2.5
+    },
     "Qwen3-Embedding-8B-GGUF": {
         "checkpoint": "Qwen/Qwen3-Embedding-8B-GGUF:Qwen3-Embedding-8B-Q8_0.gguf",
         "recipe": "llamacpp",
@@ -1701,6 +1719,15 @@
             "embeddings"
         ],
         "size": 8.05
+    },
+    "Qwen3-Embedding-8B-HRX": {
+        "checkpoint": "Qwen/Qwen3-Embedding-8B-GGUF:Qwen3-Embedding-8B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "embeddings"
+        ],
+        "size": 4.68
     },
     "bge-reranker-v2-m3-GGUF": {
         "checkpoint": "pqnet/bge-reranker-v2-m3-Q8_0-GGUF",

@@ -39,6 +39,24 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 
 # row -> (llamacpp sibling, checkpoint, revision, sha256)
 ROWS = {
+    "nomic-embed-text-v1-HRX": (
+        "nomic-embed-text-v1-GGUF",
+        "nomic-ai/nomic-embed-text-v1-GGUF:nomic-embed-text-v1.Q4_K_M.gguf",
+        "90c80ac5c2a0d13de9a36cf1dec39f34acee54a8",
+        "7b910918b82f87301b0301134c4a131a15a6123962e8b89a0554ba7357d285fb",
+    ),
+    "Qwen3-Embedding-4B-HRX": (
+        "Qwen3-Embedding-4B-GGUF",
+        "Qwen/Qwen3-Embedding-4B-GGUF:Qwen3-Embedding-4B-Q4_K_M.gguf",
+        "f4602530db1d980e16da9d7d3a70294cf5c190be",
+        "2b0cf8f17b4c723c27303015383c27ec4bf2d8314bb677d05e920dd70bb0f16b",
+    ),
+    "Qwen3-Embedding-8B-HRX": (
+        "Qwen3-Embedding-8B-GGUF",
+        "Qwen/Qwen3-Embedding-8B-GGUF:Qwen3-Embedding-8B-Q4_K_M.gguf",
+        "69d0e58a13e463cd99a9b83e3f5fee7c10265fab",
+        "3fcd3febec8b3fd64435204db75bf0dd73b91e8d0661e0331acfe7e7c3120b85",
+    ),
     "Qwen3-30B-A3B-HRX": (
         "Qwen3-30B-A3B-GGUF",
         "Qwen/Qwen3-30B-A3B-GGUF:Qwen3-30B-A3B-Q4_K_M.gguf",
