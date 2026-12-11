@@ -246,6 +246,12 @@ set(LEMON_BACKENDS
     "onebit|onebit"
 )
 
+# onebit's laya supervisor is POSIX-only (fork/poll/pipe over the child's own pipes), so the backend is
+# excluded from the Windows build rather than compiled into a stub that can never answer.
+if(WIN32)
+    list(REMOVE_ITEM LEMON_BACKENDS "onebit|onebit")
+endif()
+
 # ============================================================
 # Tauri app source paths (used by both runtime and installers)
 # ============================================================
