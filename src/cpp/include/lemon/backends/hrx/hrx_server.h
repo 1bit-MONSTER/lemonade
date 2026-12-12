@@ -2,7 +2,9 @@
 
 #include "lemon/backends/backend_registry.h"
 #include "lemon/backends/llamacpp/llamacpp_server.h"
+#include "lemon/backends/llamacpp/llamacpp_systemone.h"
 
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -29,15 +31,16 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
                                            int ctx_size,
                                            int port,
                                            const std::string& hrx_args,
-                                           bool embeddings = false);
+                                           bool embeddings = false,
+                                           const std::optional<llamacpp::SingleBatchPlan>&
+                                               single_batch = std::nullopt);
 std::vector<std::pair<std::string, std::string>> build_server_environment();
 
 std::unique_ptr<WrappedServer> create(const BackendContext& ctx);
 const BackendSpec* spec();
 const BackendOps* ops();
 constexpr uint32_t capabilities() {
-    return capability_mask_of<HrxServer>() &
-           ~(CAP_RERANKING | CAP_CLASSIFICATION);
+    return capability_mask_of<HrxServer>() & ~CAP_RERANKING;
 }
 }  // namespace hrx
 

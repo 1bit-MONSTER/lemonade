@@ -61,7 +61,7 @@ inline const BackendDescriptor descriptor = {
         {"hrx", {"Early access for AMD's experimental HRX GPU backend for llama.cpp.",
                  "AMD ROCm", "AMD ROCm", "MIT", "https://github.com/ROCm/ggml-staging-automation"}},
     },
-    /*supported_modes*/ {"chat", "embeddings"},
+    /*supported_modes*/ {"chat", "embeddings", "classification"},
     /*required_checkpoints*/ {"main"},
     /*default_capabilities*/ {},
     /*web_display_name*/ "",
@@ -74,6 +74,11 @@ inline const BackendDescriptor descriptor = {
     /*arg_variants*/    {},
     /*bin_variants*/    {"hrx"},
     /*config_extra*/    nlohmann::json::object(),
+    /*streams_model_from_storage*/ false,
+    /*containers*/ {},
+    // SystemOne decision models (ISystemOneServer); validate_load refuses a
+    // zero-shot prompt router, whose rule head only the llamacpp recipe applies.
+    /*mode_capability_requirements*/ {{"classification", {"systemone"}}},
 };
 
 }  // namespace hrx

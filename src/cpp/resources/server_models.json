@@ -3026,6 +3026,16 @@
         ],
         "size": 0.45
     },
+    "Laya-HRX": {
+        "checkpoint": "ggml-org/Laya-GGUF:Laya-Q8_0.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "classification",
+            "systemone"
+        ],
+        "size": 0.45
+    },
     "LFM2.5-Encoder-350M-Prompt-Router-ONNX": {
         "checkpoint": "lemonade-sdk/LFM2.5-Encoder-350M-Prompt-Router-ONNX",
         "recipe": "onnxruntime",

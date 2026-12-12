@@ -808,6 +808,18 @@ json LlamaCppServer::reranking(const json& request) {
     return forward_request("/v1/rerank", request);
 }
 
+void LlamaCppServer::set_decision_model_state(const ModelInfo& model_info,
+                                              int encoder_max_input_tokens) {
+    decision_model_ = has_label(model_info.labels, "systemone");
+    decision_type_ = model_info.gguf.decision_type;
+    decision_max_head_tokens_ = model_info.gguf.decision_max_head_tokens;
+    encoder_max_input_tokens_ = encoder_max_input_tokens;
+    rule_head_.reset();
+    std::lock_guard<std::mutex> lock(rule_head_counts_mutex_);
+    rule_head_counts_.reset();
+    rule_head_label_tokens_.clear();
+}
+
 json LlamaCppServer::unsupported_decision_request(const std::string& operation) const {
     return ErrorResponse::from_exception(UnsupportedOperationException(
         operation, "llama.cpp model '" + get_model_name() +

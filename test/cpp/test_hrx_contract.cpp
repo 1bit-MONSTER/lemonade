@@ -2,6 +2,7 @@
 // contract. These checks resolve runtime options and call the launch helpers without
 // starting the backend or duplicating descriptor-derived data tables.
 
+#include "lemon/backends/backend_descriptor_registry.h"
 #include "lemon/backends/backend_ops.h"
 #include "lemon/backends/hrx/hrx.h"
 #include "lemon/backends/hrx/hrx_server.h"
@@ -130,6 +131,49 @@ void check_launch_contract() {
           std::find(hrx::descriptor.supported_modes.begin(),
                     hrx::descriptor.supported_modes.end(),
                     "embeddings") != hrx::descriptor.supported_modes.end());
+
+    // An encoder decision model gets llamacpp's single physical batch.
+    const std::vector<std::string> expected_encoder_argv = {
+        "-m", "/models/decider.gguf",
+        "--ctx-size", "4096",
+        "--device", "HRX0",
+        "--port", "14123",
+        "--jinja",
+        "--metrics",
+        "-b", "4096",
+        "-ub", "4096",
+        "--parallel", "1",
+    };
+    check("HRX starts an encoder decision model in one physical batch",
+          hrx::build_server_argv("/models/decider.gguf", "", 4096, 14123, "", false,
+                                 lemon::backends::llamacpp::plan_single_batch(4096, {})) ==
+              expected_encoder_argv);
+    const std::vector<std::string> user_batch = {"-b", "2048"};
+    const auto user_batch_argv = hrx::build_server_argv(
+        "/models/decider.gguf", "", 4096, 14123, "-b 2048", false,
+        lemon::backends::llamacpp::plan_single_batch(4096, user_batch));
+    const auto ub = std::find(user_batch_argv.begin(), user_batch_argv.end(), "-ub");
+    check("HRX keeps a user -b and sizes -ub to it",
+          std::count(user_batch_argv.begin(), user_batch_argv.end(), "-b") == 1 &&
+              ub != user_batch_argv.end() && std::next(ub) != user_batch_argv.end() &&
+              *std::next(ub) == "2048");
+    check("HRX serves SystemOne classification through its capability mask",
+          (hrx::capabilities() & lemon::CAP_CLASSIFICATION) != 0);
+    check("HRX descriptor lists the classification mode",
+          std::find(hrx::descriptor.supported_modes.begin(),
+                    hrx::descriptor.supported_modes.end(),
+                    "classification") != hrx::descriptor.supported_modes.end());
+    check("HRX gates the classification mode on the systemone label",
+          lemon::backends::recipe_gates_mode_on("llamacpp-hrx", "systemone") &&
+              !lemon::backends::recipe_gates_mode_on("llamacpp-hrx", "zero-shot"));
+    lemon::ModelInfo router;
+    router.model_name = "router";
+    router.recipe = "llamacpp-hrx";
+    router.labels = {"classification", "zero-shot"};
+    router.checkpoints["main"] = "org/router:router.gguf";
+    router.checkpoints["rulehead"] = "org/router:rulehead.bin";
+    check("HRX refuses a prompt router's rule head",
+          hrx::ops()->validate_load(router).find("rulehead") != std::string::npos);
 
     const std::vector<std::pair<std::string, std::string>> expected_environment = {
         {"GGML_DISABLE_VULKAN", "1"},
