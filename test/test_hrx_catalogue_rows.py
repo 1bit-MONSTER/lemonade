@@ -57,6 +57,12 @@ ROWS = {
         "69d0e58a13e463cd99a9b83e3f5fee7c10265fab",
         "3fcd3febec8b3fd64435204db75bf0dd73b91e8d0661e0331acfe7e7c3120b85",
     ),
+    "Laya-HRX": (
+        "Laya-GGUF",
+        "ggml-org/Laya-GGUF:Laya-Q8_0.gguf",
+        "83d83a173ecc9a04c5360f3a051e82d498c19b69",
+        "ac6a51fd7a7907bc9dd61e85f7e6b989f57a635e2232a8f0345f5c51ca6cb3ea",
+    ),
     "Qwen3-30B-A3B-HRX": (
         "Qwen3-30B-A3B-GGUF",
         "Qwen/Qwen3-30B-A3B-GGUF:Qwen3-30B-A3B-Q4_K_M.gguf",

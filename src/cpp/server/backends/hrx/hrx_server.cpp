@@ -1,7 +1,8 @@
 /**
- * HRX reuses llama-server's protocol but supports only its local-GGUF chat and
- * embeddings startup branches, including embedded MTP heads and a model's own
- * mmproj. HF loading, separate draft checkpoints, reranking,
+ * HRX reuses llama-server's protocol but supports only its local-GGUF chat,
+ * embeddings and SystemOne decision-model startup branches, including embedded
+ * MTP heads and a model's own mmproj. HF loading, separate draft checkpoints,
+ * reranking, prompt-router rule heads,
  * and generic GPU-runtime setup stay omitted because the qualified bundle owns
  * those choices. The test-visible launch builders remain local until both HRX
  * and llama.cpp can share a startup seam without either recipe's policy leaking
@@ -46,7 +47,9 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
                                            int ctx_size,
                                            int port,
                                            const std::string& hrx_args,
-                                           bool embeddings) {
+                                           bool embeddings,
+                                           const std::optional<llamacpp::SingleBatchPlan>&
+                                               single_batch) {
     std::vector<std::string> argv = {
         "-m", gguf_path,
         "--ctx-size", std::to_string(ctx_size),
@@ -65,6 +68,17 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
 
     if (embeddings) {
         argv.push_back("--embeddings");
+    }
+
+    // An encoder decision model reads its whole input in one physical batch;
+    // the plan leaves out a flag the user set in hrx_args.
+    if (single_batch) {
+        if (single_batch->add_batch_size) {
+            argv.insert(argv.end(), {"-b", std::to_string(single_batch->batch_size)});
+        }
+        if (single_batch->add_ubatch_size) {
+            argv.insert(argv.end(), {"-ub", std::to_string(single_batch->batch_size)});
+        }
     }
 
     if (!hrx_args.empty()) {
@@ -140,11 +154,21 @@ void HrxServer::load(const std::string& model_name,
         ctx_size = static_cast<int>(EMBEDDING_CTX_SIZE);
     }
     const std::string hrx_args = options.get_option("hrx_args");
+
+    // A SystemOne decision model answers /v1/systemone and /v1/classify; an
+    // encoder one is sized as llamacpp sizes it (trained context, one batch).
+    std::optional<llamacpp::SingleBatchPlan> single_batch;
+    if (is_encoder_decision_model(model_info)) {
+        ctx_size = llamacpp::encoder_decision_ctx_size(ctx_size, model_info.max_context_window);
+        single_batch = llamacpp::plan_single_batch(ctx_size, utils::parse_custom_args(hrx_args));
+    }
+    set_decision_model_state(model_info, single_batch ? single_batch->max_input_tokens : 0);
+
     const int backend_port = choose_port();
     const std::string executable =
         BackendUtils::get_backend_binary_path(*hrx::spec(), "hrx");
     const std::vector<std::string> argv = hrx::build_server_argv(
-        gguf_path, mmproj_path, ctx_size, backend_port, hrx_args, embeddings);
+        gguf_path, mmproj_path, ctx_size, backend_port, hrx_args, embeddings, single_batch);
     const std::vector<std::pair<std::string, std::string>> environment =
         hrx::build_server_environment();
 
@@ -210,6 +234,15 @@ public:
     std::string validate_checkpoint_file(
         const std::string& resolved_path) const override {
         return llamacpp::ops()->validate_checkpoint_file(resolved_path);
+    }
+
+    std::string validate_load(const ModelInfo& info) const override {
+        // lemond applies a prompt router's rule head only on the llamacpp recipe.
+        if (is_rule_head_router_model(info)) {
+            return "model '" + info.model_name + "' has a 'rulehead' checkpoint, which the "
+                   "llamacpp-hrx recipe does not apply; use the llamacpp recipe";
+        }
+        return llamacpp::ops()->validate_load(info);
     }
 };
 

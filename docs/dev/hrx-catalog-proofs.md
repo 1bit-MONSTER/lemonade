@@ -85,10 +85,28 @@ the same four. Each pair of vectors must have cosine similarity >= 0.99. The chi
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged.
 
+## SystemOne entries (2026-12-12, needs the decision-model launch of this change)
+
+Laya publishes no Q4_K_M, in `ggml-org` or `unsloth`. The row takes `Q8_0`, the smallest published quant and the file of
+its `llamacpp` sibling. It is proven through a `lemond` built from this tree, except steps 3, 4 and 6. Instead,
+`POST /api/v1/systemone` sends three requests through `lemond`, the ones `test/server_systemone.py` uses:
+- typed answers: choice, noul and score;
+- a 2,317-token state;
+- a four-label choice.
+llama.cpp ROCm `b1404`, given the same GGUF and loaded alone, answers the same three. The choices must be equal, and every
+probability, noul and score must be within 0.02. `POST /api/v1/classify` must rank "cooking" first for the
+cheesecake text. The child was started as an encoder decision model: `--ctx-size 8192 -b 4096 -ub 4096`.
+
+| row | file (repo@revision : file) | sha256 | GPU mem at ready (MiB) | input tokens (route = b1404) | max diff to b1404 |
+|---|---|---|---|---|---|
+| Laya-HRX | `ggml-org/Laya-GGUF@83d83a173ecc9a04c5360f3a051e82d498c19b69 : Laya-Q8_0.gguf` | `ac6a51fd7a7907bc9dd61e85f7e6b989f57a635e2232a8f0345f5c51ca6cb3ea` | 169 → 979 | 136, 2317, 35 | 0.0053 |
+
+`/classify` gave cooking 0.694, eating 0.202, pii 0.065 and coding 0.039. The `dmesg` amdgpu fault/timeout/reset line count was unchanged.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
-  and no `vision` label: the `llamacpp-hrx` recipe starts chat only.
+  and no `vision` label: these rows start the model without a projector.
 - **MTP only where the file has the head.** `Qwen3.5-4B-MTP-HRX` carries `mtp` (and `tool-calling`), the labels
   `lemond` stamps on it at pull from the GGUF; the recipe then adds `--spec-type draft-mtp`, and the entry above
   ran with it. `lemond` stamps `mtp` from the GGUF's metadata whatever the row says
@@ -104,3 +122,4 @@ the same four. Each pair of vectors must have cosine similarity >= 0.99. The chi
 |---|---|---|
 | Qwen2.5-Omni-3B | `ggml-org/Qwen2.5-Omni-3B-GGUF@75f1b73b : Qwen2.5-Omni-3B-Q4_K_M.gguf` | load fails: `GGML_HRX_STRICT=1` refuses the graph (`RMS_NORM f32 [2048,2]` not placed on HRX; 146 of 1233 nodes off HRX) |
 | Qwen2.5-Omni-7B | `ggml-org/Qwen2.5-Omni-7B-GGUF@89b78543 : Qwen2.5-Omni-7B-Q4_K_M.gguf` | not run on the route (same architecture as 3B); `hrx-b129` also refuses `RMS_NORM f32[3584,2]` |
+| Julia-1 | `ggml-org/Julia-1-GGUF@28ada039 : Julia-1-Q8_0.gguf` | load fails: the engine's llama.cpp pin refuses the vocabulary (`metaspace prepend_scheme 'always' is not supported for BPE vocab`); upstream `532d67426b` (#33038) lifted that, and `b1404` loads the file |

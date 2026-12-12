@@ -61,6 +61,12 @@ public:
     // ITokenizerServer implementation
     json tokenize(const json& request) override;
 
+protected:
+    // For a subclass that starts its own llama-server (hrx): set what
+    // classify() and systemone() read for the model it loads. Its validate_load
+    // refuses a rule-head router, so none is set here.
+    void set_decision_model_state(const ModelInfo& model_info, int encoder_max_input_tokens);
+
 private:
     // llama-server echoes the local .gguf path it was launched with (`-m <path>`)
     // in the OpenAI `model` field. Rewrite it to the client-facing model id so
