@@ -39,6 +39,18 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 
 # row -> (llamacpp sibling, checkpoint, revision, sha256)
 ROWS = {
+    "K2-Horizon-3.7B-HRX": (
+        "K2-Horizon-3.7B-GGUF",
+        "IFM/K2-Horizon-3.7B-GGUF:K2-Horizon-4B-Q4_K_M.gguf",
+        "839b82cdd4e8b7c824b509172ae0cd1fab56576e",
+        "07773aed93890d4f5d08b421430000d5c8d73cefc74fbdc32e67d820f23207b2",
+    ),
+    "K2-Horizon-0.9B-HRX": (
+        "K2-Horizon-0.9B-GGUF",
+        "IFM/K2-Horizon-0.9B-GGUF:K2-Horizon-1B-Q4_K_M.gguf",
+        "8055ef2dc1d1577663e03b64f0aaa06ac036d8ef",
+        "78bff592aeba235c767c93a0bda5870d5a4a8dca21c2a2d502930dd3078c79f2",
+    ),
     "nomic-embed-text-v1-HRX": (
         "nomic-embed-text-v1-GGUF",
         "nomic-ai/nomic-embed-text-v1-GGUF:nomic-embed-text-v1.Q4_K_M.gguf",
@@ -150,6 +162,36 @@ def main():
         check(row + " proof row", ("| " + row + " |") in proofs)
         check(row + " revision pinned", rev in proofs)
         check(row + " sha256 pinned", sha in proofs)
+    # The two defects found in review, as arms so neither can come back.
+    # 1) no two llamacpp-hrx rows may share a checkpoint: a second HRX row for the same file under another name is a
+    #    duplicate, and that is what SmolLM3-3B-HRX was (SmolLM3-3B-128K-HRX already carried that checkpoint).
+    by_ckpt = {}
+    for k, v in cat.items():
+        ck = v.get("checkpoint")
+        if ck:
+            by_ckpt.setdefault(ck, []).append((k, v))
+    dupes = sorted(
+        (ck, [k for k, _ in rows]) for ck, rows in by_ckpt.items()
+        if sum(1 for k, v in rows if v.get("recipe") == "llamacpp-hrx") > 1
+    )
+    check("no two llamacpp-hrx rows share a checkpoint", not dupes, str(dupes[:3]))
+    # 2) a row this test pins takes its `size` from the FILE, not from the parameter count: where another row carries
+    #    the same checkpoint, the two sizes must agree (within rounding of two decimals). Scoped to ROWS because the
+    #    catalogue's older llamacpp-hrx rows do not all follow this (measured: 8 of them differ from their sibling,
+    #    some by rounding, some by a different file) - that is a catalogue question, not a change this PR makes.
+    for name in ROWS:
+        v = cat.get(name) or {}
+        ck = v.get("checkpoint")
+        others = [(k, o) for k, o in by_ckpt.get(ck, []) if k != name and o.get("recipe") != "llamacpp-hrx"]
+        if not others:
+            continue
+        check(
+            name + " size matches the sibling that carries the same checkpoint",
+            any(isinstance(o.get("size"), (int, float)) and abs(o["size"] - v.get("size", -1)) <= 0.01
+                for _, o in others),
+            "size %r vs %r" % (v.get("size"), [(k, o.get("size")) for k, o in others][:3]),
+        )
+
     print("%d checks failed, %d rows" % (len(failures), len(ROWS)))
     return 1 if failures else 0
 
