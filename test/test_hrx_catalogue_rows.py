@@ -39,6 +39,12 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 
 # row -> (llamacpp sibling, checkpoint, revision, sha256)
 ROWS = {
+    "K2-Horizon-0.9B-HRX": (
+        "K2-Horizon-0.9B-GGUF",
+        "IFM/K2-Horizon-0.9B-GGUF:K2-Horizon-1B-Q4_K_M.gguf",
+        "8055ef2dc1d1577663e03b64f0aaa06ac036d8ef",
+        "78bff592aeba235c767c93a0bda5870d5a4a8dca21c2a2d502930dd3078c79f2",
+    ),
     "nomic-embed-text-v1-HRX": (
         "nomic-embed-text-v1-GGUF",
         "nomic-ai/nomic-embed-text-v1-GGUF:nomic-embed-text-v1.Q4_K_M.gguf",
