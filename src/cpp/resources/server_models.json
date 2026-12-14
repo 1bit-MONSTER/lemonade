@@ -4626,5 +4626,16 @@
             "chat"
         ],
         "size": 3.0
+    },
+    "K2-Horizon-3.7B-HRX": {
+        "checkpoint": "IFM/K2-Horizon-3.7B-GGUF:K2-Horizon-4B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning",
+            "tool-calling"
+        ],
+        "size": 3.7
     }
 }

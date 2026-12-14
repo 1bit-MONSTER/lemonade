@@ -39,6 +39,12 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 
 # row -> (llamacpp sibling, checkpoint, revision, sha256)
 ROWS = {
+    "K2-Horizon-3.7B-HRX": (
+        "K2-Horizon-3.7B-GGUF",
+        "IFM/K2-Horizon-3.7B-GGUF:K2-Horizon-4B-Q4_K_M.gguf",
+        "839b82cdd4e8b7c824b509172ae0cd1fab56576e",
+        "07773aed93890d4f5d08b421430000d5c8d73cefc74fbdc32e67d820f23207b2",
+    ),
     "SmolLM3-3B-HRX": (
         "SmolLM3-3B-GGUF",
         "unsloth/SmolLM3-3B-128K-GGUF:SmolLM3-3B-128K-UD-Q4_K_XL.gguf",
