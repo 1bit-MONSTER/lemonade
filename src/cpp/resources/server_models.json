@@ -4617,5 +4617,14 @@
             "hot"
         ],
         "size": 0.67
+    },
+    "SmolLM3-3B-HRX": {
+        "checkpoint": "unsloth/SmolLM3-3B-128K-GGUF:SmolLM3-3B-128K-UD-Q4_K_XL.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 3.0
     }
 }
