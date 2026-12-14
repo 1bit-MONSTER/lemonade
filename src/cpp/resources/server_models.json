@@ -3017,6 +3017,16 @@
         ],
         "size": 0.17
     },
+    "Julia-1-HRX": {
+        "checkpoint": "ggml-org/Julia-1-GGUF:Julia-1-Q8_0.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "classification",
+            "systemone"
+        ],
+        "size": 0.17
+    },
     "Laya-GGUF": {
         "checkpoint": "ggml-org/Laya-GGUF:Q8_0",
         "recipe": "llamacpp",

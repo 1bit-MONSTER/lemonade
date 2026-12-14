@@ -87,8 +87,8 @@ the same four. Each pair of vectors must have cosine similarity >= 0.99. The chi
 
 ## SystemOne entries (2026-12-12, needs the decision-model launch of this change)
 
-Laya publishes no Q4_K_M, in `ggml-org` or `unsloth`. The row takes `Q8_0`, the smallest published quant and the file of
-its `llamacpp` sibling. It is proven through a `lemond` built from this tree, except steps 3, 4 and 6. Instead,
+Laya and Julia-1 publish no Q4_K_M, in `ggml-org` or `unsloth`. Each row takes `Q8_0`, the smallest published quant and the file of
+its `llamacpp` sibling. Each is proven through a `lemond` built from this tree, except steps 3, 4 and 6. Instead,
 `POST /api/v1/systemone` sends three requests through `lemond`, the ones `test/server_systemone.py` uses:
 - typed answers: choice, noul and score;
 - a 2,317-token state;
@@ -100,8 +100,26 @@ cheesecake text. The child was started as an encoder decision model: `--ctx-size
 | row | file (repo@revision : file) | sha256 | GPU mem at ready (MiB) | input tokens (route = b1404) | max diff to b1404 |
 |---|---|---|---|---|---|
 | Laya-HRX | `ggml-org/Laya-GGUF@83d83a173ecc9a04c5360f3a051e82d498c19b69 : Laya-Q8_0.gguf` | `ac6a51fd7a7907bc9dd61e85f7e6b989f57a635e2232a8f0345f5c51ca6cb3ea` | 169 → 979 | 136, 2317, 35 | 0.0053 |
+| Julia-1-HRX | `ggml-org/Julia-1-GGUF@28ada03933a77bd332c197dc86fc2cb24e43b8f9 : Julia-1-Q8_0.gguf` | `ff6cbbe856f1810a8b171528ea908d3b43b5742e73f0698689467559078f347d` | 169 → 484 | 110, 2317, 32 | 0.122 (see below) |
 
-`/classify` gave cooking 0.694, eating 0.202, pii 0.065 and coding 0.039. The `dmesg` amdgpu fault/timeout/reset line count was unchanged.
+Laya: `/classify` gave cooking 0.694, eating 0.202, pii 0.065 and coding 0.039. The `dmesg` amdgpu fault/timeout/reset line count was unchanged.
+
+Julia-1 (2026-12-13, engine `main` at llama.cpp pin `110e8b55`, which contains fork llama.cpp#642). Before #642 the
+2,317-token state failed: `GGML_HRX_STRICT=1` aborted because `GET_ROWS f32 [384,2317]` was not placed on HRX (the
+kernel's 2,048-token ceiling). With the pin, states of 2,041, 2,087, 2,317, 3,467 and 3,973 tokens all load and answer.
+All three choices are equal to `b1404`'s, but the short requests miss the 0.02 bound. As an arbiter the fork's own CPU
+backend (the same `llama-server`, no HRX) was run on the same GGUF. The HRX route follows it, and `b1404` is the outlier:
+
+| answer | b1404 | HRX route | fork CPU |
+|---|---|---|---|
+| route: billing / shipping / technical | 0.042 / 0.878 / 0.079 | 0.021 / 0.949 / 0.030 | 0.021 / 0.948 / 0.032 |
+| angry (noul) | 0.835 | 0.887 | 0.819 |
+| urgency: P(1) / P(2) / score | 0.917 / 0.082 / 1.084 | 0.795 / 0.204 / 1.205 | 0.808 / 0.192 / 1.193 |
+| topic (2,317 tokens): finance | 0.9992 | 0.9993 | 0.9992 |
+| label: cooking / pii | 0.987 / 0.013 | 0.976 / 0.024 | 0.978 / 0.022 |
+
+Max difference: HRX to CPU 0.068 (the noul), `b1404` to CPU 0.110, HRX to `b1404` 0.122. `/classify` gave cooking 0.959,
+pii 0.039, eating 0.002 and coding 0.0003. The `dmesg` amdgpu fault/timeout/reset line count was unchanged.
 
 ## What these rows do not claim
 
@@ -122,4 +140,3 @@ cheesecake text. The child was started as an encoder decision model: `--ctx-size
 |---|---|---|
 | Qwen2.5-Omni-3B | `ggml-org/Qwen2.5-Omni-3B-GGUF@75f1b73b : Qwen2.5-Omni-3B-Q4_K_M.gguf` | load fails: `GGML_HRX_STRICT=1` refuses the graph (`RMS_NORM f32 [2048,2]` not placed on HRX; 146 of 1233 nodes off HRX) |
 | Qwen2.5-Omni-7B | `ggml-org/Qwen2.5-Omni-7B-GGUF@89b78543 : Qwen2.5-Omni-7B-Q4_K_M.gguf` | not run on the route (same architecture as 3B); `hrx-b129` also refuses `RMS_NORM f32[3584,2]` |
-| Julia-1 | `ggml-org/Julia-1-GGUF@28ada039 : Julia-1-Q8_0.gguf` | load fails: the engine's llama.cpp pin refuses the vocabulary (`metaspace prepend_scheme 'always' is not supported for BPE vocab`); upstream `532d67426b` (#33038) lifted that, and `b1404` loads the file |

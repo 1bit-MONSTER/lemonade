@@ -57,6 +57,12 @@ ROWS = {
         "69d0e58a13e463cd99a9b83e3f5fee7c10265fab",
         "3fcd3febec8b3fd64435204db75bf0dd73b91e8d0661e0331acfe7e7c3120b85",
     ),
+    "Julia-1-HRX": (
+        "Julia-1-GGUF",
+        "ggml-org/Julia-1-GGUF:Julia-1-Q8_0.gguf",
+        "28ada03933a77bd332c197dc86fc2cb24e43b8f9",
+        "ff6cbbe856f1810a8b171528ea908d3b43b5742e73f0698689467559078f347d",
+    ),
     "Laya-HRX": (
         "Laya-GGUF",
         "ggml-org/Laya-GGUF:Laya-Q8_0.gguf",
