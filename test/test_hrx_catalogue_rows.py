@@ -45,12 +45,6 @@ ROWS = {
         "839b82cdd4e8b7c824b509172ae0cd1fab56576e",
         "07773aed93890d4f5d08b421430000d5c8d73cefc74fbdc32e67d820f23207b2",
     ),
-    "SmolLM3-3B-HRX": (
-        "SmolLM3-3B-GGUF",
-        "unsloth/SmolLM3-3B-128K-GGUF:SmolLM3-3B-128K-UD-Q4_K_XL.gguf",
-        "3d9d3591996644952b74d2efb7b433450fd3da82",
-        "0e4e576593099b672b02ee5b516983d35db56ed29eeef5f9135633d339bf1e74",
-    ),
     "K2-Horizon-0.9B-HRX": (
         "K2-Horizon-0.9B-GGUF",
         "IFM/K2-Horizon-0.9B-GGUF:K2-Horizon-1B-Q4_K_M.gguf",
@@ -168,6 +162,36 @@ def main():
         check(row + " proof row", ("| " + row + " |") in proofs)
         check(row + " revision pinned", rev in proofs)
         check(row + " sha256 pinned", sha in proofs)
+    # The two defects found in review, as arms so neither can come back.
+    # 1) no two llamacpp-hrx rows may share a checkpoint: a second HRX row for the same file under another name is a
+    #    duplicate, and that is what SmolLM3-3B-HRX was (SmolLM3-3B-128K-HRX already carried that checkpoint).
+    by_ckpt = {}
+    for k, v in cat.items():
+        ck = v.get("checkpoint")
+        if ck:
+            by_ckpt.setdefault(ck, []).append((k, v))
+    dupes = sorted(
+        (ck, [k for k, _ in rows]) for ck, rows in by_ckpt.items()
+        if sum(1 for k, v in rows if v.get("recipe") == "llamacpp-hrx") > 1
+    )
+    check("no two llamacpp-hrx rows share a checkpoint", not dupes, str(dupes[:3]))
+    # 2) a row this test pins takes its `size` from the FILE, not from the parameter count: where another row carries
+    #    the same checkpoint, the two sizes must agree (within rounding of two decimals). Scoped to ROWS because the
+    #    catalogue's older llamacpp-hrx rows do not all follow this (measured: 8 of them differ from their sibling,
+    #    some by rounding, some by a different file) - that is a catalogue question, not a change this PR makes.
+    for name in ROWS:
+        v = cat.get(name) or {}
+        ck = v.get("checkpoint")
+        others = [(k, o) for k, o in by_ckpt.get(ck, []) if k != name and o.get("recipe") != "llamacpp-hrx"]
+        if not others:
+            continue
+        check(
+            name + " size matches the sibling that carries the same checkpoint",
+            any(isinstance(o.get("size"), (int, float)) and abs(o["size"] - v.get("size", -1)) <= 0.01
+                for _, o in others),
+            "size %r vs %r" % (v.get("size"), [(k, o.get("size")) for k, o in others][:3]),
+        )
+
     print("%d checks failed, %d rows" % (len(failures), len(ROWS)))
     return 1 if failures else 0
 

@@ -4618,15 +4618,6 @@
         ],
         "size": 0.67
     },
-    "SmolLM3-3B-HRX": {
-        "checkpoint": "unsloth/SmolLM3-3B-128K-GGUF:SmolLM3-3B-128K-UD-Q4_K_XL.gguf",
-        "recipe": "llamacpp-hrx",
-        "suggested": false,
-        "labels": [
-            "chat"
-        ],
-        "size": 3.0
-    },
     "K2-Horizon-3.7B-HRX": {
         "checkpoint": "IFM/K2-Horizon-3.7B-GGUF:K2-Horizon-4B-Q4_K_M.gguf",
         "recipe": "llamacpp-hrx",
@@ -4636,6 +4627,6 @@
             "reasoning",
             "tool-calling"
         ],
-        "size": 3.7
+        "size": 3.16
     }
 }
