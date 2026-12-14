@@ -4605,5 +4605,28 @@
             "coding"
         ],
         "size": 4.68
+    },
+    "K2-Horizon-0.9B-HRX": {
+        "checkpoint": "IFM/K2-Horizon-0.9B-GGUF:K2-Horizon-1B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning",
+            "tool-calling",
+            "hot"
+        ],
+        "size": 0.67
+    },
+    "K2-Horizon-3.7B-HRX": {
+        "checkpoint": "IFM/K2-Horizon-3.7B-GGUF:K2-Horizon-4B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning",
+            "tool-calling"
+        ],
+        "size": 3.16
     }
 }
