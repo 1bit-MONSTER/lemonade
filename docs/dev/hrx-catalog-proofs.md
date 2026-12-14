@@ -121,6 +121,20 @@ backend (the same `llama-server`, no HRX) was run on the same GGUF. The HRX rout
 Max difference: HRX to CPU 0.068 (the noul), `b1404` to CPU 0.110, HRX to `b1404` 0.122. `/classify` gave cooking 0.959,
 pii 0.039, eating 0.002 and coding 0.0003. The `dmesg` amdgpu fault/timeout/reset line count was unchanged.
 
+## Qwen2.5-Omni entries (2026-12-14, needs fork llama.cpp#655 in the engine's pin)
+
+Text decode only (the rows carry no `mmproj`, see below). Proven with steps 1-6 above, but with the child
+`llama-server` built from the engine at fork llama.cpp#655 (`5200f5c`, on `cbb79bc`). That change places Qwen2.5's block
+M-RoPE (sections `{16, 24, 24, 0}`) on HRX. Without it, `GGML_HRX_STRICT=1` (which `1bit serve --print-backend-env` sets
+for this route) aborts both loads with 72 ROPEs off HRX. The rows need an engine pin that contains #655.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen2.5-Omni-3B-HRX | `ggml-org/Qwen2.5-Omni-3B-GGUF@75f1b73b657a50f5092502799457ccb4a4a1f9df : Qwen2.5-Omni-3B-Q4_K_M.gguf` | `4b0bd358c1e9ec55dd3055ef6d71c958c821533d85916a10cfa89c4552a86e29` | 1.3 s | 169 → 2,360 (2,007) | Paris / 391 | 92.9, 92.3, 92.9 | PASS 15, 0.205 |
+| Qwen2.5-Omni-7B-HRX | `ggml-org/Qwen2.5-Omni-7B-GGUF@89b785438c8901d4635e42f50480ba5985a1bbf1 : Qwen2.5-Omni-7B-Q4_K_M.gguf` | `09883dff531dc56923a041c9c99c7c779e26ffde32caa83adeeb7502ec3b50fe` | 2.0 s | 169 → 4,844 (4,466) | Paris / 391 | 47.1, 47.2, 47.2 | PASS 16, 0.033 |
+
+`dmesg` amdgpu fault/timeout/reset line count: unchanged.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
@@ -133,10 +147,3 @@ pii 0.039, eating 0.002 and coding 0.0003. The `dmesg` amdgpu fault/timeout/rese
   (`HSA_STATUS_ERROR_MEMORY_FAULT`, compute queue reset); that is the pin's defect, and the 1bit route does
   not run that binary.
 - **`suggested: false`.** No row is advertised as a pick without a measured quality ladder.
-
-## Checked and not added
-
-| model | file | result on the route |
-|---|---|---|
-| Qwen2.5-Omni-3B | `ggml-org/Qwen2.5-Omni-3B-GGUF@75f1b73b : Qwen2.5-Omni-3B-Q4_K_M.gguf` | load fails: `GGML_HRX_STRICT=1` refuses the graph (`RMS_NORM f32 [2048,2]` not placed on HRX; 146 of 1233 nodes off HRX) |
-| Qwen2.5-Omni-7B | `ggml-org/Qwen2.5-Omni-7B-GGUF@89b78543 : Qwen2.5-Omni-7B-Q4_K_M.gguf` | not run on the route (same architecture as 3B); `hrx-b129` also refuses `RMS_NORM f32[3584,2]` |
