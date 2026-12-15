@@ -4716,5 +4716,25 @@
             "chat"
         ],
         "size": 5.04
+    },
+    "DeepSeek-Qwen3-8B-HRX": {
+        "checkpoint": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF:DeepSeek-R1-0528-Qwen3-8B-Q4_1.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning"
+        ],
+        "size": 5.25
+    },
+    "Qwen3-14B-HRX": {
+        "checkpoint": "unsloth/Qwen3-14B-GGUF:Qwen3-14B-Q4_0.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning"
+        ],
+        "size": 8.54
     }
 }
