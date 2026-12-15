@@ -177,6 +177,18 @@ ROWS = {
         "145e98524a2ed11d35a45e0080febcee063749b6",
         "d2185b22630fc68043dac7182f12e86e5ad14990229a90b6c9ad3f4421ddaf82",
     ),
+    "DeepSeek-Qwen3-8B-HRX": (
+        "DeepSeek-Qwen3-8B-GGUF",
+        "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF:DeepSeek-R1-0528-Qwen3-8B-Q4_1.gguf",
+        "eb48357c179d34dbf515983f798dfb8752a0f261",
+        "a06b2a5256eaaeeb3f1b66d6a36c68bb8600d0ad5560ad7565218e0f4e5b10c0",
+    ),
+    "Qwen3-14B-HRX": (
+        "Qwen3-14B-GGUF",
+        "unsloth/Qwen3-14B-GGUF:Qwen3-14B-Q4_0.gguf",
+        "a04a82c4739b3ef5fa6da7d10261db2c67dd1985",
+        "009f54ffc8d8082e7921139924229d4deea61c9174a0a357d91384bd299ff78e",
+    ),
 }
 
 failures = []
