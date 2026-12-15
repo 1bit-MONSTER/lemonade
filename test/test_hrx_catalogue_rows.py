@@ -38,6 +38,18 @@ CATALOGUE = os.path.join(HERE, "..", "src", "cpp", "resources", "server_models.j
 PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 
 # row -> (llamacpp sibling, checkpoint, revision, sha256)
+# Vision rows: the catalogue's `size` for a row that carries an `mmproj` is the model file PLUS the projector, which
+# is what upstream's own rows do (MiniCPM-V-4-GGUF 3.15 = 2,189,861,216 + 958,777,792; MiniCPM-V-4.5-GGUF 6.12 =
+# 5,026,714,304 + 1,095,113,184; MiniCPM-V-4.6-GGUF 1.64 = 529,101,504 + 1,108,746,944 in the pinned catalogue).
+# These four carry both files; the byte counts are from the Hub API at main and the arm holds the two sides within
+# rounding. Engine#4494's review caught lemonade#94 setting them to the model file alone.
+MMPROJ_SIZES = {
+    "Ministral-3-3B-Instruct-2512-GGUF": (2147023008, 841501856),
+    "Qwen3.5-2B-GGUF": (1339752704, 668227264),
+    "Qwen3.5-0.8B-GGUF": (558772480, 204987232),
+    "MiniCPM-V-4.6-Thinking-GGUF": (529101536, 1108746976),
+}
+
 ROWS = {
     "K2-Horizon-3.7B-HRX": (
         "K2-Horizon-3.7B-GGUF",
@@ -185,12 +197,36 @@ def main():
         others = [(k, o) for k, o in by_ckpt.get(ck, []) if k != name and o.get("recipe") != "llamacpp-hrx"]
         if not others:
             continue
+        sib = others[0][1]
+        if "mmproj" in sib:
+            # A vision sibling's size is its model file PLUS the mmproj (the catalogue's convention, measured: e.g.
+            # MiniCPM-V-4.6-GGUF 1.64 = 0.53 + 1.11). An HRX row carries no mmproj, so the two legitimately differ -
+            # asserting equality here is what made #94 "fix" four correct sizes into the file alone.
+            check(
+                name + " is smaller than its vision sibling (mmproj counts there)",
+                isinstance(v.get("size"), (int, float)) and v["size"] < sib.get("size", 0),
+                "%r vs %r" % (v.get("size"), sib.get("size")),
+            )
+        else:
+            check(
+                name + " size matches the non-vision sibling with the same checkpoint",
+                any(isinstance(o.get("size"), (int, float)) and abs(o["size"] - v.get("size", -1)) <= 0.01
+                    for _, o in others),
+                "size %r vs %r" % (v.get("size"), [(k, o.get("size")) for k, o in others][:3]),
+            )
+
+    # size = the row's files: a vision row carries the projector, so its size is the model plus the mmproj (measured
+    # from the Hub API; the pinned upstream rows follow the same rule). This is the arm engine#4494's review asked
+    # for, and it is what lemonade#94 broke.
+    for row, (model_bytes, mmproj_bytes) in MMPROJ_SIZES.items():
+        e = cat.get(row) or {}
+        want = (model_bytes + mmproj_bytes) / 1e9
         check(
-            name + " size matches the sibling that carries the same checkpoint",
-            any(isinstance(o.get("size"), (int, float)) and abs(o["size"] - v.get("size", -1)) <= 0.01
-                for _, o in others),
-            "size %r vs %r" % (v.get("size"), [(k, o.get("size")) for k, o in others][:3]),
+            row + " size is the model file plus its mmproj",
+            isinstance(e.get("size"), (int, float)) and abs(e["size"] - want) <= 0.005,
+            "size %r vs %r GB" % (e.get("size"), round(want, 3)),
         )
+        check(row + " carries an mmproj", "mmproj" in e)
 
     print("%d checks failed, %d rows" % (len(failures), len(ROWS)))
     return 1 if failures else 0
