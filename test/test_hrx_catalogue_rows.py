@@ -207,6 +207,12 @@ ROWS = {
         "56b37fdc52891304726c4a0a8b140dd1fc1582d5",
         "d9baffe0c4c061e699ddeb8a51271f1e1bab29579a27ad3f213bf621a30b24ee",
     ),
+    "Playable1-HRX": (
+        "Playable1-GGUF",
+        "playable/Playable1-GGUF:Playable1-q4_k_m.gguf",
+        "4763506d9ce9e6487eac5d9459f50561c01c40fd",
+        "52e8125c08b55cf37f48488640295c1f4bfd62f0814677368ff1a594d167d2e8",
+    ),
 }
 
 failures = []
