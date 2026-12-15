@@ -5435,5 +5435,27 @@
       "tool-calling"
     ],
     "size": 3.16
+  },
+  "LFM3-1.7B-HRX": {
+    "checkpoint": "LiquidAI/LFM3-1.7B-GGUF:LFM3-1.7B-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat",
+      "reasoning",
+      "tool-calling"
+    ],
+    "size": 1.1
+  },
+  "LFM2.5-24B-A2B-HRX": {
+    "checkpoint": "unsloth/LFM2.5-24B-A2B-GGUF:LFM2.5-24B-A2B-UD-Q4_K_XL.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat",
+      "reasoning",
+      "tool-calling"
+    ],
+    "size": 14.9
   }
 }
