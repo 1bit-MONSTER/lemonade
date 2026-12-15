@@ -189,6 +189,18 @@ ROWS = {
         "a04a82c4739b3ef5fa6da7d10261db2c67dd1985",
         "009f54ffc8d8082e7921139924229d4deea61c9174a0a357d91384bd299ff78e",
     ),
+    "gpt-oss-20b-HRX": (
+        "gpt-oss-20b-GGUF",
+        "unsloth/gpt-oss-20b-GGUF:gpt-oss-20b-Q4_K_M.gguf",
+        "d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4",
+        "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f",
+    ),
+    "LFM2-24B-A2B-HRX": (
+        "LFM2-24B-A2B-GGUF",
+        "LiquidAI/LFM2-24B-A2B-GGUF:LFM2-24B-A2B-Q4_K_M.gguf",
+        "6247d03b87c27c05a258feb5acdfb4d5efbf0bd8",
+        "eb4d2d4d4e61b795726c2f526c4434ca6bc725ad7a783691b58681f025cf58f2",
+    ),
 }
 
 failures = []
