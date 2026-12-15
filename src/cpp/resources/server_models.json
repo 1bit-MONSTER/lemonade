@@ -4766,5 +4766,15 @@
             "tool-calling"
         ],
         "size": 4.25
+    },
+    "Playable1-HRX": {
+        "checkpoint": "playable/Playable1-GGUF:Playable1-q4_k_m.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "coding"
+        ],
+        "size": 4.68
     }
 }

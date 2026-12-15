@@ -81,6 +81,7 @@ One `box-hold gpu` ticket, per entry:
 | gpt-oss-20b-HRX | `unsloth/gpt-oss-20b-GGUF@d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4 : gpt-oss-20b-Q4_K_M.gguf` | `c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f` | 3.5 s | 169 → 11,213 (11,085) | Paris / 391 | 77.0, 77.3, 77.2 | PASS 10, 0.67 |
 | LFM2-24B-A2B-HRX | `LiquidAI/LFM2-24B-A2B-GGUF@6247d03b87c27c05a258feb5acdfb4d5efbf0bd8 : LFM2-24B-A2B-Q4_K_M.gguf` | `eb4d2d4d4e61b795726c2f526c4434ca6bc725ad7a783691b58681f025cf58f2` | 3.0 s | 169 → 14,215 (13,748) | Paris / 391 | 109.8, 109.2, 107.1 | PASS 11, 0.708 |
 | granite-4.0-h-tiny-HRX | `unsloth/granite-4.0-h-tiny-GGUF@56b37fdc52891304726c4a0a8b140dd1fc1582d5 : granite-4.0-h-tiny-Q4_K_M.gguf` | `d9baffe0c4c061e699ddeb8a51271f1e1bab29579a27ad3f213bf621a30b24ee` | 1.7 s | 169 → 4,500 (4,058) | Paris. / 391 | 123.9, 121.8, 126.0 | PASS 13, 0.315 |
+| Playable1-HRX | `playable/Playable1-GGUF@4763506d9ce9e6487eac5d9459f50561c01c40fd : Playable1-q4_k_m.gguf` | `52e8125c08b55cf37f48488640295c1f4bfd62f0814677368ff1a594d167d2e8` | 1.4 s | 169 → 4,849 (4,466) | Paris / 391 | 47.8, 47.2, 46.9 | PASS 17, 0.065 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 
