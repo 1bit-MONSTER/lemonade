@@ -96,6 +96,11 @@
         "v0.40.0": {
           "gufo-v0.40.0-windows-x86_64.zip": "sha256:0bd8fb79a800366dbce4d7bce344d02d9eacaa06fe29e2a97b9c742e4aab523e"
         }
+      },
+      "1bit-MONSTER/llama.cpp": {
+        "1bit-hrx-596a1240": {
+          "llama-1bit-hrx-596a1240-bin-manylinux-hrx-x64.tar.gz": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
       }
     },
     "vllm": {
@@ -574,7 +579,7 @@
     "halobox": "rocm-10.0-strix-llama@sha256:ef4519cd4d51a7f3c1e284434df0f9b5bbac009a03cfb82b33d69c60b42ff454"
   },
   "llamacpp-hrx": {
-    "hrx": "hrx-b129"
+    "hrx": "1bit-hrx-596a1240"
   },
   "whispercpp": {
     "cpu": "v1.8.4",

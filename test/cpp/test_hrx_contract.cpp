@@ -26,7 +26,7 @@ namespace {
 namespace hrx = lemon::backends::hrx;
 using lemon::backends::HrxServer;
 
-constexpr const char* kReleaseVersion = "hrx-b129";
+constexpr const char* kReleaseVersion = "1bit-hrx-596a1240";
 
 int failures = 0;
 
@@ -292,11 +292,11 @@ void check_mtp_contract() {
 void check_installer_contract() {
 #if defined(__linux__) && (defined(__x86_64__) || defined(__amd64__))
     const auto params = HrxServer::get_install_params("hrx", kReleaseVersion);
-    check("HRX installer selects the exact release repository",
-          params.repo == "ROCm/ggml-staging-automation");
-    check("HRX installer maps the version to the exact release asset",
+    check("HRX installer selects our fork's release repository",
+          params.repo == "1bit-MONSTER/llama.cpp");
+    check("HRX installer maps the version to our fork's release asset",
           params.filename ==
-              "llama-hrx-b129-bin-manylinux-hrx-x64.tar.gz");
+              "llama-1bit-hrx-596a1240-bin-manylinux-hrx-x64.tar.gz");
 #else
     const bool unsupported_host_rejected = throws_exception([] {
         (void)HrxServer::get_install_params("hrx", kReleaseVersion);
