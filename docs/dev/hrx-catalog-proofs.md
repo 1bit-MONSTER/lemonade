@@ -69,8 +69,16 @@ One `box-hold gpu` ticket, per entry:
 | Qwen3-30B-A3B-HRX | `Qwen/Qwen3-30B-A3B-GGUF@e4d4bafdfb96a411a163846265362aceb0b9c63a : Qwen3-30B-A3B-Q4_K_M.gguf` | `0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5` | 35.8 s | 169 → 18,329 (17,697) | Paris / 391 | 86.3, 88.9, 91.6 | PASS 11, 0.628 |
 | K2-Horizon-3.7B-HRX | `IFM/K2-Horizon-3.7B-GGUF@839b82cdd4e8b7c824b509172ae0cd1fab56576e : K2-Horizon-4B-Q4_K_M.gguf` | `07773aed93890d4f5d08b421430000d5c8d73cefc74fbdc32e67d820f23207b2` | 1.7 s | 169 → 3,630 (3,010) | Paris / 391 | 70.6, 71.5, 70.7 | PASS 7, 0.183 |
 | K2-Horizon-0.9B-HRX | `IFM/K2-Horizon-0.9B-GGUF@8055ef2dc1d1577663e03b64f0aaa06ac036d8ef : K2-Horizon-1B-Q4_K_M.gguf` | `78bff592aeba235c767c93a0bda5870d5a4a8dca21c2a2d502930dd3078c79f2` | 1.1 s | 169 → 1,153 (635) | Paris / 391 | 249.7, 250.9, 255.6 | PASS 11, 0.31 |
+| LFM3-1.7B-HRX | `LiquidAI/LFM3-1.7B-GGUF@cd0c74c575b5c416f3011b5b4c298077f26ca8c2 : LFM3-1.7B-Q4_K_M.gguf` | `3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4` | 5.1 s | 169 → 1,466 (1,049) | Paris / 391 | 134.9, 130.2, 142.0 | PASS 11, 0.138 |
+| LFM2.5-24B-A2B-HRX | `unsloth/LFM2.5-24B-A2B-GGUF@aacc77834f6aa568c93b4dbd6d295059736be98c : LFM2.5-24B-A2B-UD-Q4_K_XL.gguf` | `a235d23638cc5549cb1ff61da7522c8a7e97f056f27093462a1e56f35aba91d8` | 2.4 s | 169 → 14,643 (14,188) | Paris / 391 | 82.4, 81.6, 80.2 | PASS 5, 0.356 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
+
+The two LFM rows' golden runs were made with the sampler pinned in the request on both sides
+(`repeat_penalty` 1.0, `frequency_penalty`/`presence_penalty` 0, `temperature` 0, `top_k` 1, `top_p` 1.0,
+`min_p` 0.0). Left to each server's defaults the two sides apply different sampler settings and one side
+emits its own rank-2 token at a few percent of positions, which reads as a 2-nat divergence; pinned, the
+self-consistency count is 0/128 on both sides and what remains is a near-tie swap (engine#3741).
 
 ## Embedding entries (2026-12-11, needs the embeddings launch of #87)
 

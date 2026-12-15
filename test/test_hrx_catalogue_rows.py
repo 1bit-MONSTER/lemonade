@@ -123,6 +123,18 @@ ROWS = {
         "4659f57732eddf7996cdafbd1a646c1db5ff1084",
         "4f635fc0c0bb88d50ccd9cf1f1e5892b5cb085ff88fe0d8e1148fd9a8a836bc2",
     ),
+    "LFM3-1.7B-HRX": (
+        "LFM3-1.7B-GGUF",
+        "LiquidAI/LFM3-1.7B-GGUF:LFM3-1.7B-Q4_K_M.gguf",
+        "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+        "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+    ),
+    "LFM2.5-24B-A2B-HRX": (
+        "LFM2.5-24B-A2B-GGUF",
+        "unsloth/LFM2.5-24B-A2B-GGUF:LFM2.5-24B-A2B-UD-Q4_K_XL.gguf",
+        "aacc77834f6aa568c93b4dbd6d295059736be98c",
+        "a235d23638cc5549cb1ff61da7522c8a7e97f056f27093462a1e56f35aba91d8",
+    ),
 }
 
 failures = []
