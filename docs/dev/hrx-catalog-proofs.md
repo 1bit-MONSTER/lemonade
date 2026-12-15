@@ -121,7 +121,7 @@ backend (the same `llama-server`, no HRX) was run on the same GGUF. The HRX rout
 Max difference: HRX to CPU 0.068 (the noul), `b1404` to CPU 0.110, HRX to `b1404` 0.122. `/classify` gave cooking 0.959,
 pii 0.039, eating 0.002 and coding 0.0003. The `dmesg` amdgpu fault/timeout/reset line count was unchanged.
 
-## Qwen2.5-Omni entries (2026-12-14, needs fork llama.cpp#655 in the engine's pin)
+## Qwen2.5-Omni entries (2026-12-14, needs an engine pin with fork llama.cpp#655: engine#4452)
 
 Text decode only (the rows carry no `mmproj`, see below). Proven with steps 1-6 above, but with the child
 `llama-server` built from the engine at fork llama.cpp#655 (`5200f5c`, on `cbb79bc`). That change places Qwen2.5's block
@@ -134,6 +134,16 @@ for this route) aborts both loads with 72 ROPEs off HRX. The rows need an engine
 | Qwen2.5-Omni-7B-HRX | `ggml-org/Qwen2.5-Omni-7B-GGUF@89b785438c8901d4635e42f50480ba5985a1bbf1 : Qwen2.5-Omni-7B-Q4_K_M.gguf` | `09883dff531dc56923a041c9c99c7c779e26ffde32caa83adeeb7502ec3b50fe` | 2.0 s | 169 → 4,844 (4,466) | Paris / 391 | 47.1, 47.2, 47.2 | PASS 16, 0.033 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged.
+
+Re-run 2026-12-15 on the engine pin itself (engine#4452 head `c790d967`, llama.cpp `060a1c64`, which contains #655's
+merge `8321ad82`; DL build, child via `ONEBIT_HRX_LLAMA_SERVER` + `GGML_BACKEND_PATH`), same steps:
+
+| row | load | GPU mem at ready (MiB) | answers | decode tok/s (3 runs) | golden vs b1404 |
+|---|---|---|---|---|---|
+| Qwen2.5-Omni-3B-HRX | 1.4 s | 169 → 2,360 | Paris / 391 | 97.7, 96.2, 98.4 | PASS 15, 0.205 |
+| Qwen2.5-Omni-7B-HRX | 1.9 s | 169 → 4,844 | Paris / 391 | 47.3, 48.1, 47.8 | PASS 16, 0.033 |
+
+Fault line count unchanged (162 → 162).
 
 ## What these rows do not claim
 
