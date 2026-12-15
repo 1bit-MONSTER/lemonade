@@ -201,6 +201,12 @@ ROWS = {
         "6247d03b87c27c05a258feb5acdfb4d5efbf0bd8",
         "eb4d2d4d4e61b795726c2f526c4434ca6bc725ad7a783691b58681f025cf58f2",
     ),
+    "granite-4.0-h-tiny-HRX": (
+        "granite-4.0-h-tiny-GGUF",
+        "unsloth/granite-4.0-h-tiny-GGUF:granite-4.0-h-tiny-Q4_K_M.gguf",
+        "56b37fdc52891304726c4a0a8b140dd1fc1582d5",
+        "d9baffe0c4c061e699ddeb8a51271f1e1bab29579a27ad3f213bf621a30b24ee",
+    ),
 }
 
 failures = []

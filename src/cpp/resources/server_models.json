@@ -4756,5 +4756,15 @@
             "chat"
         ],
         "size": 14.4
+    },
+    "granite-4.0-h-tiny-HRX": {
+        "checkpoint": "unsloth/granite-4.0-h-tiny-GGUF:granite-4.0-h-tiny-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "tool-calling"
+        ],
+        "size": 4.25
     }
 }
