@@ -71,6 +71,9 @@ One `box-hold gpu` ticket, per entry:
 | K2-Horizon-0.9B-HRX | `IFM/K2-Horizon-0.9B-GGUF@8055ef2dc1d1577663e03b64f0aaa06ac036d8ef : K2-Horizon-1B-Q4_K_M.gguf` | `78bff592aeba235c767c93a0bda5870d5a4a8dca21c2a2d502930dd3078c79f2` | 1.1 s | 169 → 1,153 (635) | Paris / 391 | 249.7, 250.9, 255.6 | PASS 11, 0.31 |
 | LFM3-1.7B-HRX | `LiquidAI/LFM3-1.7B-GGUF@cd0c74c575b5c416f3011b5b4c298077f26ca8c2 : LFM3-1.7B-Q4_K_M.gguf` | `3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4` | 5.1 s | 169 → 1,466 (1,049) | Paris / 391 | 134.9, 130.2, 142.0 | PASS 11, 0.138 |
 | LFM2.5-24B-A2B-HRX | `unsloth/LFM2.5-24B-A2B-GGUF@aacc77834f6aa568c93b4dbd6d295059736be98c : LFM2.5-24B-A2B-UD-Q4_K_XL.gguf` | `a235d23638cc5549cb1ff61da7522c8a7e97f056f27093462a1e56f35aba91d8` | 2.4 s | 169 → 14,643 (14,188) | Paris / 391 | 82.4, 81.6, 80.2 | PASS 5, 0.356 |
+| K2-Horizon-7B-HRX | `IFM/K2-Horizon-7B-GGUF@d263b697e5b882110bba9f7213107e8c2368ef34 : K2-Horizon-7B-Q4_K_M.gguf` | `eb89c15a0ae9712be2ee462bf43802de14200f20f93b73da6eb68c2ebdd28e4e` | 2.1 s | 169 → 5,778 (5,333) | Paris / 391 | 42.0, 42.2, 42.3 | PASS 9, 0.13 |
+| MiniCPM4-8B-HRX | `OpenBMB/MiniCPM4-8B-GGUF@5e4751f57b110a0318cee65ec82109bad89c12b8 : MiniCPM4-8B-Q4_K_M.gguf` | `80b99ec4ceac302e7d474c8659e96b9f6c3bbeb73c41b2ef841c7fcb6d8250f3` | 1.6 s | 169 → 5,153 (4,735) | Paris / 391 | 42.1, 42.3, 42.2 | PASS 9, 0.255 |
+| MiniCPM4.1-8B-HRX | `OpenBMB/MiniCPM4.1-8B-GGUF@ebb834d0ad9acfa98bd16bc963ec51be5f7e08c1 : MiniCPM4.1-8B-Q4_K_M.gguf` | `9d2ffb9145bf7a88ddb94b2542b42d925293666c42962aa158eeb62fc9708654` | 6.3 s | 169 → 5,160 (4,735) | Paris / 391 | 42.0, 42.7, 41.9 | PASS 13, 0.157 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 

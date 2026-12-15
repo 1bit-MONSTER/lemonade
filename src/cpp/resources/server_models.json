@@ -5457,5 +5457,35 @@
       "tool-calling"
     ],
     "size": 14.9
+  },
+  "K2-Horizon-7B-HRX": {
+    "checkpoint": "IFM/K2-Horizon-7B-GGUF:K2-Horizon-7B-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat",
+      "reasoning",
+      "tool-calling"
+    ],
+    "size": 5.59
+  },
+  "MiniCPM4-8B-HRX": {
+    "checkpoint": "OpenBMB/MiniCPM4-8B-GGUF:MiniCPM4-8B-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat"
+    ],
+    "size": 4.97
+  },
+  "MiniCPM4.1-8B-HRX": {
+    "checkpoint": "OpenBMB/MiniCPM4.1-8B-GGUF:MiniCPM4.1-8B-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat",
+      "reasoning"
+    ],
+    "size": 4.97
   }
 }
