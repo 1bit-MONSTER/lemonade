@@ -135,6 +135,24 @@ ROWS = {
         "aacc77834f6aa568c93b4dbd6d295059736be98c",
         "a235d23638cc5549cb1ff61da7522c8a7e97f056f27093462a1e56f35aba91d8",
     ),
+    "K2-Horizon-7B-HRX": (
+        "K2-Horizon-7B-GGUF",
+        "IFM/K2-Horizon-7B-GGUF:K2-Horizon-7B-Q4_K_M.gguf",
+        "d263b697e5b882110bba9f7213107e8c2368ef34",
+        "eb89c15a0ae9712be2ee462bf43802de14200f20f93b73da6eb68c2ebdd28e4e",
+    ),
+    "MiniCPM4-8B-HRX": (
+        "MiniCPM4-8B-GGUF",
+        "OpenBMB/MiniCPM4-8B-GGUF:MiniCPM4-8B-Q4_K_M.gguf",
+        "5e4751f57b110a0318cee65ec82109bad89c12b8",
+        "80b99ec4ceac302e7d474c8659e96b9f6c3bbeb73c41b2ef841c7fcb6d8250f3",
+    ),
+    "MiniCPM4.1-8B-HRX": (
+        "MiniCPM4.1-8B-GGUF",
+        "OpenBMB/MiniCPM4.1-8B-GGUF:MiniCPM4.1-8B-Q4_K_M.gguf",
+        "ebb834d0ad9acfa98bd16bc963ec51be5f7e08c1",
+        "9d2ffb9145bf7a88ddb94b2542b42d925293666c42962aa158eeb62fc9708654",
+    ),
 }
 
 failures = []
