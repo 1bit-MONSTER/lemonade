@@ -165,6 +165,18 @@ ROWS = {
         "ebb834d0ad9acfa98bd16bc963ec51be5f7e08c1",
         "9d2ffb9145bf7a88ddb94b2542b42d925293666c42962aa158eeb62fc9708654",
     ),
+    "LFM2.5-8B-A1B-HRX": (
+        "LFM2.5-8B-A1B",
+        "LiquidAI/LFM2.5-8B-A1B-GGUF:LFM2.5-8B-A1B-Q4_K_M.gguf",
+        "49c14831707011e64d70b2ebd8462ba08d608434",
+        "4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0",
+    ),
+    "LFM2-8B-A1B-HRX": (
+        "LFM2-8B-A1B-GGUF",
+        "LiquidAI/LFM2-8B-A1B-GGUF:LFM2-8B-A1B-Q4_K_M.gguf",
+        "145e98524a2ed11d35a45e0080febcee063749b6",
+        "d2185b22630fc68043dac7182f12e86e5ad14990229a90b6c9ad3f4421ddaf82",
+    ),
 }
 
 failures = []
