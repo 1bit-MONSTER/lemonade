@@ -87,6 +87,18 @@ ROWS = {
         "28ada03933a77bd332c197dc86fc2cb24e43b8f9",
         "ff6cbbe856f1810a8b171528ea908d3b43b5742e73f0698689467559078f347d",
     ),
+    "Qwen2.5-Omni-3B-HRX": (
+        "Qwen2.5-Omni-3B-GGUF",
+        "ggml-org/Qwen2.5-Omni-3B-GGUF:Qwen2.5-Omni-3B-Q4_K_M.gguf",
+        "75f1b73b657a50f5092502799457ccb4a4a1f9df",
+        "4b0bd358c1e9ec55dd3055ef6d71c958c821533d85916a10cfa89c4552a86e29",
+    ),
+    "Qwen2.5-Omni-7B-HRX": (
+        "Qwen2.5-Omni-7B-GGUF",
+        "ggml-org/Qwen2.5-Omni-7B-GGUF:Qwen2.5-Omni-7B-Q4_K_M.gguf",
+        "89b785438c8901d4635e42f50480ba5985a1bbf1",
+        "09883dff531dc56923a041c9c99c7c779e26ffde32caa83adeeb7502ec3b50fe",
+    ),
     "Laya-HRX": (
         "Laya-GGUF",
         "ggml-org/Laya-GGUF:Laya-Q8_0.gguf",
