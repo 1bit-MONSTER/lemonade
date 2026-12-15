@@ -5543,5 +5543,25 @@
       "reasoning"
     ],
     "size": 8.54
+  },
+  "gpt-oss-20b-HRX": {
+    "checkpoint": "unsloth/gpt-oss-20b-GGUF:gpt-oss-20b-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat",
+      "reasoning",
+      "tool-calling"
+    ],
+    "size": 11.6
+  },
+  "LFM2-24B-A2B-HRX": {
+    "checkpoint": "LiquidAI/LFM2-24B-A2B-GGUF:LFM2-24B-A2B-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat"
+    ],
+    "size": 14.4
   }
 }
