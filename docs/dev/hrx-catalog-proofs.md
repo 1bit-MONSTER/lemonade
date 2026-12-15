@@ -76,6 +76,8 @@ One `box-hold gpu` ticket, per entry:
 | MiniCPM4.1-8B-HRX | `OpenBMB/MiniCPM4.1-8B-GGUF@ebb834d0ad9acfa98bd16bc963ec51be5f7e08c1 : MiniCPM4.1-8B-Q4_K_M.gguf` | `9d2ffb9145bf7a88ddb94b2542b42d925293666c42962aa158eeb62fc9708654` | 6.3 s | 169 → 5,160 (4,735) | Paris / 391 | 42.0, 42.7, 41.9 | PASS 13, 0.157 |
 | LFM2.5-8B-A1B-HRX | `LiquidAI/LFM2.5-8B-A1B-GGUF@49c14831707011e64d70b2ebd8462ba08d608434 : LFM2.5-8B-A1B-Q4_K_M.gguf` | `4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0` | 1.9 s | 169 → 5,319 (4,917) | Paris / 391 | 141.8, 145.5, 141.8 | PASS 11, 0.455 |
 | LFM2-8B-A1B-HRX | `LiquidAI/LFM2-8B-A1B-GGUF@145e98524a2ed11d35a45e0080febcee063749b6 : LFM2-8B-A1B-Q4_K_M.gguf` | `d2185b22630fc68043dac7182f12e86e5ad14990229a90b6c9ad3f4421ddaf82` | 1.3 s | 169 → 5,218 (4,811) | Paris / 391 | 145.8, 153.2, 151.2 | PASS 13, 0.474 |
+| DeepSeek-Qwen3-8B-HRX | `unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF@eb48357c179d34dbf515983f798dfb8752a0f261 : DeepSeek-R1-0528-Qwen3-8B-Q4_1.gguf` | `a06b2a5256eaaeeb3f1b66d6a36c68bb8600d0ad5560ad7565218e0f4e5b10c0` | 2.2 s | 169 → 5,624 (5,005) | Paris / 391 (339 / 1,601 tok, reasoning) | 42.9, 42.9, 43.0 | PASS 6, 0.255 |
+| Qwen3-14B-HRX | `unsloth/Qwen3-14B-GGUF@a04a82c4739b3ef5fa6da7d10261db2c67dd1985 : Qwen3-14B-Q4_0.gguf` | `009f54ffc8d8082e7921139924229d4deea61c9174a0a357d91384bd299ff78e` | 2.1 s | 169 → 8,831 (8,147) | Paris / 391 | 25.2, 25.0, 25.1 | PASS 13, 0.068 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 
