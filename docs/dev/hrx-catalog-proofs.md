@@ -80,6 +80,7 @@ One `box-hold gpu` ticket, per entry:
 | Qwen3-14B-HRX | `unsloth/Qwen3-14B-GGUF@a04a82c4739b3ef5fa6da7d10261db2c67dd1985 : Qwen3-14B-Q4_0.gguf` | `009f54ffc8d8082e7921139924229d4deea61c9174a0a357d91384bd299ff78e` | 2.1 s | 169 → 8,831 (8,147) | Paris / 391 | 25.2, 25.0, 25.1 | PASS 13, 0.068 |
 | gpt-oss-20b-HRX | `unsloth/gpt-oss-20b-GGUF@d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4 : gpt-oss-20b-Q4_K_M.gguf` | `c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f` | 3.5 s | 169 → 11,213 (11,085) | Paris / 391 | 77.0, 77.3, 77.2 | PASS 10, 0.67 |
 | LFM2-24B-A2B-HRX | `LiquidAI/LFM2-24B-A2B-GGUF@6247d03b87c27c05a258feb5acdfb4d5efbf0bd8 : LFM2-24B-A2B-Q4_K_M.gguf` | `eb4d2d4d4e61b795726c2f526c4434ca6bc725ad7a783691b58681f025cf58f2` | 3.0 s | 169 → 14,215 (13,748) | Paris / 391 | 109.8, 109.2, 107.1 | PASS 11, 0.708 |
+| granite-4.0-h-tiny-HRX | `unsloth/granite-4.0-h-tiny-GGUF@56b37fdc52891304726c4a0a8b140dd1fc1582d5 : granite-4.0-h-tiny-Q4_K_M.gguf` | `d9baffe0c4c061e699ddeb8a51271f1e1bab29579a27ad3f213bf621a30b24ee` | 1.7 s | 169 → 4,500 (4,058) | Paris. / 391 | 123.9, 121.8, 126.0 | PASS 13, 0.315 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 
