@@ -4698,5 +4698,23 @@
             "reasoning"
         ],
         "size": 4.97
+    },
+    "LFM2.5-8B-A1B-HRX": {
+        "checkpoint": "LiquidAI/LFM2.5-8B-A1B-GGUF:LFM2.5-8B-A1B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 5.16
+    },
+    "LFM2-8B-A1B-HRX": {
+        "checkpoint": "LiquidAI/LFM2-8B-A1B-GGUF:LFM2-8B-A1B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 5.04
     }
 }

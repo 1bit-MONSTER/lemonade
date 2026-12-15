@@ -74,14 +74,23 @@ One `box-hold gpu` ticket, per entry:
 | K2-Horizon-7B-HRX | `IFM/K2-Horizon-7B-GGUF@d263b697e5b882110bba9f7213107e8c2368ef34 : K2-Horizon-7B-Q4_K_M.gguf` | `eb89c15a0ae9712be2ee462bf43802de14200f20f93b73da6eb68c2ebdd28e4e` | 2.1 s | 169 → 5,778 (5,333) | Paris / 391 | 42.0, 42.2, 42.3 | PASS 9, 0.13 |
 | MiniCPM4-8B-HRX | `OpenBMB/MiniCPM4-8B-GGUF@5e4751f57b110a0318cee65ec82109bad89c12b8 : MiniCPM4-8B-Q4_K_M.gguf` | `80b99ec4ceac302e7d474c8659e96b9f6c3bbeb73c41b2ef841c7fcb6d8250f3` | 1.6 s | 169 → 5,153 (4,735) | Paris / 391 | 42.1, 42.3, 42.2 | PASS 9, 0.255 |
 | MiniCPM4.1-8B-HRX | `OpenBMB/MiniCPM4.1-8B-GGUF@ebb834d0ad9acfa98bd16bc963ec51be5f7e08c1 : MiniCPM4.1-8B-Q4_K_M.gguf` | `9d2ffb9145bf7a88ddb94b2542b42d925293666c42962aa158eeb62fc9708654` | 6.3 s | 169 → 5,160 (4,735) | Paris / 391 | 42.0, 42.7, 41.9 | PASS 13, 0.157 |
+| LFM2.5-8B-A1B-HRX | `LiquidAI/LFM2.5-8B-A1B-GGUF@49c14831707011e64d70b2ebd8462ba08d608434 : LFM2.5-8B-A1B-Q4_K_M.gguf` | `4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0` | 1.9 s | 169 → 5,319 (4,917) | Paris / 391 | 141.8, 145.5, 141.8 | PASS 11, 0.455 |
+| LFM2-8B-A1B-HRX | `LiquidAI/LFM2-8B-A1B-GGUF@145e98524a2ed11d35a45e0080febcee063749b6 : LFM2-8B-A1B-Q4_K_M.gguf` | `d2185b22630fc68043dac7182f12e86e5ad14990229a90b6c9ad3f4421ddaf82` | 1.3 s | 169 → 5,218 (4,811) | Paris / 391 | 145.8, 153.2, 151.2 | PASS 13, 0.474 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 
-The two LFM rows' golden runs were made with the sampler pinned in the request on both sides
-(`repeat_penalty` 1.0, `frequency_penalty`/`presence_penalty` 0, `temperature` 0, `top_k` 1, `top_p` 1.0,
-`min_p` 0.0). Left to each server's defaults the two sides apply different sampler settings and one side
-emits its own rank-2 token at a few percent of positions, which reads as a 2-nat divergence; pinned, the
-self-consistency count is 0/128 on both sides and what remains is a near-tie swap (engine#3741).
+The rows added on 12-14 and 12-15 (the LFM rows, K2-Horizon-7B, MiniCPM4-8B, MiniCPM4.1-8B) had their
+golden runs made with the sampler pinned in the request on both sides (`repeat_penalty` 1.0,
+`frequency_penalty`/`presence_penalty` 0, `temperature` 0, `top_k` 1, `top_p` 1.0, `min_p` 0.0). Left to each
+server's defaults the two sides apply different sampler settings and one side emits its own rank-2 token at a
+few percent of positions, which reads as a 2-nat divergence; pinned, the self-consistency count is 0/128 on
+both sides and what remains is a near-tie swap (engine#3741).
+
+The two LFM 8B rows were run with `ignore_eos` **off**. With it on, a model that had chosen EOS was forced
+into a flat 1e-5 tail that the two servers report differently — the route (the engine's `llama-server`)
+renormalises after masking EOS (its top reads -0.05), `b1404` reports pre-mask (EOS -0.0, next token -12.35) —
+so a stop point read as one `FAIL` (`Why is the sky blue?`, position 43, emoji vs space). With it off both
+sides stop where the model stops.
 
 ## Embedding entries (2026-12-11, needs the embeddings launch of #87)
 
