@@ -309,6 +309,26 @@ ROWS = {
         "d0976223747697cb51e056d85c532013931fe52e",
         "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863",
     ),
+    "Gemma-4-E2B-it-HRX": (
+        "Gemma-4-E2B-it-GGUF",
+        "unsloth/gemma-4-E2B-it-GGUF:gemma-4-E2B-it-Q4_K_M.gguf",
+        "0314792d7f1f7e229411f620751375812bb9faf2",
+        "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8",
+    ),
+}
+
+# Rows whose GGUF carries a host-side table the runtime does not put on the GPU. For these the proof's step 1
+# ("GPU memory grows by more than the GGUF's size") is not the right check - it is about proving the weights the
+# runtime PLACES on the GPU are there - and the adjusted check is "growth >= the weights the runtime places on the
+# GPU" (file minus the host-side table). Orchestrator decision 2026-12-16 for Gemma-4-E2B-it-HRX, whose file (2,963
+# MiB) carries `per_layer_token_embd.weight` (1,540 MiB Q5_K), the Gemma "effective 2B" per-layer token-embedding
+# row-lookup table that stays on the host by design; the other 1,408 MiB (Q4_K 1,070 + Q6_K 205 + F32 106 + BF16 26)
+# are the weights on the GPU and the measured growth is 2,274 MiB (169 -> 2,443 after three requests).
+# row -> (host-side tensor name, file MiB, tensor-bytes MiB, host-side table MiB, non-PLE weights MiB, measured GPU
+# growth MiB). The file and the tensor bytes differ by ~15 MiB of header/metadata (2,963 vs 2,948), so the adjusted
+# arithmetic is tensor bytes minus the host-side table = the weights the runtime places on the GPU.
+HOST_SIDE_TABLE_ROWS = {
+    "Gemma-4-E2B-it-HRX": ("per_layer_token_embd", 2963, 2948, 1540, 1408, 2274),
 }
 
 failures = []
@@ -413,6 +433,28 @@ def main():
             "size %r vs %r GB" % (e.get("size"), round(want, 3)),
         )
         check(row + " carries an mmproj", "mmproj" in e)
+
+    # A row whose GGUF carries a host-side table: the adjusted memory check, keyed with its numbers so a second such
+    # row cannot skip it.
+    for row, (tensor, file_mib, tensor_mib, table_mib, non_ple_mib, growth_mib) in HOST_SIDE_TABLE_ROWS.items():
+        check(row + " in ROWS", row in ROWS)
+        check(
+            row + " host-side table arithmetic",
+            tensor_mib <= file_mib and tensor_mib - table_mib == non_ple_mib,
+            "%d (tensor bytes) - %d != %d (file %d)" % (tensor_mib, table_mib, non_ple_mib, file_mib),
+        )
+        check(
+            row + " adjusted memory check (growth >= weights on the GPU)",
+            growth_mib >= non_ple_mib,
+            "growth %d MiB < non-PLE weights %d MiB" % (growth_mib, non_ple_mib),
+        )
+        for what, needle in (
+            ("tensor name", tensor),
+            ("table MiB", "{:,}".format(table_mib)),
+            ("non-PLE weights MiB", "{:,}".format(non_ple_mib)),
+            ("measured growth MiB", "{:,}".format(growth_mib)),
+        ):
+            check(row + " proofs page records the " + what, needle in proofs)
 
     print("%d checks failed, %d rows" % (len(failures), len(ROWS)))
     return 1 if failures else 0
