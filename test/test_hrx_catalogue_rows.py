@@ -69,6 +69,18 @@ ROWS = {
         "90c80ac5c2a0d13de9a36cf1dec39f34acee54a8",
         "7b910918b82f87301b0301134c4a131a15a6123962e8b89a0554ba7357d285fb",
     ),
+    "bge-reranker-v2-m3-HRX": (
+        "bge-reranker-v2-m3-GGUF",
+        "pqnet/bge-reranker-v2-m3-Q8_0-GGUF:bge-reranker-v2-m3-q8_0.gguf",
+        "40b702f058a57439f4206f27140d05dadb9c6c10",
+        "ad1a16cbec026ae2a7625ac9f6055d993591acaea64783be595323a508d38042",
+    ),
+    "jina-reranker-v1-tiny-en-HRX": (
+        "jina-reranker-v1-tiny-en-GGUF",
+        "mradermacher/jina-reranker-v1-tiny-en-GGUF:jina-reranker-v1-tiny-en.Q4_K_M.gguf",
+        "a76777c8b117dd01f69f76af506578c67884ca0a",
+        "fb971d6a3eb91d6e536e54da66e86407e2301ed3b3ffa925cbfb8ed11319fc45",
+    ),
     "Qwen3-Embedding-4B-HRX": (
         "Qwen3-Embedding-4B-GGUF",
         "Qwen/Qwen3-Embedding-4B-GGUF:Qwen3-Embedding-4B-Q4_K_M.gguf",

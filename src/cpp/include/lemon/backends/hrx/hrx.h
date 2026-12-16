@@ -32,6 +32,8 @@ inline const std::set<std::string>& reserved_custom_arg_flags() {
         "--model-url",
         "--no-jinja",
         "--port",
+        "--rerank",
+        "--reranking",
     };
     return kReservedCustomArgFlags;
 }
@@ -61,7 +63,7 @@ inline const BackendDescriptor descriptor = {
         {"hrx", {"Early access for AMD's experimental HRX GPU backend for llama.cpp.",
                  "AMD ROCm", "AMD ROCm", "MIT", "https://github.com/ROCm/ggml-staging-automation"}},
     },
-    /*supported_modes*/ {"chat", "embeddings", "classification"},
+    /*supported_modes*/ {"chat", "embeddings", "reranking", "classification"},
     /*required_checkpoints*/ {"main"},
     /*default_capabilities*/ {},
     /*web_display_name*/ "",
