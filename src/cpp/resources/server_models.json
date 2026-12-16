@@ -972,7 +972,7 @@
   },
   "Qwen3-Coder-30B-A3B-Instruct-GGUF": {
     "checkpoint": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
-    "recipe": "llamacpp-hrx",
+    "recipe": "llamacpp",
     "suggested": true,
     "labels": [
       "chat",
@@ -1393,7 +1393,7 @@
   "Qwen2.5-VL-7B-Instruct-GGUF": {
     "checkpoint": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF:Q4_K_M",
     "mmproj": "mmproj-Qwen2.5-VL-7B-Instruct-f16.gguf",
-    "recipe": "llamacpp-hrx",
+    "recipe": "llamacpp",
     "suggested": true,
     "labels": [
       "chat",
@@ -1435,7 +1435,7 @@
   "Qwen3-VL-8B-Instruct-GGUF": {
     "checkpoint": "Qwen/Qwen3-VL-8B-Instruct-GGUF:Q4_K_M",
     "mmproj": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
-    "recipe": "llamacpp-hrx",
+    "recipe": "llamacpp",
     "suggested": true,
     "labels": [
       "chat",
@@ -1524,7 +1524,7 @@
   "Qwen3.5-4B-GGUF": {
     "checkpoint": "unsloth/Qwen3.5-4B-GGUF:Qwen3.5-4B-UD-Q4_K_XL.gguf",
     "mmproj": "mmproj-F16.gguf",
-    "recipe": "llamacpp-hrx",
+    "recipe": "llamacpp",
     "suggested": true,
     "labels": [
       "chat",
@@ -1561,7 +1561,7 @@
   "Qwen3.5-9B-GGUF": {
     "checkpoint": "unsloth/Qwen3.5-9B-GGUF:Qwen3.5-9B-UD-Q4_K_XL.gguf",
     "mmproj": "mmproj-F16.gguf",
-    "recipe": "llamacpp-hrx",
+    "recipe": "llamacpp",
     "suggested": true,
     "labels": [
       "chat",
