@@ -1778,6 +1778,15 @@
     ],
     "size": 0.636
   },
+  "bge-reranker-v2-m3-HRX": {
+    "checkpoint": "pqnet/bge-reranker-v2-m3-Q8_0-GGUF:bge-reranker-v2-m3-q8_0.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "reranking"
+    ],
+    "size": 0.636
+  },
   "jina-reranker-v1-tiny-en-GGUF": {
     "checkpoint": "mradermacher/jina-reranker-v1-tiny-en-GGUF:Q8_0",
     "recipe": "llamacpp",
@@ -1786,6 +1795,15 @@
       "reranking"
     ],
     "size": 0.0367
+  },
+  "jina-reranker-v1-tiny-en-HRX": {
+    "checkpoint": "mradermacher/jina-reranker-v1-tiny-en-GGUF:jina-reranker-v1-tiny-en.Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "reranking"
+    ],
+    "size": 0.0333
   },
   "Devstral-Small-2507-GGUF": {
     "checkpoint": "mistralai/Devstral-Small-2507_gguf:Q4_K_M",
