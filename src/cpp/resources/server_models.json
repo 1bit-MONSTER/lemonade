@@ -5720,5 +5720,23 @@
       "tool-calling"
     ],
     "size": 21.08
+  },
+  "Qwen3-VL-4B-Instruct-HRX": {
+    "checkpoint": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat"
+    ],
+    "size": 2.5
+  },
+  "Gemma-3-4b-it-HRX": {
+    "checkpoint": "ggml-org/gemma-3-4b-it-GGUF:gemma-3-4b-it-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat"
+    ],
+    "size": 2.49
   }
 }

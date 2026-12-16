@@ -297,6 +297,18 @@ ROWS = {
         "3b21146ff5b0b226b2104dc293a1796e32e3df9f",
         "a7736a63cdf2b90a27a7b7920ae7d3bf2d2db1b411ac659411729d7447d066c8",
     ),
+    "Qwen3-VL-4B-Instruct-HRX": (
+        "Qwen3-VL-4B-Instruct-GGUF",
+        "Qwen/Qwen3-VL-4B-Instruct-GGUF:Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+        "1cd86afb9a95c410a6038ab3b40d8b578c892266",
+        "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a",
+    ),
+    "Gemma-3-4b-it-HRX": (
+        "Gemma-3-4b-it-GGUF",
+        "ggml-org/gemma-3-4b-it-GGUF:gemma-3-4b-it-Q4_K_M.gguf",
+        "d0976223747697cb51e056d85c532013931fe52e",
+        "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863",
+    ),
 }
 
 failures = []
