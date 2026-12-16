@@ -203,7 +203,7 @@ measured gap, not called noise.
 
 Text decode only, as for the Qwen2.5-Omni entries: these rows carry no `mmproj` and no `vision` label (see below). Each file is
 the Q4_K_M from the maker's repo (LiquidAI, OpenBMB), or from `ggml-org` where the maker publishes no GGUF (Qwen2.5-VL, whose
-`llamacpp` sibling uses the same repo). All seven pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows (Qwen3-VL-4B from Qwen's repo, gemma-3-4b-it from `ggml-org`); the revisions
+`llamacpp` sibling uses the same repo). All eight pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows (Qwen3-VL-4B from Qwen's repo, gemma-3-4b-it from `ggml-org`); the revisions
 and sha256 below are Hugging Face's. The OpenBMB `llamacpp` siblings pull the same repo names from ModelScope. Each row was proven with steps 1-6 above, through a `lemond` built from this tree, on the engine's
 HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
 
@@ -216,6 +216,7 @@ HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
 | Qwen3-VL-4B-Instruct-HRX | `Qwen/Qwen3-VL-4B-Instruct-GGUF@1cd86afb9a95c410a6038ab3b40d8b578c892266 : Qwen3VL-4B-Instruct-Q4_K_M.gguf` | `66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a` | 1.2 s | 169 → 3,415 (2,382) | Paris / 391 | 76.5, 77.8, 78.3 | PASS 14, 0.201 |
 | Gemma-3-4b-it-HRX | `ggml-org/gemma-3-4b-it-GGUF@d0976223747697cb51e056d85c532013931fe52e : gemma-3-4b-it-Q4_K_M.gguf` | `882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863` | 1.3 s | 169 → 3,018 (2,374) | Paris / 391 | 74.1, 75.2, 75.2 | PASS 17, 0.435 |
 | Gemma-4-E2B-it-HRX | `unsloth/gemma-4-E2B-it-GGUF@0314792d7f1f7e229411f620751375812bb9faf2 : gemma-4-E2B-it-Q4_K_M.gguf` | `740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8` | 2.0 s | 169 → 1,872 (file 2,963; host-side table — see below) | Paris / 391 | 103.1, 102.0, 102.5 | PASS 14, 0.141 |
+| Gemma-4-E4B-it-HRX | `unsloth/gemma-4-E4B-it-GGUF@bfc15c382204943c3a8fff0c750b94ae2364d7a3 : gemma-4-E4B-it-Q4_K_M.gguf` | `85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87` | 2.4 s | 169 → 3,398 (file 4,747; host-side table — see below) | Paris / 391 | 56.6, 59.2, 58.7 | PASS 13, 0.126 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162).
 
@@ -235,6 +236,12 @@ runtime places on the GPU are there, so the **adjusted check for this architectu
 2,443 - 169 = **2,274 MiB >= 1,408 MiB**. Golden still passes (PASS 14, gap 0.141 nat) and decode is 103 tok/s.
 `test/test_hrx_catalogue_rows.py` pins these numbers and the adjusted check (`HOST_SIDE_TABLE_ROWS`), so this row
 cannot be a one-off.
+
+**Gemma-4-E4B-it-HRX** has the same host-side per-layer embedding table: 169 → 3,398 MiB at ready against a 4,747 MiB
+file. The GGUF tensor table (`gguf` reader: 720 tensors, 4,732 MiB) shows `per_layer_token_embd.weight` 1,848 MiB
+(Q5_K) host-side, leaving **2,884 MiB** of weights the runtime places on the GPU (Q4_K 2,166, Q6_K 453, F32 212,
+BF16 52). Adjusted check: growth 3,398 - 169 = **3,229 MiB >= 2,884 MiB**. Golden PASS 13, gap 0.126 nat; decode
+57-59 tok/s. Pinned in `HOST_SIDE_TABLE_ROWS` like the E2B row.
 
 ## Qwen3.5-27B and Qwen2.5-Coder-32B entries (2026-12-16)
 
