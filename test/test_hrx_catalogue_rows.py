@@ -279,6 +279,12 @@ ROWS = {
         "ffbcf4c99e5d617dda10ec8c0e9f75754b0cbb80",
         "06e7a7e594a26985523c18383aba4aad39fe6e14f08ffc6ab5b554e1ccdc3cff",
     ),
+    "Devstral-Small-2507-HRX": (
+        "Devstral-Small-2507-GGUF",
+        "mistralai/Devstral-Small-2507_gguf:Devstral-Small-2507-Q4_K_M.gguf",
+        "ee2f0c00c5c86862f471fbf533268cf01b80d4a6",
+        "1bcc2b1b7b7ea3168ba2dbe782432c464f2240598bd193930122c41b117c1796",
+    ),
 }
 
 failures = []
