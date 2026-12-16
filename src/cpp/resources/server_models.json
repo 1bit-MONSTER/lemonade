@@ -1539,7 +1539,7 @@
     "Qwen3.5-9B-GGUF": {
         "checkpoint": "unsloth/Qwen3.5-9B-GGUF:Qwen3.5-9B-UD-Q4_K_XL.gguf",
         "mmproj": "mmproj-F16.gguf",
-        "recipe": "llamacpp",
+        "recipe": "llamacpp-hrx",
         "suggested": true,
         "labels": [
             "chat",

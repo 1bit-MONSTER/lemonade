@@ -86,6 +86,7 @@ One `box-hold gpu` ticket, per entry:
 | Devstral-Small-2507-HRX | `mistralai/Devstral-Small-2507_gguf@ee2f0c00c5c86862f471fbf533268cf01b80d4a6 : Devstral-Small-2507-Q4_K_M.gguf` | `1bcc2b1b7b7ea3168ba2dbe782432c464f2240598bd193930122c41b117c1796` | 12.7 s | 169 → 14,508 (13,670) | Paris / 391 | 15.0, 14.9, 14.9 | PASS 14, 0.085 |
 | GLM-4.7-Flash-HRX | `unsloth/GLM-4.7-Flash-GGUF@0d32489ecb9db6d2a4fc93bd27ef01519f95474d : GLM-4.7-Flash-UD-Q4_K_XL.gguf` | `b0d4fbc1211f891b4cfbf2a497160bfe06a49412420068904d426b7a13f4ba7f` | 62.8 s | 169 → 17,141 (16,709) | Paris / 391 | 35.2, 38.6, 39.0 | PASS 11, 0.166 |
 | K2-Horizon-32B-HRX | `IFM/K2-Horizon-32B-GGUF@3b21146ff5b0b226b2104dc293a1796e32e3df9f : K2-Horizon-32B-Q4_K_M.gguf` | `a7736a63cdf2b90a27a7b7920ae7d3bf2d2db1b411ac659411729d7447d066c8` | 5.7 s | 169 → 20,969 (20,100) | Paris / 391 | 10.6, 10.7, 10.6 | PASS 18, 0.041 |
+| Qwen3.5-9B-GGUF | `unsloth/Qwen3.5-9B-GGUF@3885219b6810b007914f3a7950a8d1b469d598a5 : Qwen3.5-9B-UD-Q4_K_XL.gguf` | `6f5d30666c2d8ae16a306e616d95341dcf3cc46810df84d7e6f5a7d1e4c1b293` | 17.8 s (first load, incl. download; second load 4-5 s class) | 169 -> 5,749 (5,692) | Paris / 391 | 37.0, 36.8, 37.3 | PASS 17, 0.105 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 
