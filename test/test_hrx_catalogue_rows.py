@@ -69,6 +69,30 @@ ROWS = {
         "90c80ac5c2a0d13de9a36cf1dec39f34acee54a8",
         "7b910918b82f87301b0301134c4a131a15a6123962e8b89a0554ba7357d285fb",
     ),
+    "LFM3-VL-2B-HRX": (
+        "LFM3-VL-2B-GGUF",
+        "LiquidAI/LFM3-VL-2B-GGUF:LFM3-VL-2B-Q4_K_M.gguf",
+        "1add221a5ea6c047fcf1eaaf2d247939d7cf8849",
+        "56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb",
+    ),
+    "MiniCPM-V-4-HRX": (
+        "MiniCPM-V-4-GGUF",
+        "OpenBMB/MiniCPM-V-4-gguf:ggml-model-Q4_K_M.gguf",
+        "60090eeca29c7e58492db014eebf02e9c39a96cf",
+        "b0ff610e9c92b30389ff1e0dd40fffed3c1f02a9d34a735fd5fba6a5ad25672b",
+    ),
+    "Qwen2.5-VL-3B-Instruct-HRX": (
+        "Qwen2.5-VL-3B-Instruct-GGUF",
+        "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF:Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+        "5037fcf163dd95d1e41d1974465f0898ed108ca2",
+        "d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12",
+    ),
+    "MiniCPM-V-4.5-HRX": (
+        "MiniCPM-V-4.5-GGUF",
+        "OpenBMB/MiniCPM-V-4_5-gguf:MiniCPM-V-4_5-Q4_K_M.gguf",
+        "6c477db4ba2566ce10614792e91aa0cb45b061f3",
+        "c1c3c33100b15b4caf7319acce4e23c0eb0ce1cbd12f70e8d24f05aa67b7512f",
+    ),
     "bge-reranker-v2-m3-HRX": (
         "bge-reranker-v2-m3-GGUF",
         "pqnet/bge-reranker-v2-m3-Q8_0-GGUF:bge-reranker-v2-m3-q8_0.gguf",
