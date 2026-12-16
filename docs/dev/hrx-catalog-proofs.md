@@ -85,6 +85,7 @@ One `box-hold gpu` ticket, per entry:
 | gpt-oss-20b-mxfp4-HRX | `ggml-org/gpt-oss-20b-GGUF@41e8a94d15d62070b36cf4553a0250717ecf46b8 : gpt-oss-20b-MXFP4.gguf` | `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901` | 2.4 s | 169 → 11,466 (11,549) | Paris / 391 | 68.7, 69.1, 68.4 | PASS 11, 0.155 |
 | Devstral-Small-2507-HRX | `mistralai/Devstral-Small-2507_gguf@ee2f0c00c5c86862f471fbf533268cf01b80d4a6 : Devstral-Small-2507-Q4_K_M.gguf` | `1bcc2b1b7b7ea3168ba2dbe782432c464f2240598bd193930122c41b117c1796` | 12.7 s | 169 → 14,508 (13,670) | Paris / 391 | 15.0, 14.9, 14.9 | PASS 14, 0.085 |
 | GLM-4.7-Flash-HRX | `unsloth/GLM-4.7-Flash-GGUF@0d32489ecb9db6d2a4fc93bd27ef01519f95474d : GLM-4.7-Flash-UD-Q4_K_XL.gguf` | `b0d4fbc1211f891b4cfbf2a497160bfe06a49412420068904d426b7a13f4ba7f` | 62.8 s | 169 → 17,141 (16,709) | Paris / 391 | 35.2, 38.6, 39.0 | PASS 11, 0.166 |
+| K2-Horizon-32B-HRX | `IFM/K2-Horizon-32B-GGUF@3b21146ff5b0b226b2104dc293a1796e32e3df9f : K2-Horizon-32B-Q4_K_M.gguf` | `a7736a63cdf2b90a27a7b7920ae7d3bf2d2db1b411ac659411729d7447d066c8` | 5.7 s | 169 → 20,969 (20,100) | Paris / 391 | 10.6, 10.7, 10.6 | PASS 18, 0.041 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 
