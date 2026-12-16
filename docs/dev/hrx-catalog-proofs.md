@@ -174,6 +174,26 @@ merge `8321ad82`; DL build, child via `ONEBIT_HRX_LLAMA_SERVER` + `GGML_BACKEND_
 
 Fault line count unchanged (162 → 162).
 
+## Reranking entries (2026-12-16, needs the reranking launch of this change)
+
+Neither model has a GGUF in its maker's repo or in `unsloth`. Each row takes a file from its `llamacpp` sibling's repo: the
+Q4_K_M where that repo publishes one (jina), else the only file it has (bge, Q8_0). Both are proven through a `lemond` built from
+this tree on the engine's HRX llama-server (engine main `cee5cf47`, llama.cpp `19505acc`). Steps 3, 4 and 6 are replaced by:
+`POST /api/v1/rerank` through `lemond`, three queries of five documents each; the same requests to llama.cpp ROCm `b1404`
+(`--reranking`, same GGUF, loaded alone); and a third arm, `b1404` on the CPU (`--device none`), so the two GPU results can be
+measured against one reference. The child was started with `--reranking`. Scores are the model's raw relevance logits.
+
+| row | file (repo@revision : file) | sha256 | GPU mem at ready (MiB) | top document same as b1404 and CPU | full order same as CPU | max score diff: route vs CPU / b1404 vs CPU (score spread) |
+|---|---|---|---|---|---|---|
+| bge-reranker-v2-m3-HRX | `pqnet/bge-reranker-v2-m3-Q8_0-GGUF@40b702f058a57439f4206f27140d05dadb9c6c10 : bge-reranker-v2-m3-q8_0.gguf` | `ad1a16cbec026ae2a7625ac9f6055d993591acaea64783be595323a508d38042` | 169 → 607 | 3/3 | 2/3 (query 1: two irrelevant documents 0.05 apart swap) | 0.21249 / 0.06867 (6.2 to 18.9) |
+| jina-reranker-v1-tiny-en-HRX | `mradermacher/jina-reranker-v1-tiny-en-GGUF@a76777c8b117dd01f69f76af506578c67884ca0a : jina-reranker-v1-tiny-en.Q4_K_M.gguf` | `fb971d6a3eb91d6e536e54da66e86407e2301ed3b3ffa925cbfb8ed11319fc45` | 169 → 296 | 3/3 | 2/3 (query 3: a 0.0001 tie that b1404 GPU orders like the route) | 0.00068 / 0.00082 (0.02 to 0.12) |
+
+`dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162).
+
+bge is the row to watch. Its route scores sit 0.21 from the CPU reference, while b1404 on the GPU sits 0.07 from it. That is about
+1 % of the score spread, and it moves no relevant document. But it is three times b1404's distance, so it is recorded here as a
+measured gap, not called noise.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none

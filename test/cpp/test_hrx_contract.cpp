@@ -125,8 +125,29 @@ void check_launch_contract() {
                                  true) == expected_embeddings_argv);
     check("HRX serves embeddings through its capability mask",
           (hrx::capabilities() & lemon::CAP_EMBEDDINGS) != 0);
-    check("HRX still declines reranking",
-          (hrx::capabilities() & lemon::CAP_RERANKING) == 0);
+    check("HRX serves reranking through its capability mask",
+          (hrx::capabilities() & lemon::CAP_RERANKING) != 0);
+    check("HRX descriptor lists the reranking mode",
+          std::find(hrx::descriptor.supported_modes.begin(),
+                    hrx::descriptor.supported_modes.end(),
+                    "reranking") != hrx::descriptor.supported_modes.end());
+    const std::vector<std::string> expected_reranking_argv = {
+        "-m", "/models/reranker.gguf",
+        "--ctx-size", "4096",
+        "--device", "HRX0",
+        "--port", "14123",
+        "--jinja",
+        "--metrics",
+        "--reranking",
+        "--parallel", "1",
+    };
+    check("HRX starts a reranker with --reranking",
+          hrx::build_server_argv("/models/reranker.gguf", "", 4096, 14123, "", false,
+                                 std::nullopt, true) == expected_reranking_argv);
+    check("HRX omits --reranking for a chat model",
+          lemon::utils::custom_args_has_flag(
+              hrx::build_server_argv("/models/qualified.gguf", "", 4096, 14123, ""),
+              "--reranking") == false);
     check("HRX descriptor lists the embeddings mode",
           std::find(hrx::descriptor.supported_modes.begin(),
                     hrx::descriptor.supported_modes.end(),
@@ -187,7 +208,7 @@ void check_admission_contract() {
         "-c", "-dev", "-dr", "-hf", "-hff", "-hfr", "-m", "-mm", "-mu",
         "--ctx-size", "--device", "--docker-repo", "--hf-file",
         "--hf-repo", "--jinja", "--metrics", "--mmproj", "--model",
-        "--model-url", "--no-jinja", "--port",
+        "--model-url", "--no-jinja", "--port", "--rerank", "--reranking",
     };
     check("HRX reserves exactly its managed flags and aliases",
           hrx::reserved_custom_arg_flags() == expected_reserved_flags);
@@ -197,6 +218,12 @@ void check_admission_contract() {
             "/models/qualified.gguf", "", 4096, 14123, "-m replacement.gguf");
     });
     check("HRX rejects a space-form managed argument", spaced_flag_rejected);
+    const bool rerank_flag_rejected = throws_exception([] {
+        (void)hrx::build_server_argv(
+            "/models/qualified.gguf", "", 4096, 14123, "--reranking");
+    });
+    check("HRX rejects a user --reranking (the model's mode decides it)",
+          rerank_flag_rejected);
 
     const bool equals_flag_rejected = throws_exception([] {
         (void)hrx::build_server_argv(

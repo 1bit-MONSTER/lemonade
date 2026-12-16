@@ -1,8 +1,8 @@
 /**
  * HRX reuses llama-server's protocol but supports only its local-GGUF chat,
- * embeddings and SystemOne decision-model startup branches, including embedded
- * MTP heads and a model's own mmproj. HF loading, separate draft checkpoints,
- * reranking, prompt-router rule heads,
+ * embeddings, reranking and SystemOne decision-model startup branches, including
+ * embedded MTP heads and a model's own mmproj. HF loading, separate draft
+ * checkpoints, prompt-router rule heads,
  * and generic GPU-runtime setup stay omitted because the qualified bundle owns
  * those choices. The test-visible launch builders remain local until both HRX
  * and llama.cpp can share a startup seam without either recipe's policy leaking
@@ -49,7 +49,8 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
                                            const std::string& hrx_args,
                                            bool embeddings,
                                            const std::optional<llamacpp::SingleBatchPlan>&
-                                               single_batch) {
+                                               single_batch,
+                                           bool reranking) {
     std::vector<std::string> argv = {
         "-m", gguf_path,
         "--ctx-size", std::to_string(ctx_size),
@@ -68,6 +69,12 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
 
     if (embeddings) {
         argv.push_back("--embeddings");
+    }
+
+    // A reranker answers /v1/rerank only when started with --reranking (llamacpp
+    // passes the same flag); the user cannot add or drop it through hrx_args.
+    if (reranking) {
+        argv.push_back("--reranking");
     }
 
     // An encoder decision model reads its whole input in one physical batch;
@@ -147,6 +154,7 @@ void HrxServer::load(const std::string& model_name,
     const std::string mmproj_path = model_info.resolved_path("mmproj");
 
     const bool embeddings = model_info.type == ModelType::EMBEDDING;
+    const bool reranking = model_info.type == ModelType::RERANKING;
     int ctx_size = options.get_option("ctx_size");
     // Each string of an embeddings batch must fit the context on its own;
     // llamacpp raises its floor the same way.
@@ -168,7 +176,8 @@ void HrxServer::load(const std::string& model_name,
     const std::string executable =
         BackendUtils::get_backend_binary_path(*hrx::spec(), "hrx");
     const std::vector<std::string> argv = hrx::build_server_argv(
-        gguf_path, mmproj_path, ctx_size, backend_port, hrx_args, embeddings, single_batch);
+        gguf_path, mmproj_path, ctx_size, backend_port, hrx_args, embeddings, single_batch,
+        reranking);
     const std::vector<std::pair<std::string, std::string>> environment =
         hrx::build_server_environment();
 
