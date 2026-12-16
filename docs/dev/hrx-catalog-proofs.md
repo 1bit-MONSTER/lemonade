@@ -197,8 +197,9 @@ measured gap, not called noise.
 ## Vision models as text entries (2026-12-16)
 
 Text decode only, as for the Qwen2.5-Omni entries: these rows carry no `mmproj` and no `vision` label (see below). Each file is
-the Q4_K_M from the maker's repo (LiquidAI, OpenBMB), or from `ggml-org` where the maker publishes no GGUF (Qwen2.5-VL), the
-same repo as the `llamacpp` sibling. Each row was proven with steps 1-6 above, through a `lemond` built from this tree, on the engine's
+the Q4_K_M from the maker's repo (LiquidAI, OpenBMB), or from `ggml-org` where the maker publishes no GGUF (Qwen2.5-VL, whose
+`llamacpp` sibling uses the same repo). All four pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows; the revisions
+and sha256 below are Hugging Face's. The OpenBMB `llamacpp` siblings pull the same repo names from ModelScope. Each row was proven with steps 1-6 above, through a `lemond` built from this tree, on the engine's
 HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
 
 | row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
