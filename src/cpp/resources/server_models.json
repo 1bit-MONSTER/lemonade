@@ -4951,5 +4951,17 @@
             "tool-calling"
         ],
         "size": 4.98
+    },
+    "Ornith-1.5-9B-HRX": {
+        "checkpoint": "ornith-ai/Ornith-1.5-9B-GGUF:Ornith-1.5-9B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "coding",
+            "reasoning",
+            "tool-calling"
+        ],
+        "size": 5.78
     }
 }
