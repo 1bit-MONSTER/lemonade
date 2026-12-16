@@ -1619,6 +1619,16 @@
     ],
     "size": 18.5
   },
+  "Qwen3.5-27B-HRX": {
+    "checkpoint": "unsloth/Qwen3.5-27B-GGUF:Qwen3.5-27B-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat",
+      "tool-calling"
+    ],
+    "size": 16.74
+  },
   "Qwen3.6-35B-A3B-GGUF": {
     "checkpoint": "unsloth/Qwen3.6-35B-A3B-GGUF:Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",
     "mmproj": "mmproj-F16.gguf",
@@ -1862,6 +1872,16 @@
       "coding"
     ],
     "size": 19.9
+  },
+  "Qwen2.5-Coder-32B-Instruct-HRX": {
+    "checkpoint": "Qwen/Qwen2.5-Coder-32B-Instruct-GGUF:qwen2.5-coder-32b-instruct-q4_k_m.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat",
+      "coding"
+    ],
+    "size": 19.85
   },
   "gpt-oss-120b-GGUF": {
     "checkpoint": "unsloth/gpt-oss-120b-GGUF:Q4_K_M",

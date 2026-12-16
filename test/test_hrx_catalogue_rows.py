@@ -93,6 +93,18 @@ ROWS = {
         "6c477db4ba2566ce10614792e91aa0cb45b061f3",
         "c1c3c33100b15b4caf7319acce4e23c0eb0ce1cbd12f70e8d24f05aa67b7512f",
     ),
+    "Qwen3.5-27B-HRX": (
+        "Qwen3.5-27B-GGUF",
+        "unsloth/Qwen3.5-27B-GGUF:Qwen3.5-27B-Q4_K_M.gguf",
+        "3221f178a6b842d04f1fb42f1c413534adcc0a6a",
+        "84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806",
+    ),
+    "Qwen2.5-Coder-32B-Instruct-HRX": (
+        "Qwen2.5-Coder-32B-Instruct-GGUF",
+        "Qwen/Qwen2.5-Coder-32B-Instruct-GGUF:qwen2.5-coder-32b-instruct-q4_k_m.gguf",
+        "9d3053fce650fe1cdbdb75998c2a87add9d178ef",
+        "4d64b316b5e6319d9613e0d97935d9ebd631fc7e334da400d00085eca749d085",
+    ),
     "bge-reranker-v2-m3-HRX": (
         "bge-reranker-v2-m3-GGUF",
         "pqnet/bge-reranker-v2-m3-Q8_0-GGUF:bge-reranker-v2-m3-q8_0.gguf",
