@@ -4776,5 +4776,17 @@
             "coding"
         ],
         "size": 4.68
+    },
+    "gpt-oss-20b-mxfp4-HRX": {
+        "checkpoint": "ggml-org/gpt-oss-20b-GGUF:gpt-oss-20b-MXFP4.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "hot",
+            "reasoning",
+            "tool-calling"
+        ],
+        "size": 12.1
     }
 }
