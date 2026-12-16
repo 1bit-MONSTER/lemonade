@@ -291,6 +291,12 @@ ROWS = {
         "0d32489ecb9db6d2a4fc93bd27ef01519f95474d",
         "b0d4fbc1211f891b4cfbf2a497160bfe06a49412420068904d426b7a13f4ba7f",
     ),
+    "K2-Horizon-32B-HRX": (
+        "K2-Horizon-32B-GGUF",
+        "IFM/K2-Horizon-32B-GGUF:K2-Horizon-32B-Q4_K_M.gguf",
+        "3b21146ff5b0b226b2104dc293a1796e32e3df9f",
+        "a7736a63cdf2b90a27a7b7920ae7d3bf2d2db1b411ac659411729d7447d066c8",
+    ),
 }
 
 failures = []
