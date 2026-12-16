@@ -315,6 +315,12 @@ ROWS = {
         "0314792d7f1f7e229411f620751375812bb9faf2",
         "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8",
     ),
+    "Gemma-4-E4B-it-HRX": (
+        "Gemma-4-E4B-it-GGUF",
+        "unsloth/gemma-4-E4B-it-GGUF:gemma-4-E4B-it-Q4_K_M.gguf",
+        "bfc15c382204943c3a8fff0c750b94ae2364d7a3",
+        "85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87",
+    ),
 }
 
 # Rows whose GGUF carries a host-side table the runtime does not put on the GPU. For these the proof's step 1
@@ -329,6 +335,8 @@ ROWS = {
 # arithmetic is tensor bytes minus the host-side table = the weights the runtime places on the GPU.
 HOST_SIDE_TABLE_ROWS = {
     "Gemma-4-E2B-it-HRX": ("per_layer_token_embd", 2963, 2948, 1540, 1408, 2274),
+    # E4B: same architecture, larger table - file 4,747 MiB, tensors 4,732, PLE 1,848 Q5_K, non-PLE 2,884, growth 3,229.
+    "Gemma-4-E4B-it-HRX": ("per_layer_token_embd", 4747, 4732, 1848, 2884, 3229),
 }
 
 failures = []
