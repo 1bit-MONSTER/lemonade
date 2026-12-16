@@ -321,6 +321,12 @@ ROWS = {
         "bfc15c382204943c3a8fff0c750b94ae2364d7a3",
         "85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87",
     ),
+    "Ornith-1.5-9B-HRX": (
+        "Ornith-1.5-9B-GGUF",
+        "ornith-ai/Ornith-1.5-9B-GGUF:Ornith-1.5-9B-Q4_K_M.gguf",
+        "abdd624b12ebf020b767fff532ff44fe552b28c3",
+        "70c112196e0b7023803c9762752e46d29e612a92c83f995bc3ba1ceb07e8fab6",
+    ),
 }
 
 # Rows whose GGUF carries a host-side table the runtime does not put on the GPU. For these the proof's step 1

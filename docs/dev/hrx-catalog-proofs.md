@@ -203,7 +203,7 @@ measured gap, not called noise.
 
 Text decode only, as for the Qwen2.5-Omni entries: these rows carry no `mmproj` and no `vision` label (see below). Each file is
 the Q4_K_M from the maker's repo (LiquidAI, OpenBMB), or from `ggml-org` where the maker publishes no GGUF (Qwen2.5-VL, whose
-`llamacpp` sibling uses the same repo). All eight pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows (Qwen3-VL-4B from Qwen's repo, gemma-3-4b-it from `ggml-org`); the revisions
+`llamacpp` sibling uses the same repo). All nine pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows (Qwen3-VL-4B from Qwen's repo, gemma-3-4b-it from `ggml-org`); the revisions
 and sha256 below are Hugging Face's. The OpenBMB `llamacpp` siblings pull the same repo names from ModelScope. Each row was proven with steps 1-6 above, through a `lemond` built from this tree, on the engine's
 HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
 
@@ -217,6 +217,7 @@ HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
 | Gemma-3-4b-it-HRX | `ggml-org/gemma-3-4b-it-GGUF@d0976223747697cb51e056d85c532013931fe52e : gemma-3-4b-it-Q4_K_M.gguf` | `882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863` | 1.3 s | 169 → 3,018 (2,374) | Paris / 391 | 74.1, 75.2, 75.2 | PASS 17, 0.435 |
 | Gemma-4-E2B-it-HRX | `unsloth/gemma-4-E2B-it-GGUF@0314792d7f1f7e229411f620751375812bb9faf2 : gemma-4-E2B-it-Q4_K_M.gguf` | `740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8` | 2.0 s | 169 → 1,872 (file 2,963; host-side table — see below) | Paris / 391 | 103.1, 102.0, 102.5 | PASS 14, 0.141 |
 | Gemma-4-E4B-it-HRX | `unsloth/gemma-4-E4B-it-GGUF@bfc15c382204943c3a8fff0c750b94ae2364d7a3 : gemma-4-E4B-it-Q4_K_M.gguf` | `85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87` | 2.4 s | 169 → 3,398 (file 4,747; host-side table — see below) | Paris / 391 | 56.6, 59.2, 58.7 | PASS 13, 0.126 |
+| Ornith-1.5-9B-HRX | `ornith-ai/Ornith-1.5-9B-GGUF@abdd624b12ebf020b767fff532ff44fe552b28c3 : Ornith-1.5-9B-Q4_K_M.gguf` | `70c112196e0b7023803c9762752e46d29e612a92c83f995bc3ba1ceb07e8fab6` | 2.0 s | 169 → 6,666 (5,512) | Paris / 391 | 65.2, 70.8, 71.7 | PASS 14, 0.189 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162).
 
