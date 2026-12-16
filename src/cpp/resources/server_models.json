@@ -4892,5 +4892,15 @@
             "tool-calling"
         ],
         "size": 14.3
+    },
+    "GLM-4.7-Flash-HRX": {
+        "checkpoint": "unsloth/GLM-4.7-Flash-GGUF:GLM-4.7-Flash-UD-Q4_K_XL.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "tool-calling"
+        ],
+        "size": 17.5
     }
 }

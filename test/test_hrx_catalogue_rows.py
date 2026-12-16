@@ -285,6 +285,12 @@ ROWS = {
         "ee2f0c00c5c86862f471fbf533268cf01b80d4a6",
         "1bcc2b1b7b7ea3168ba2dbe782432c464f2240598bd193930122c41b117c1796",
     ),
+    "GLM-4.7-Flash-HRX": (
+        "GLM-4.7-Flash-GGUF",
+        "unsloth/GLM-4.7-Flash-GGUF:GLM-4.7-Flash-UD-Q4_K_XL.gguf",
+        "0d32489ecb9db6d2a4fc93bd27ef01519f95474d",
+        "b0d4fbc1211f891b4cfbf2a497160bfe06a49412420068904d426b7a13f4ba7f",
+    ),
 }
 
 failures = []
