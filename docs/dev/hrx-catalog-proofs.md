@@ -196,6 +196,27 @@ bge is the row to watch. Its route scores sit 0.21 from the CPU reference, while
 1 % of the score spread, and it moves no relevant document. But it is three times b1404's distance, so it is recorded here as a
 measured gap, not called noise.
 
+## Vision models as text entries (2026-12-16)
+
+Text decode only, as for the Qwen2.5-Omni entries: these rows carry no `mmproj` and no `vision` label (see below). Each file is
+the Q4_K_M from the maker's repo (LiquidAI, OpenBMB), or from `ggml-org` where the maker publishes no GGUF (Qwen2.5-VL, whose
+`llamacpp` sibling uses the same repo). All four pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows; the revisions
+and sha256 below are Hugging Face's. The OpenBMB `llamacpp` siblings pull the same repo names from ModelScope. Each row was proven with steps 1-6 above, through a `lemond` built from this tree, on the engine's
+HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| LFM3-VL-2B-HRX | `LiquidAI/LFM3-VL-2B-GGUF@1add221a5ea6c047fcf1eaaf2d247939d7cf8849 : LFM3-VL-2B-Q4_K_M.gguf` | `56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb` | 3.8 s | 169 → 1,456 (1,048) | Paris / 391 | 125.9, 137.7, 136.1 | PASS 17, 0.183 |
+| MiniCPM-V-4-HRX | `OpenBMB/MiniCPM-V-4-gguf@60090eeca29c7e58492db014eebf02e9c39a96cf : ggml-model-Q4_K_M.gguf` | `b0ff610e9c92b30389ff1e0dd40fffed3c1f02a9d34a735fd5fba6a5ad25672b` | 2.4 s | 169 → 2,501 (2,088) | Paris / 371 | 93.4, 90.3, 93.4 | PASS 14, 0.287 |
+| Qwen2.5-VL-3B-Instruct-HRX | `ggml-org/Qwen2.5-VL-3B-Instruct-GGUF@5037fcf163dd95d1e41d1974465f0898ed108ca2 : Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf` | `d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12` | 2.2 s | 169 → 2,360 (1,840) | Paris / 401 | 95.9, 94.2, 95.2 | PASS 12, 0.117 |
+| MiniCPM-V-4.5-HRX | `OpenBMB/MiniCPM-V-4_5-gguf@6c477db4ba2566ce10614792e91aa0cb45b061f3 : MiniCPM-V-4_5-Q4_K_M.gguf` | `c1c3c33100b15b4caf7319acce4e23c0eb0ce1cbd12f70e8d24f05aa67b7512f` | 7.2 s | 169 → 5,452 (4,793) | Paris / 391 | 39.4, 38.9, 40.0 | PASS 15, 0.101 |
+
+`dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162).
+
+Two answers to the "17 × 23" check are wrong: MiniCPM-V-4 says 371 and Qwen2.5-VL-3B says 401. In both cases these are the
+model's answers, not the route's. On the golden set's own "What is 17 * 23?" prompt, Qwen2.5-VL-3B matches b1404 for all 64
+tokens, and MiniCPM-V-4 first diverges at token 2 on a 0.007-nat tie.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none

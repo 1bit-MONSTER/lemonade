@@ -466,6 +466,15 @@
         ],
         "size": 6.12
     },
+    "MiniCPM-V-4.5-HRX": {
+        "checkpoint": "OpenBMB/MiniCPM-V-4_5-gguf:MiniCPM-V-4_5-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 5.03
+    },
     "MiniCPM-V-4-GGUF": {
         "source": "modelscope",
         "checkpoint": "OpenBMB/MiniCPM-V-4-gguf:ggml-model-Q4_K_M.gguf",
@@ -477,6 +486,15 @@
             "vision"
         ],
         "size": 3.15
+    },
+    "MiniCPM-V-4-HRX": {
+        "checkpoint": "OpenBMB/MiniCPM-V-4-gguf:ggml-model-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 2.19
     },
     "Muse-Glimmer-30B-GGUF": {
         "checkpoints": {
@@ -1207,6 +1225,16 @@
         ],
         "size": 1.48
     },
+    "LFM3-VL-2B-HRX": {
+        "checkpoint": "LiquidAI/LFM3-VL-2B-GGUF:LFM3-VL-2B-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "reasoning"
+        ],
+        "size": 1.1
+    },
     "K2-Horizon-0.9B-GGUF": {
         "checkpoint": "IFM/K2-Horizon-0.9B-GGUF:K2-Horizon-1B-Q4_K_M.gguf",
         "recipe": "llamacpp",
@@ -1361,6 +1389,15 @@
             "vision"
         ],
         "size": 3.27
+    },
+    "Qwen2.5-VL-3B-Instruct-HRX": {
+        "checkpoint": "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF:Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat"
+        ],
+        "size": 1.93
     },
     "Qwen3-VL-4B-Instruct-GGUF": {
         "checkpoint": "Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M",
