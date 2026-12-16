@@ -72,6 +72,7 @@ inline const BackendDescriptor descriptor = {
     },
     /*supported_modes*/ {"chat", "embeddings", "reranking", "classification"},  // `1bit serve --embedding / --reranking`
     /*required_checkpoints*/ {"main"},
+    /*optional_checkpoints*/ {"mmproj", "draft"},  // catalogue rows carry a vision projector and MTP draft
     /*default_capabilities*/ {},
     /*web_display_name*/ "1bit engine",
     /*rocm_channels*/   {},
