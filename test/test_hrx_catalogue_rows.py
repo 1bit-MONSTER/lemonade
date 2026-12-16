@@ -69,6 +69,30 @@ ROWS = {
         "90c80ac5c2a0d13de9a36cf1dec39f34acee54a8",
         "7b910918b82f87301b0301134c4a131a15a6123962e8b89a0554ba7357d285fb",
     ),
+    "LFM3-VL-2B-HRX": (
+        "LFM3-VL-2B-GGUF",
+        "LiquidAI/LFM3-VL-2B-GGUF:LFM3-VL-2B-Q4_K_M.gguf",
+        "1add221a5ea6c047fcf1eaaf2d247939d7cf8849",
+        "56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb",
+    ),
+    "MiniCPM-V-4-HRX": (
+        "MiniCPM-V-4-GGUF",
+        "OpenBMB/MiniCPM-V-4-gguf:ggml-model-Q4_K_M.gguf",
+        "60090eeca29c7e58492db014eebf02e9c39a96cf",
+        "b0ff610e9c92b30389ff1e0dd40fffed3c1f02a9d34a735fd5fba6a5ad25672b",
+    ),
+    "Qwen2.5-VL-3B-Instruct-HRX": (
+        "Qwen2.5-VL-3B-Instruct-GGUF",
+        "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF:Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+        "5037fcf163dd95d1e41d1974465f0898ed108ca2",
+        "d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12",
+    ),
+    "MiniCPM-V-4.5-HRX": (
+        "MiniCPM-V-4.5-GGUF",
+        "OpenBMB/MiniCPM-V-4_5-gguf:MiniCPM-V-4_5-Q4_K_M.gguf",
+        "6c477db4ba2566ce10614792e91aa0cb45b061f3",
+        "c1c3c33100b15b4caf7319acce4e23c0eb0ce1cbd12f70e8d24f05aa67b7512f",
+    ),
     "bge-reranker-v2-m3-HRX": (
         "bge-reranker-v2-m3-GGUF",
         "pqnet/bge-reranker-v2-m3-Q8_0-GGUF:bge-reranker-v2-m3-q8_0.gguf",
@@ -230,6 +254,18 @@ ROWS = {
         "ggml-org/gpt-oss-20b-GGUF:gpt-oss-20b-MXFP4.gguf",
         "41e8a94d15d62070b36cf4553a0250717ecf46b8",
         "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901",
+    ),
+    "Qwen3-Embedding-0.6B-HRX": (
+        "Qwen3-Embedding-0.6B-GGUF",
+        "Qwen/Qwen3-Embedding-0.6B-GGUF:Qwen3-Embedding-0.6B-Q8_0.gguf",
+        "370f27d7550e0def9b39c1f16d3fbaa13aa67728",
+        "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    ),
+    "nomic-embed-text-v2-moe-HRX": (
+        "nomic-embed-text-v2-moe-GGUF",
+        "nomic-ai/nomic-embed-text-v2-moe-GGUF:nomic-embed-text-v2-moe.Q8_0.gguf",
+        "ffbcf4c99e5d617dda10ec8c0e9f75754b0cbb80",
+        "06e7a7e594a26985523c18383aba4aad39fe6e14f08ffc6ab5b554e1ccdc3cff",
     ),
 }
 

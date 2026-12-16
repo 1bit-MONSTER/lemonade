@@ -111,6 +111,8 @@ the same four. Each pair of vectors must have cosine similarity >= 0.99. The chi
 | nomic-embed-text-v1-HRX | `nomic-ai/nomic-embed-text-v1-GGUF@90c80ac5c2a0d13de9a36cf1dec39f34acee54a8 : nomic-embed-text-v1.Q4_K_M.gguf` | `7b910918b82f87301b0301134c4a131a15a6123962e8b89a0554ba7357d285fb` | 169 → 368 | 768 | 0.99952, 0.99968, 0.99965, 0.99953 |
 | Qwen3-Embedding-4B-HRX | `Qwen/Qwen3-Embedding-4B-GGUF@f4602530db1d980e16da9d7d3a70294cf5c190be : Qwen3-Embedding-4B-Q4_K_M.gguf` | `2b0cf8f17b4c723c27303015383c27ec4bf2d8314bb677d05e920dd70bb0f16b` | 169 → 8,271 | 2560 | 0.99973, 0.99976, 0.99982, 0.99983 |
 | Qwen3-Embedding-8B-HRX | `Qwen/Qwen3-Embedding-8B-GGUF@69d0e58a13e463cd99a9b83e3f5fee7c10265fab : Qwen3-Embedding-8B-Q4_K_M.gguf` | `3fcd3febec8b3fd64435204db75bf0dd73b91e8d0661e0331acfe7e7c3120b85` | 169 → 10,193 | 4096 | 0.99973, 0.99985, 0.99984, 0.99981 |
+| Qwen3-Embedding-0.6B-HRX | `Qwen/Qwen3-Embedding-0.6B-GGUF@370f27d7550e0def9b39c1f16d3fbaa13aa67728 : Qwen3-Embedding-0.6B-Q8_0.gguf` | `06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439` | 169 → 1,652 | 1024 | 0.99942, 0.99966, 0.99965, 0.99964 |
+| nomic-embed-text-v2-moe-HRX | `nomic-ai/nomic-embed-text-v2-moe-GGUF@ffbcf4c99e5d617dda10ec8c0e9f75754b0cbb80 : nomic-embed-text-v2-moe.Q8_0.gguf` | `06e7a7e594a26985523c18383aba4aad39fe6e14f08ffc6ab5b554e1ccdc3cff` | 169 → 594 | 768 | 0.99964, 0.99965, 0.99958, 0.99907 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged.
 
@@ -193,6 +195,27 @@ measured against one reference. The child was started with `--reranking`. Scores
 bge is the row to watch. Its route scores sit 0.21 from the CPU reference, while b1404 on the GPU sits 0.07 from it. That is about
 1 % of the score spread, and it moves no relevant document. But it is three times b1404's distance, so it is recorded here as a
 measured gap, not called noise.
+
+## Vision models as text entries (2026-12-16)
+
+Text decode only, as for the Qwen2.5-Omni entries: these rows carry no `mmproj` and no `vision` label (see below). Each file is
+the Q4_K_M from the maker's repo (LiquidAI, OpenBMB), or from `ggml-org` where the maker publishes no GGUF (Qwen2.5-VL, whose
+`llamacpp` sibling uses the same repo). All four pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows; the revisions
+and sha256 below are Hugging Face's. The OpenBMB `llamacpp` siblings pull the same repo names from ModelScope. Each row was proven with steps 1-6 above, through a `lemond` built from this tree, on the engine's
+HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| LFM3-VL-2B-HRX | `LiquidAI/LFM3-VL-2B-GGUF@1add221a5ea6c047fcf1eaaf2d247939d7cf8849 : LFM3-VL-2B-Q4_K_M.gguf` | `56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb` | 3.8 s | 169 → 1,456 (1,048) | Paris / 391 | 125.9, 137.7, 136.1 | PASS 17, 0.183 |
+| MiniCPM-V-4-HRX | `OpenBMB/MiniCPM-V-4-gguf@60090eeca29c7e58492db014eebf02e9c39a96cf : ggml-model-Q4_K_M.gguf` | `b0ff610e9c92b30389ff1e0dd40fffed3c1f02a9d34a735fd5fba6a5ad25672b` | 2.4 s | 169 → 2,501 (2,088) | Paris / 371 | 93.4, 90.3, 93.4 | PASS 14, 0.287 |
+| Qwen2.5-VL-3B-Instruct-HRX | `ggml-org/Qwen2.5-VL-3B-Instruct-GGUF@5037fcf163dd95d1e41d1974465f0898ed108ca2 : Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf` | `d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12` | 2.2 s | 169 → 2,360 (1,840) | Paris / 401 | 95.9, 94.2, 95.2 | PASS 12, 0.117 |
+| MiniCPM-V-4.5-HRX | `OpenBMB/MiniCPM-V-4_5-gguf@6c477db4ba2566ce10614792e91aa0cb45b061f3 : MiniCPM-V-4_5-Q4_K_M.gguf` | `c1c3c33100b15b4caf7319acce4e23c0eb0ce1cbd12f70e8d24f05aa67b7512f` | 7.2 s | 169 → 5,452 (4,793) | Paris / 391 | 39.4, 38.9, 40.0 | PASS 15, 0.101 |
+
+`dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162).
+
+Two answers to the "17 × 23" check are wrong: MiniCPM-V-4 says 371 and Qwen2.5-VL-3B says 401. In both cases these are the
+model's answers, not the route's. On the golden set's own "What is 17 * 23?" prompt, Qwen2.5-VL-3B matches b1404 for all 64
+tokens, and MiniCPM-V-4 first diverges at token 2 on a 0.007-nat tie.
 
 ## What these rows do not claim
 
