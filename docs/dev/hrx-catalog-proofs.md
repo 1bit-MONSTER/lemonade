@@ -203,7 +203,7 @@ measured gap, not called noise.
 
 Text decode only, as for the Qwen2.5-Omni entries: these rows carry no `mmproj` and no `vision` label (see below). Each file is
 the Q4_K_M from the maker's repo (LiquidAI, OpenBMB), or from `ggml-org` where the maker publishes no GGUF (Qwen2.5-VL, whose
-`llamacpp` sibling uses the same repo). All four pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows; the revisions
+`llamacpp` sibling uses the same repo). All six pull from Hugging Face, like the other OpenBMB `llamacpp-hrx` rows (Qwen3-VL-4B from Qwen's repo, gemma-3-4b-it from `ggml-org`); the revisions
 and sha256 below are Hugging Face's. The OpenBMB `llamacpp` siblings pull the same repo names from ModelScope. Each row was proven with steps 1-6 above, through a `lemond` built from this tree, on the engine's
 HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
 
@@ -213,6 +213,8 @@ HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
 | MiniCPM-V-4-HRX | `OpenBMB/MiniCPM-V-4-gguf@60090eeca29c7e58492db014eebf02e9c39a96cf : ggml-model-Q4_K_M.gguf` | `b0ff610e9c92b30389ff1e0dd40fffed3c1f02a9d34a735fd5fba6a5ad25672b` | 2.4 s | 169 → 2,501 (2,088) | Paris / 371 | 93.4, 90.3, 93.4 | PASS 14, 0.287 |
 | Qwen2.5-VL-3B-Instruct-HRX | `ggml-org/Qwen2.5-VL-3B-Instruct-GGUF@5037fcf163dd95d1e41d1974465f0898ed108ca2 : Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf` | `d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12` | 2.2 s | 169 → 2,360 (1,840) | Paris / 401 | 95.9, 94.2, 95.2 | PASS 12, 0.117 |
 | MiniCPM-V-4.5-HRX | `OpenBMB/MiniCPM-V-4_5-gguf@6c477db4ba2566ce10614792e91aa0cb45b061f3 : MiniCPM-V-4_5-Q4_K_M.gguf` | `c1c3c33100b15b4caf7319acce4e23c0eb0ce1cbd12f70e8d24f05aa67b7512f` | 7.2 s | 169 → 5,452 (4,793) | Paris / 391 | 39.4, 38.9, 40.0 | PASS 15, 0.101 |
+| Qwen3-VL-4B-Instruct-HRX | `Qwen/Qwen3-VL-4B-Instruct-GGUF@1cd86afb9a95c410a6038ab3b40d8b578c892266 : Qwen3VL-4B-Instruct-Q4_K_M.gguf` | `66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a` | 1.2 s | 169 → 3,415 (2,382) | Paris / 391 | 76.5, 77.8, 78.3 | PASS 14, 0.201 |
+| Gemma-3-4b-it-HRX | `ggml-org/gemma-3-4b-it-GGUF@d0976223747697cb51e056d85c532013931fe52e : gemma-3-4b-it-Q4_K_M.gguf` | `882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863` | 1.3 s | 169 → 3,018 (2,374) | Paris / 391 | 74.1, 75.2, 75.2 | PASS 17, 0.435 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162).
 
