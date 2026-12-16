@@ -26,7 +26,7 @@ namespace {
 namespace hrx = lemon::backends::hrx;
 using lemon::backends::HrxServer;
 
-constexpr const char* kReleaseVersion = "1bit-hrx-d2f2fb2f";
+constexpr const char* kReleaseVersion = "1bit-hrx-206d4601";
 
 int failures = 0;
 
@@ -296,7 +296,7 @@ void check_installer_contract() {
           params.repo == "1bit-MONSTER/llama.cpp");
     check("HRX installer maps the version to our fork's release asset",
           params.filename ==
-              "llama-1bit-hrx-d2f2fb2f-bin-manylinux-hrx-x64.tar.gz");
+              "llama-1bit-hrx-206d4601-bin-manylinux-hrx-x64.tar.gz");
 #else
     const bool unsupported_host_rejected = throws_exception([] {
         (void)HrxServer::get_install_params("hrx", kReleaseVersion);
