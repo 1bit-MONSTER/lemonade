@@ -217,6 +217,20 @@ Two answers to the "17 × 23" check are wrong: MiniCPM-V-4 says 371 and Qwen2.5-
 model's answers, not the route's. On the golden set's own "What is 17 * 23?" prompt, Qwen2.5-VL-3B matches b1404 for all 64
 tokens, and MiniCPM-V-4 first diverges at token 2 on a 0.007-nat tie.
 
+## Qwen3.5-27B and Qwen2.5-Coder-32B entries (2026-12-16)
+
+Qwen3.5-27B is a text row (its `llamacpp` sibling carries an `mmproj`; this row does not, and has no `vision` label), with the
+unsloth Q4_K_M because Qwen publishes no GGUF of it. Qwen2.5-Coder-32B uses Qwen's own single-file Q4_K_M. Both were proven with
+steps 1-6 above, through a `lemond` built from this tree, on the engine's HRX llama-server (llama.cpp `19505acc`), under `box-hold gpu`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-27B-HRX | `unsloth/Qwen3.5-27B-GGUF@3221f178a6b842d04f1fb42f1c413534adcc0a6a : Qwen3.5-27B-Q4_K_M.gguf` | `84b5f7f112156d63836a01a69dc3f11a6ba63b10a23b8ca7a7efaf52d5a2d806` | 55.1 s | 169 → 16,149 (15,965) | Paris / 391 | 9.9, 10.3, 10.4 | PASS 16, 0.04 |
+| Qwen2.5-Coder-32B-Instruct-HRX | `Qwen/Qwen2.5-Coder-32B-Instruct-GGUF@9d3053fce650fe1cdbdb75998c2a87add9d178ef : qwen2.5-coder-32b-instruct-q4_k_m.gguf` | `4d64b316b5e6319d9613e0d97935d9ebd631fc7e334da400d00085eca749d085` | 13.6 s | 169 → 20,067 (18,931) | Paris / 391 | 11.0, 11.0, 11.0 | PASS 17, 0.06 |
+
+`dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162). Both are dense 27-32B models, so decode is about 10-11
+tok/s; that is a speed fact, not a defect.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
