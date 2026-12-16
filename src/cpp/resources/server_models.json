@@ -5738,5 +5738,15 @@
       "chat"
     ],
     "size": 2.49
+  },
+  "Gemma-4-E2B-it-HRX": {
+    "checkpoint": "unsloth/gemma-4-E2B-it-GGUF:gemma-4-E2B-it-Q4_K_M.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": false,
+    "labels": [
+      "chat",
+      "tool-calling"
+    ],
+    "size": 3.11
   }
 }
