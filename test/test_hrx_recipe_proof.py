@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+# Copyright 2026 bong-water-water-bong
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""A catalogue row carries `llamacpp-hrx` only when its proof entry exists in `docs/dev/hrx-catalog-proofs.md`.
+
+Scope, stated so the gate is not read as wider than it is:
+  - PROVEN rows are the ones with a proof entry in `docs/dev/hrx-catalog-proofs.md` (checked in full by
+    `test_hrx_catalogue_rows.py`).
+  - LEGACY are the 29 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
+    (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test.
+  - PENDING are the 26 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
+    proof entry each; they are NOT covered by the proof gate yet.
+  - The five rows #116 switched to `llamacpp-hrx` that fail a direct `lemond` load/golden (engine#3741
+    comment 7783942682) are reverted to `llamacpp` in this PR and listed in REVERTED; they return one at a
+    time, each with its own proof entry in the proofs page.
+
+No row outside LEGACY and PENDING may take `llamacpp-hrx` without a proof entry, and a row with a proof
+entry in the page that exists in the catalogue must carry the recipe.
+
+    python3 test/test_hrx_recipe_proof.py
+"""
+
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CATALOGUE = os.path.join(HERE, "..", "src", "cpp", "resources", "server_models.json")
+PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
+
+# Pre-#116 `llamacpp-hrx` rows with no proof entry (server_models.json at 838e582).
+LEGACY = [
+    "Bonsai-1.7B-HRX",
+    "Bonsai-4B-HRX",
+    "Bonsai-8B-HRX",
+    "Jan-nano-128k-HRX",
+    "Jan-v1-4B-HRX",
+    "LFM2-1.2B-HRX",
+    "LFM2.5-1.2B-Instruct-HRX",
+    "Llama-3.2-1B-Instruct-HRX",
+    "Llama-3.2-3B-Instruct-HRX",
+    "Meta-Llama-3.1-8B-Instruct-HRX",
+    "MiniCPM-V-4.6-HRX",
+    "MiniCPM-V-4.6-Thinking-HRX",
+    "MiniCPM3-4B-HRX",
+    "MiniCPM5-1B-HRX",
+    "Ministral-3-3B-Instruct-2512-HRX",
+    "Mistral-Small-3.2-24B-Instruct-2506-HRX",
+    "Phi-4-mini-instruct-HRX",
+    "PromptBridge-0.6b-Alpha-HRX",
+    "Qwen3-0.6B-HRX",
+    "Qwen3-1.7B-HRX",
+    "Qwen3-30B-A3B-Instruct-2507-HRX",
+    "Qwen3-4B-HRX",
+    "Qwen3-4B-Instruct-2507-HRX",
+    "Qwen3.5-0.8B-HRX",
+    "Qwen3.5-2B-HRX",
+    "Qwen3.5-35B-A3B-HRX",
+    "Qwen3.8-27B-HRX",
+    "SmolLM3-3B-128K-HRX",
+    "gemma-3-270m-it-HRX",
+]
+
+# Rows #116 switched to `llamacpp-hrx` that stay on it pending their own proof entry (not gated).
+PENDING = [
+    "Cogito-v2-llama-109B-MoE-GGUF",
+    "Flint-GGUF",
+    "GLM-4.5-Air-UD-Q4K-XL-GGUF",
+    "Gemma-4-12B-it-GGUF",
+    "Gemma-4-12B-it-MTP-GGUF",
+    "Gemma-4-26B-A4B-it-GGUF",
+    "Gemma-4-31B-it-GGUF",
+    "Gemma-4-31B-it-MTP-GGUF",
+    "Inkling-2-Mini-GGUF",
+    "K2-Horizon-MoVA-36B-A4B-GGUF",
+    "Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "Muse-Glimmer-30B-GGUF",
+    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "Nemotron-3-Nano-30B-A3B-GGUF",
+    "Ornith-1.5-35B-A3B-GGUF",
+    "Qwen3-Coder-Next-GGUF",
+    "Qwen3-Next-80B-A3B-Instruct-GGUF",
+    "Qwen3.5-122B-A10B-GGUF",
+    "Qwen3.5-122B-A10B-MTP-GGUF",
+    "Qwen3.6-27B-GGUF",
+    "Qwen3.6-27B-MTP-GGUF",
+    "Qwen3.6-35B-A3B-GGUF",
+    "Qwen3.6-35B-A3B-MTP-GGUF",
+    "Qwen4-35B-A3B-GGUF",
+    "gpt-oss-120b-GGUF",
+    "gpt-oss-120b-mxfp-GGUF",
+]
+
+# Rows reverted by this PR: no proof entry, so they must not carry the recipe.
+REVERTED = [
+    "Qwen2.5-VL-7B-Instruct-GGUF",
+    "Qwen3-Coder-30B-A3B-Instruct-GGUF",
+    "Qwen3.5-4B-GGUF",
+    "Qwen3-VL-8B-Instruct-GGUF",
+    "Qwen3.5-9B-GGUF",
+]
+
+
+def proven_rows(proofs):
+    return set(re.findall(r"^\|\s*([A-Za-z0-9][A-Za-z0-9._+-]*)\s*\|", proofs, re.M))
+
+
+def main():
+    d = json.load(open(CATALOGUE))
+    proofs = open(PROOFS).read()
+    proven = proven_rows(proofs)
+    failures = []
+    checked = 0
+
+    def check(what, ok):
+        nonlocal checked
+        checked += 1
+        if not ok:
+            failures.append(what)
+
+    for row, v in sorted(d.items()):
+        if v.get("recipe") != "llamacpp-hrx":
+            continue
+        check(row + " llamacpp-hrx has a proof entry", row in proven or row in LEGACY or row in PENDING)
+    for row in REVERTED:
+        check(row + " is llamacpp (no proof entry)", d.get(row, {}).get("recipe") == "llamacpp")
+        check(row + " is not in the proofs page yet", row not in proven)
+    for row in sorted(proven):
+        if row in d:
+            check(row + " proof entry names a llamacpp-hrx row", d[row].get("recipe") == "llamacpp-hrx")
+    for row in LEGACY + PENDING:
+        check(row + " is still llamacpp-hrx (or moved to the proofs page)", d.get(row, {}).get("recipe") == "llamacpp-hrx" or row in proven)
+
+    for f in failures:
+        print("FAIL:", f)
+    hrx = sum(1 for v in d.values() if v.get("recipe") == "llamacpp-hrx")
+    print("%d checks failed, %d rows (%d proven, %d legacy, %d pending, %d reverted, %d gated)" % (
+        len(failures), hrx, len(proven & set(d)), len(LEGACY), len(PENDING), len(REVERTED), hrx - len(LEGACY) - len(PENDING)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
