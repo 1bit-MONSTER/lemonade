@@ -22,9 +22,10 @@ Scope, stated so the gate is not read as wider than it is:
     (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test.
   - PENDING are the 26 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
     proof entry each; they are NOT covered by the proof gate yet.
-  - The five rows #116 switched to `llamacpp-hrx` that fail a direct `lemond` load/golden (engine#3741
-    comment 7783942682) are reverted to `llamacpp` in this PR and listed in REVERTED; they return one at a
-    time, each with its own proof entry in the proofs page.
+  - The four rows #116 switched to `llamacpp-hrx` that fail a direct `lemond` load/golden (engine#3741
+    comment 7783942682) are reverted to `llamacpp` in #117 and listed in REVERTED; they return one at a
+    time, each with its own proof entry in the proofs page. `Qwen3.5-9B-GGUF` passed its re-proof and is
+    returned to `llamacpp-hrx` here with its proof entry.
 
 No row outside LEGACY and PENDING may take `llamacpp-hrx` without a proof entry, and a row with a proof
 entry in the page that exists in the catalogue must carry the recipe.
@@ -110,7 +111,6 @@ REVERTED = [
     "Qwen3-Coder-30B-A3B-Instruct-GGUF",
     "Qwen3.5-4B-GGUF",
     "Qwen3-VL-8B-Instruct-GGUF",
-    "Qwen3.5-9B-GGUF",
 ]
 
 

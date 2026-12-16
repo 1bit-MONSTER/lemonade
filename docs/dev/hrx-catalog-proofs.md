@@ -258,6 +258,26 @@ steps 1-6 above, through a `lemond` built from this tree, on the engine's HRX ll
 `dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162). Both are dense 27-32B models, so decode is about 10-11
 tok/s; that is a speed fact, not a defect.
 
+## Qwen3.5-9B-GGUF entry (2026-12-16)
+
+This upstream row (no `-HRX` suffix; vision row, carries `mmproj-F16.gguf` and the `vision` label) was
+returned to `llamacpp-hrx` after its direct `lemond` re-proof passed. It was one of the five rows #116
+switched and #117 reverted; the other four fail their re-proofs and stay `llamacpp`. The re-proof ran on
+fork main `6ea497a4` under one `box-hold gpu` ticket on the llama.cpp HRX-server route (the loom card
+`/data/loom-cards/qwen3.5-9b-loom/` is unusable: its `@drafter/Qwen3.5-9B-DFlash-Q8_0.gguf` weight link is
+missing, so lemond falls back to the llama.cpp route); the catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-9B-GGUF | `unsloth/Qwen3.5-9B-GGUF@3885219b6810b007914f3a7950a8d1b469d598a5 : Qwen3.5-9B-UD-Q4_K_XL.gguf` | `6f5d30666c2d8ae16a306e616d95341dcf3cc46810df84d7e6f5a7d1e4c1b293` | 17.8 s | 169 → 5,749 (5,690) | Paris / 391 | 37.0, 36.8, 37.3 | PASS 17, 0.105 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. The 5,580 MiB growth is 110 MiB (1.9 %) under the 5,690 MiB
+file. `1bit serve` logs `memory: need 6.23 GiB (weights 5.56 + KV/state 0.17 + compute 0.50)`, and 5.56 GiB
+is 5,693 MiB, matching the file: no host-side tensor is involved (unlike the Gemma PLE rows). It is the
+same immediate-after-load accounting shortfall as the accepted `gpt-oss-20b-HRX` rows (41 and 252 MiB under
+their files), stated as measured with no host-side reason. The proof exercises the text path (load, two
+chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
