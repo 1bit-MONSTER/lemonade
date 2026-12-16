@@ -213,6 +213,12 @@ ROWS = {
         "4763506d9ce9e6487eac5d9459f50561c01c40fd",
         "52e8125c08b55cf37f48488640295c1f4bfd62f0814677368ff1a594d167d2e8",
     ),
+    "gpt-oss-20b-mxfp4-HRX": (
+        "gpt-oss-20b-mxfp4-GGUF",
+        "ggml-org/gpt-oss-20b-GGUF:gpt-oss-20b-MXFP4.gguf",
+        "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+        "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901",
+    ),
 }
 
 failures = []
