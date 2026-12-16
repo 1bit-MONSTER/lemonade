@@ -83,6 +83,7 @@ One `box-hold gpu` ticket, per entry:
 | granite-4.0-h-tiny-HRX | `unsloth/granite-4.0-h-tiny-GGUF@56b37fdc52891304726c4a0a8b140dd1fc1582d5 : granite-4.0-h-tiny-Q4_K_M.gguf` | `d9baffe0c4c061e699ddeb8a51271f1e1bab29579a27ad3f213bf621a30b24ee` | 1.7 s | 169 → 4,500 (4,058) | Paris. / 391 | 123.9, 121.8, 126.0 | PASS 13, 0.315 |
 | Playable1-HRX | `playable/Playable1-GGUF@4763506d9ce9e6487eac5d9459f50561c01c40fd : Playable1-q4_k_m.gguf` | `52e8125c08b55cf37f48488640295c1f4bfd62f0814677368ff1a594d167d2e8` | 1.4 s | 169 → 4,849 (4,466) | Paris / 391 | 47.8, 47.2, 46.9 | PASS 17, 0.065 |
 | gpt-oss-20b-mxfp4-HRX | `ggml-org/gpt-oss-20b-GGUF@41e8a94d15d62070b36cf4553a0250717ecf46b8 : gpt-oss-20b-MXFP4.gguf` | `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901` | 2.4 s | 169 → 11,466 (11,549) | Paris / 391 | 68.7, 69.1, 68.4 | PASS 11, 0.155 |
+| Devstral-Small-2507-HRX | `mistralai/Devstral-Small-2507_gguf@ee2f0c00c5c86862f471fbf533268cf01b80d4a6 : Devstral-Small-2507-Q4_K_M.gguf` | `1bcc2b1b7b7ea3168ba2dbe782432c464f2240598bd193930122c41b117c1796` | 12.7 s | 169 → 14,508 (13,670) | Paris / 391 | 15.0, 14.9, 14.9 | PASS 14, 0.085 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 

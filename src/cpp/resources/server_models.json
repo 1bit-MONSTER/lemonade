@@ -4881,5 +4881,16 @@
             "embeddings"
         ],
         "size": 0.51
+    },
+    "Devstral-Small-2507-HRX": {
+        "checkpoint": "mistralai/Devstral-Small-2507_gguf:Devstral-Small-2507-Q4_K_M.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "chat",
+            "coding",
+            "tool-calling"
+        ],
+        "size": 14.3
     }
 }
