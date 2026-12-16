@@ -231,6 +231,18 @@ ROWS = {
         "41e8a94d15d62070b36cf4553a0250717ecf46b8",
         "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901",
     ),
+    "Qwen3-Embedding-0.6B-HRX": (
+        "Qwen3-Embedding-0.6B-GGUF",
+        "Qwen/Qwen3-Embedding-0.6B-GGUF:Qwen3-Embedding-0.6B-Q8_0.gguf",
+        "370f27d7550e0def9b39c1f16d3fbaa13aa67728",
+        "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    ),
+    "nomic-embed-text-v2-moe-HRX": (
+        "nomic-embed-text-v2-moe-GGUF",
+        "nomic-ai/nomic-embed-text-v2-moe-GGUF:nomic-embed-text-v2-moe.Q8_0.gguf",
+        "ffbcf4c99e5d617dda10ec8c0e9f75754b0cbb80",
+        "06e7a7e594a26985523c18383aba4aad39fe6e14f08ffc6ab5b554e1ccdc3cff",
+    ),
 }
 
 failures = []

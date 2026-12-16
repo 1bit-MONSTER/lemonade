@@ -4806,5 +4806,23 @@
             "tool-calling"
         ],
         "size": 12.1
+    },
+    "Qwen3-Embedding-0.6B-HRX": {
+        "checkpoint": "Qwen/Qwen3-Embedding-0.6B-GGUF:Qwen3-Embedding-0.6B-Q8_0.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "embeddings"
+        ],
+        "size": 0.64
+    },
+    "nomic-embed-text-v2-moe-HRX": {
+        "checkpoint": "nomic-ai/nomic-embed-text-v2-moe-GGUF:nomic-embed-text-v2-moe.Q8_0.gguf",
+        "recipe": "llamacpp-hrx",
+        "suggested": false,
+        "labels": [
+            "embeddings"
+        ],
+        "size": 0.51
     }
 }
