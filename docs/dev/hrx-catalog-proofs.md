@@ -278,6 +278,24 @@ same immediate-after-load accounting shortfall as the accepted `gpt-oss-20b-HRX`
 their files), stated as measured with no host-side reason. The proof exercises the text path (load, two
 chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry.
 
+## Qwen2.5-VL-7B-Instruct-GGUF entry (2026-12-17)
+
+This upstream row (no `-HRX` suffix; vision row, carries `mmproj-Qwen2.5-VL-7B-Instruct-f16.gguf` and the
+`vision` label) was returned to `llamacpp-hrx` after its direct `lemond` re-proof passed. It was one of the
+five rows #116 switched and #117 reverted. On the package of 2026-12-16 20:18Z (engine `a6c9f5e5`, llama.cpp
+`ba31314c12fb`) the earlier failure is gone: under `GGML_HRX_STRICT=1` it used to `ggml_abort` (exit 134)
+with `placement_observer: "norm-0" is RMS_NORM f32 ... not placed on HRX; 114 of 961 nodes off HRX
+(RMS_NORM x 57, GET_ROWS x 1, ROPE x 56), 228 splits`. The re-proof ran on fork main `0c41240bf` under one
+`box-hold gpu` ticket on the llama.cpp HRX-server route; the catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen2.5-VL-7B-Instruct-GGUF | `ggml-org/Qwen2.5-VL-7B-Instruct-GGUF@508edd0afaa66bb9e9f40587acc2184f02daf1f6 : Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf` | `9258bf05b12686d097ff3b6b18d968ab393649780aa2b3cd67fec43d50554392` | 1.5 s | 169 → 4,849 (4,466) | Paris / 391 | 46.8, 47.3, 47.1 | PASS 14, 0.081 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. GPU growth at ready is 4,680 MiB, 214 MiB over the 4,466 MiB
+model file (the mmproj is not loaded into the text route). The proof exercises the text path (load, two
+chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
