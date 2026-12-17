@@ -354,6 +354,34 @@ from the usual 169 MiB idle it would be 21,825 MiB. No host-side tensor is invol
 load, two chat answers, decode and the 20-prompt golden against b1404; the other 8 golden prompts are
 near-tie swaps (max gap 0.67 nat), none a full mismatch (`FAIL 0`).
 
+## Qwen3.6-27B-MTP-GGUF entry (2026-12-17)
+
+This upstream row was assigned `llamacpp-hrx` by #116 and has been listed PENDING since. It is a vision row: it carries
+`mmproj-F16.gguf` and its GGUF holds an MTP head. A direct `lemond` proof in one `box-hold gpu` ticket proves it, run on:
+- fork main `6aafd2909`;
+- our HRX llama-server built at the engine pin (llama.cpp `ba31314c`, the cl-3741 build);
+- `GGML_HRX_STRICT=1`.
+
+No download: the GGUF was already on the box at the repo's current `main`, and was copied into the proof cache. Its sha256
+equals HF's LFS etag. `lemond` started the child with `--mmproj … --spec-type draft-mtp`, so the proof includes MTP drafting.
+Every measured request logged a draft acceptance rate (the last five: 0.65–0.89).
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.6-27B-MTP-GGUF | `unsloth/Qwen3.6-27B-MTP-GGUF@5cb35eb3dcbf52dbce5f87dbc64df6aaffadcace : Qwen3.6-27B-UD-Q4_K_XL.gguf` | `4085665ee36d82a672a238a43f0e5643f2f0e39f2d7bd5d373f0ef10ecf53095` | 6.6 s | 169 → 24,451 (17,079 + mmproj 885) | Paris / 391 | 19.8, 19.1, 19.8 (MTP drafted) | PASS 17, 0.089 |
+
+Placement under strict: 4,329 nodes, 1 off HRX (`GET_ROWS` x 1, by design), 0 unexplained, 2 graph splits.
+
+`dmesg` amdgpu fault/timeout/reset line count: unchanged (3 → 3).
+
+The GPU growth at ready is 24,282 MiB: 6,318 MiB over the model and mmproj files. `1bit serve` prices
+17.58 GiB (weights 16.68, KV/state 0.40, compute 0.50). That figure leaves out the mmproj and the MTP draft context. The
+6.3 GiB is stated as measured; it is not split here.
+
+The b1404 reference ran without drafting. Greedy drafting is lossless, so the 64-token goldens compare like for like.
+The proof exercises the text path: load, two chat answers, drafted decode and the golden. The `vision` path is not
+claimed by this entry.
+
 ## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
 
 `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` was switched to `llamacpp-hrx` by #116 and listed `PENDING`.
