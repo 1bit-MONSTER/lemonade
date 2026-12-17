@@ -393,7 +393,10 @@ Engine #4623 makes `lemonade-hrx` pass `--no-loom`, so a `llamacpp-hrx` row gets
 
 **Package identity:** the re-proof ran on the installed package of 2026-12-17 11:24Z, `1bit 0.0.1 (engine
 1b02c13a3792 llama.cpp 0d405c598414 hrx-system aa5d8466f50f)`.
-- **Route:** `lemond` (catalogue at fork main `6aafd2909`), then that package's `lemonade-hrx`, then its HRX llama-server
+- **Route:** a private `lemond` (build `2026.53.0~2091.f2806740`) whose catalogue had this PR's row change
+  (`Qwen3.5-4B-GGUF` on `llamacpp-hrx`) applied locally for the run. It started `lemonade-hrx` from a package view
+  whose `lemonade-hrx` is byte-identical to the installed one (engine #4623) and whose other entries link to
+  `/opt/1bit-package/1bit`. That started the package's HRX llama-server
   (`/opt/1bit-package/1bit/hrx/llama/bin/llama-server`, as recorded from `/proc`), under `GGML_HRX_STRICT=1`.
 - **Ticket:** one `box-hold gpu`.
 - **File:** already on the box, at the repo's current `main`, hardlinked; sha256 = HF's LFS etag.
@@ -403,8 +406,8 @@ Engine #4623 makes `lemonade-hrx` pass `--no-loom`, so a `llamacpp-hrx` row gets
 |---|---|---|---|---|---|---|---|
 | Qwen3.5-4B-GGUF | `unsloth/Qwen3.5-4B-GGUF@e87f176479d0855a907a41277aca2f8ee7a09523 : Qwen3.5-4B-UD-Q4_K_XL.gguf` | `b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7` | 2.0 s | 169 → 8,624 (2,777 + mmproj 641) | Paris / 391 | 61.3, 60.9, 58.7 | PASS 15, 0.076 |
 
-**Placement under strict:** the prompt graph has 3,033 nodes and the decode graph 1,953. Each has 1 node off HRX
-(`GET_ROWS`, by design), 0 unexplained, and 2 graph splits. The child ran with `--mmproj`.
+**Placement under strict:** 1,953 nodes, 1 off HRX (`GET_ROWS`, by design), 0 unexplained, 2 graph splits. That
+line is logged by the load child and again by the golden's route child. The child ran with `--mmproj`.
 
 **dmesg:** the amdgpu fault/timeout/reset line count is unchanged (3 → 3).
 
