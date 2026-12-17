@@ -67,25 +67,25 @@ One `box-hold gpu` ticket, per entry:
 | MiniCPM-o-4.5-HRX | `openbmb/MiniCPM-o-4_5-gguf@47eeee5b877167846601d816a192f9a2ee62fc25 : MiniCPM-o-4_5-Q4_K_M.gguf` | `1237a97ee081b8abebc47aa7dad565701e8f5f904cdc92f6723ac4281bbc0932` | 3.1 s | 169 → 5,460 (4,793) | Paris / 391 | 45.0, 44.9, 44.8 | PASS 18, 0.031 |
 | MiniCPM-o-2.6-HRX | `openbmb/MiniCPM-o-2_6-gguf@4659f57732eddf7996cdafbd1a646c1db5ff1084 : Model-7.6B-Q4_K_M.gguf` | `4f635fc0c0bb88d50ccd9cf1f1e5892b5cb085ff88fe0d8e1148fd9a8a836bc2` | 4.4 s | 169 → 4,848 (4,464) | Paris. / 401 (= CPU) | 47.2, 47.1, 47.1 | PASS 12, 0.096 |
 | Qwen3-30B-A3B-HRX | `Qwen/Qwen3-30B-A3B-GGUF@e4d4bafdfb96a411a163846265362aceb0b9c63a : Qwen3-30B-A3B-Q4_K_M.gguf` | `0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5` | 35.8 s | 169 → 18,329 (17,697) | Paris / 391 | 86.3, 88.9, 91.6 | PASS 11, 0.628 |
-| K2-Horizon-3.7B-HRX | `IFM/K2-Horizon-3.7B-GGUF@839b82cdd4e8b7c824b509172ae0cd1fab56576e : K2-Horizon-4B-Q4_K_M.gguf` | `07773aed93890d4f5d08b421430000d5c8d73cefc74fbdc32e67d820f23207b2` | 1.7 s | 169 → 3,630 (3,010) | Paris / 391 | 70.6, 71.5, 70.7 | PASS 7, 0.183 |
+| K2-Horizon-3.7B-HRX | `IFM/K2-Horizon-3.7B-GGUF@839b82cdd4e8b7c824b509172ae0cd1fab56576e : K2-Horizon-4B-Q4_K_M.gguf` | `07773aed93890d4f5d08b421430000d5c8d73cefc74fbdc32e67d820f23207b2` | 1.7 s | 169 → 3,630 (3,010) | Paris / 391 | 70.6, 71.5, 70.7 | PASS 7, 0.183 (BOS-less golden; see the BOS note) |
 | K2-Horizon-0.9B-HRX | `IFM/K2-Horizon-0.9B-GGUF@8055ef2dc1d1577663e03b64f0aaa06ac036d8ef : K2-Horizon-1B-Q4_K_M.gguf` | `78bff592aeba235c767c93a0bda5870d5a4a8dca21c2a2d502930dd3078c79f2` | 1.1 s | 169 → 1,153 (635) | Paris / 391 | 249.7, 250.9, 255.6 | PASS 11, 0.31 |
 | LFM3-1.7B-HRX | `LiquidAI/LFM3-1.7B-GGUF@cd0c74c575b5c416f3011b5b4c298077f26ca8c2 : LFM3-1.7B-Q4_K_M.gguf` | `3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4` | 5.1 s | 169 → 1,466 (1,049) | Paris / 391 | 134.9, 130.2, 142.0 | PASS 11, 0.138 |
-| LFM2.5-24B-A2B-HRX | `unsloth/LFM2.5-24B-A2B-GGUF@aacc77834f6aa568c93b4dbd6d295059736be98c : LFM2.5-24B-A2B-UD-Q4_K_XL.gguf` | `a235d23638cc5549cb1ff61da7522c8a7e97f056f27093462a1e56f35aba91d8` | 2.4 s | 169 → 14,643 (14,188) | Paris / 391 | 82.4, 81.6, 80.2 | PASS 5, 0.356 |
-| K2-Horizon-7B-HRX | `IFM/K2-Horizon-7B-GGUF@d263b697e5b882110bba9f7213107e8c2368ef34 : K2-Horizon-7B-Q4_K_M.gguf` | `eb89c15a0ae9712be2ee462bf43802de14200f20f93b73da6eb68c2ebdd28e4e` | 2.1 s | 169 → 5,778 (5,333) | Paris / 391 | 42.0, 42.2, 42.3 | PASS 9, 0.13 |
-| MiniCPM4-8B-HRX | `OpenBMB/MiniCPM4-8B-GGUF@5e4751f57b110a0318cee65ec82109bad89c12b8 : MiniCPM4-8B-Q4_K_M.gguf` | `80b99ec4ceac302e7d474c8659e96b9f6c3bbeb73c41b2ef841c7fcb6d8250f3` | 1.6 s | 169 → 5,153 (4,735) | Paris / 391 | 42.1, 42.3, 42.2 | PASS 9, 0.255 |
-| MiniCPM4.1-8B-HRX | `OpenBMB/MiniCPM4.1-8B-GGUF@ebb834d0ad9acfa98bd16bc963ec51be5f7e08c1 : MiniCPM4.1-8B-Q4_K_M.gguf` | `9d2ffb9145bf7a88ddb94b2542b42d925293666c42962aa158eeb62fc9708654` | 6.3 s | 169 → 5,160 (4,735) | Paris / 391 | 42.0, 42.7, 41.9 | PASS 13, 0.157 |
-| LFM2.5-8B-A1B-HRX | `LiquidAI/LFM2.5-8B-A1B-GGUF@49c14831707011e64d70b2ebd8462ba08d608434 : LFM2.5-8B-A1B-Q4_K_M.gguf` | `4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0` | 1.9 s | 169 → 5,319 (4,917) | Paris / 391 | 141.8, 145.5, 141.8 | PASS 11, 0.455 |
-| LFM2-8B-A1B-HRX | `LiquidAI/LFM2-8B-A1B-GGUF@145e98524a2ed11d35a45e0080febcee063749b6 : LFM2-8B-A1B-Q4_K_M.gguf` | `d2185b22630fc68043dac7182f12e86e5ad14990229a90b6c9ad3f4421ddaf82` | 1.3 s | 169 → 5,218 (4,811) | Paris / 391 | 145.8, 153.2, 151.2 | PASS 13, 0.474 |
+| LFM2.5-24B-A2B-HRX | `unsloth/LFM2.5-24B-A2B-GGUF@aacc77834f6aa568c93b4dbd6d295059736be98c : LFM2.5-24B-A2B-UD-Q4_K_XL.gguf` | `a235d23638cc5549cb1ff61da7522c8a7e97f056f27093462a1e56f35aba91d8` | 2.4 s | 169 → 14,643 (14,188) | Paris / 391 | 82.4, 81.6, 80.2 | PASS 5, 0.356 (BOS-less golden; see the BOS note) |
+| K2-Horizon-7B-HRX | `IFM/K2-Horizon-7B-GGUF@d263b697e5b882110bba9f7213107e8c2368ef34 : K2-Horizon-7B-Q4_K_M.gguf` | `eb89c15a0ae9712be2ee462bf43802de14200f20f93b73da6eb68c2ebdd28e4e` | 2.1 s | 169 → 5,778 (5,333) | Paris / 391 | 42.0, 42.2, 42.3 | PASS 9, 0.13 (BOS-less golden; see the BOS note) |
+| MiniCPM4-8B-HRX | `OpenBMB/MiniCPM4-8B-GGUF@5e4751f57b110a0318cee65ec82109bad89c12b8 : MiniCPM4-8B-Q4_K_M.gguf` | `80b99ec4ceac302e7d474c8659e96b9f6c3bbeb73c41b2ef841c7fcb6d8250f3` | 1.6 s | 169 → 5,153 (4,735) | Paris / 391 | 42.1, 42.3, 42.2 | PASS 9, 0.255 (BOS-less golden; see the BOS note) |
+| MiniCPM4.1-8B-HRX | `OpenBMB/MiniCPM4.1-8B-GGUF@ebb834d0ad9acfa98bd16bc963ec51be5f7e08c1 : MiniCPM4.1-8B-Q4_K_M.gguf` | `9d2ffb9145bf7a88ddb94b2542b42d925293666c42962aa158eeb62fc9708654` | 6.3 s | 169 → 5,160 (4,735) | Paris / 391 | 42.0, 42.7, 41.9 | PASS 13, 0.157 (BOS-less golden; see the BOS note) |
+| LFM2.5-8B-A1B-HRX | `LiquidAI/LFM2.5-8B-A1B-GGUF@49c14831707011e64d70b2ebd8462ba08d608434 : LFM2.5-8B-A1B-Q4_K_M.gguf` | `4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0` | 1.9 s | 169 → 5,319 (4,917) | Paris / 391 | 141.8, 145.5, 141.8 | PASS 11, 0.455 (BOS-less golden; see the BOS note) |
+| LFM2-8B-A1B-HRX | `LiquidAI/LFM2-8B-A1B-GGUF@145e98524a2ed11d35a45e0080febcee063749b6 : LFM2-8B-A1B-Q4_K_M.gguf` | `d2185b22630fc68043dac7182f12e86e5ad14990229a90b6c9ad3f4421ddaf82` | 1.3 s | 169 → 5,218 (4,811) | Paris / 391 | 145.8, 153.2, 151.2 | PASS 13, 0.474 (BOS-less golden; see the BOS note) |
 | DeepSeek-Qwen3-8B-HRX | `unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF@eb48357c179d34dbf515983f798dfb8752a0f261 : DeepSeek-R1-0528-Qwen3-8B-Q4_1.gguf` | `a06b2a5256eaaeeb3f1b66d6a36c68bb8600d0ad5560ad7565218e0f4e5b10c0` | 2.2 s | 169 → 5,624 (5,005) | Paris / 391 (339 / 1,601 tok, reasoning) | 42.9, 42.9, 43.0 | PASS 6, 0.255 |
 | Qwen3-14B-HRX | `unsloth/Qwen3-14B-GGUF@a04a82c4739b3ef5fa6da7d10261db2c67dd1985 : Qwen3-14B-Q4_0.gguf` | `009f54ffc8d8082e7921139924229d4deea61c9174a0a357d91384bd299ff78e` | 2.1 s | 169 → 8,831 (8,147) | Paris / 391 | 25.2, 25.0, 25.1 | PASS 13, 0.068 |
 | gpt-oss-20b-HRX | `unsloth/gpt-oss-20b-GGUF@d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4 : gpt-oss-20b-Q4_K_M.gguf` | `c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f` | 3.5 s | 169 → 11,213 (11,085) | Paris / 391 | 77.0, 77.3, 77.2 | PASS 10, 0.67 |
-| LFM2-24B-A2B-HRX | `LiquidAI/LFM2-24B-A2B-GGUF@6247d03b87c27c05a258feb5acdfb4d5efbf0bd8 : LFM2-24B-A2B-Q4_K_M.gguf` | `eb4d2d4d4e61b795726c2f526c4434ca6bc725ad7a783691b58681f025cf58f2` | 3.0 s | 169 → 14,215 (13,748) | Paris / 391 | 109.8, 109.2, 107.1 | PASS 11, 0.708 |
+| LFM2-24B-A2B-HRX | `LiquidAI/LFM2-24B-A2B-GGUF@6247d03b87c27c05a258feb5acdfb4d5efbf0bd8 : LFM2-24B-A2B-Q4_K_M.gguf` | `eb4d2d4d4e61b795726c2f526c4434ca6bc725ad7a783691b58681f025cf58f2` | 3.0 s | 169 → 14,215 (13,748) | Paris / 391 | 109.8, 109.2, 107.1 | PASS 11, 0.708 (BOS-less golden; see the BOS note) |
 | granite-4.0-h-tiny-HRX | `unsloth/granite-4.0-h-tiny-GGUF@56b37fdc52891304726c4a0a8b140dd1fc1582d5 : granite-4.0-h-tiny-Q4_K_M.gguf` | `d9baffe0c4c061e699ddeb8a51271f1e1bab29579a27ad3f213bf621a30b24ee` | 1.7 s | 169 → 4,500 (4,058) | Paris. / 391 | 123.9, 121.8, 126.0 | PASS 13, 0.315 |
 | Playable1-HRX | `playable/Playable1-GGUF@4763506d9ce9e6487eac5d9459f50561c01c40fd : Playable1-q4_k_m.gguf` | `52e8125c08b55cf37f48488640295c1f4bfd62f0814677368ff1a594d167d2e8` | 1.4 s | 169 → 4,849 (4,466) | Paris / 391 | 47.8, 47.2, 46.9 | PASS 17, 0.065 |
 | gpt-oss-20b-mxfp4-HRX | `ggml-org/gpt-oss-20b-GGUF@41e8a94d15d62070b36cf4553a0250717ecf46b8 : gpt-oss-20b-MXFP4.gguf` | `27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901` | 2.4 s | 169 → 11,466 (11,549) | Paris / 391 | 68.7, 69.1, 68.4 | PASS 11, 0.155 |
-| Devstral-Small-2507-HRX | `mistralai/Devstral-Small-2507_gguf@ee2f0c00c5c86862f471fbf533268cf01b80d4a6 : Devstral-Small-2507-Q4_K_M.gguf` | `1bcc2b1b7b7ea3168ba2dbe782432c464f2240598bd193930122c41b117c1796` | 12.7 s | 169 → 14,508 (13,670) | Paris / 391 | 15.0, 14.9, 14.9 | PASS 14, 0.085 |
+| Devstral-Small-2507-HRX | `mistralai/Devstral-Small-2507_gguf@ee2f0c00c5c86862f471fbf533268cf01b80d4a6 : Devstral-Small-2507-Q4_K_M.gguf` | `1bcc2b1b7b7ea3168ba2dbe782432c464f2240598bd193930122c41b117c1796` | 12.7 s | 169 → 14,508 (13,670) | Paris / 391 | 15.0, 14.9, 14.9 | PASS 14, 0.085 (BOS-less golden; see the BOS note) |
 | GLM-4.7-Flash-HRX | `unsloth/GLM-4.7-Flash-GGUF@0d32489ecb9db6d2a4fc93bd27ef01519f95474d : GLM-4.7-Flash-UD-Q4_K_XL.gguf` | `b0d4fbc1211f891b4cfbf2a497160bfe06a49412420068904d426b7a13f4ba7f` | 62.8 s | 169 → 17,141 (16,709) | Paris / 391 | 35.2, 38.6, 39.0 | PASS 11, 0.166 |
-| K2-Horizon-32B-HRX | `IFM/K2-Horizon-32B-GGUF@3b21146ff5b0b226b2104dc293a1796e32e3df9f : K2-Horizon-32B-Q4_K_M.gguf` | `a7736a63cdf2b90a27a7b7920ae7d3bf2d2db1b411ac659411729d7447d066c8` | 5.7 s | 169 → 20,969 (20,100) | Paris / 391 | 10.6, 10.7, 10.6 | PASS 18, 0.041 |
+| K2-Horizon-32B-HRX | `IFM/K2-Horizon-32B-GGUF@3b21146ff5b0b226b2104dc293a1796e32e3df9f : K2-Horizon-32B-Q4_K_M.gguf` | `a7736a63cdf2b90a27a7b7920ae7d3bf2d2db1b411ac659411729d7447d066c8` | 5.7 s | 169 → 20,969 (20,100) | Paris / 391 | 10.6, 10.7, 10.6 | PASS 18, 0.041 (BOS-less golden; see the BOS note) |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged across every entry.
 
@@ -210,13 +210,13 @@ HRX llama-server (engine main, llama.cpp `19505acc`), under `box-hold gpu`.
 | row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
 |---|---|---|---|---|---|---|---|
 | LFM3-VL-2B-HRX | `LiquidAI/LFM3-VL-2B-GGUF@1add221a5ea6c047fcf1eaaf2d247939d7cf8849 : LFM3-VL-2B-Q4_K_M.gguf` | `56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb` | 3.8 s | 169 → 1,456 (1,048) | Paris / 391 | 125.9, 137.7, 136.1 | PASS 17, 0.183 |
-| MiniCPM-V-4-HRX | `OpenBMB/MiniCPM-V-4-gguf@60090eeca29c7e58492db014eebf02e9c39a96cf : ggml-model-Q4_K_M.gguf` | `b0ff610e9c92b30389ff1e0dd40fffed3c1f02a9d34a735fd5fba6a5ad25672b` | 2.4 s | 169 → 2,501 (2,088) | Paris / 371 | 93.4, 90.3, 93.4 | PASS 14, 0.287 |
+| MiniCPM-V-4-HRX | `OpenBMB/MiniCPM-V-4-gguf@60090eeca29c7e58492db014eebf02e9c39a96cf : ggml-model-Q4_K_M.gguf` | `b0ff610e9c92b30389ff1e0dd40fffed3c1f02a9d34a735fd5fba6a5ad25672b` | 2.4 s | 169 → 2,501 (2,088) | Paris / 371 | 93.4, 90.3, 93.4 | PASS 14, 0.287 (BOS-less golden; see the BOS note) |
 | Qwen2.5-VL-3B-Instruct-HRX | `ggml-org/Qwen2.5-VL-3B-Instruct-GGUF@5037fcf163dd95d1e41d1974465f0898ed108ca2 : Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf` | `d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12` | 2.2 s | 169 → 2,360 (1,840) | Paris / 401 | 95.9, 94.2, 95.2 | PASS 12, 0.117 |
 | MiniCPM-V-4.5-HRX | `OpenBMB/MiniCPM-V-4_5-gguf@6c477db4ba2566ce10614792e91aa0cb45b061f3 : MiniCPM-V-4_5-Q4_K_M.gguf` | `c1c3c33100b15b4caf7319acce4e23c0eb0ce1cbd12f70e8d24f05aa67b7512f` | 7.2 s | 169 → 5,452 (4,793) | Paris / 391 | 39.4, 38.9, 40.0 | PASS 15, 0.101 |
 | Qwen3-VL-4B-Instruct-HRX | `Qwen/Qwen3-VL-4B-Instruct-GGUF@1cd86afb9a95c410a6038ab3b40d8b578c892266 : Qwen3VL-4B-Instruct-Q4_K_M.gguf` | `66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a` | 1.2 s | 169 → 3,415 (2,382) | Paris / 391 | 76.5, 77.8, 78.3 | PASS 14, 0.201 |
-| Gemma-3-4b-it-HRX | `ggml-org/gemma-3-4b-it-GGUF@d0976223747697cb51e056d85c532013931fe52e : gemma-3-4b-it-Q4_K_M.gguf` | `882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863` | 1.3 s | 169 → 3,018 (2,374) | Paris / 391 | 74.1, 75.2, 75.2 | PASS 17, 0.435 |
-| Gemma-4-E2B-it-HRX | `unsloth/gemma-4-E2B-it-GGUF@0314792d7f1f7e229411f620751375812bb9faf2 : gemma-4-E2B-it-Q4_K_M.gguf` | `740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8` | 2.0 s | 169 → 1,872 (file 2,963; host-side table — see below) | Paris / 391 | 103.1, 102.0, 102.5 | PASS 14, 0.141 |
-| Gemma-4-E4B-it-HRX | `unsloth/gemma-4-E4B-it-GGUF@bfc15c382204943c3a8fff0c750b94ae2364d7a3 : gemma-4-E4B-it-Q4_K_M.gguf` | `85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87` | 2.4 s | 169 → 3,398 (file 4,747; host-side table — see below) | Paris / 391 | 56.6, 59.2, 58.7 | PASS 13, 0.126 |
+| Gemma-3-4b-it-HRX | `ggml-org/gemma-3-4b-it-GGUF@d0976223747697cb51e056d85c532013931fe52e : gemma-3-4b-it-Q4_K_M.gguf` | `882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863` | 1.3 s | 169 → 3,018 (2,374) | Paris / 391 | 74.1, 75.2, 75.2 | PASS 17, 0.435 (BOS-less golden; see the BOS note) |
+| Gemma-4-E2B-it-HRX | `unsloth/gemma-4-E2B-it-GGUF@0314792d7f1f7e229411f620751375812bb9faf2 : gemma-4-E2B-it-Q4_K_M.gguf` | `740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8` | 2.0 s | 169 → 1,872 (file 2,963; host-side table — see below) | Paris / 391 | 103.1, 102.0, 102.5 | PASS 14, 0.141 (BOS-less golden; see the BOS note) |
+| Gemma-4-E4B-it-HRX | `unsloth/gemma-4-E4B-it-GGUF@bfc15c382204943c3a8fff0c750b94ae2364d7a3 : gemma-4-E4B-it-Q4_K_M.gguf` | `85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87` | 2.4 s | 169 → 3,398 (file 4,747; host-side table — see below) | Paris / 391 | 56.6, 59.2, 58.7 | PASS 13, 0.126 (BOS-less golden; see the BOS note) |
 | Ornith-1.5-9B-HRX | `ornith-ai/Ornith-1.5-9B-GGUF@abdd624b12ebf020b767fff532ff44fe552b28c3 : Ornith-1.5-9B-Q4_K_M.gguf` | `70c112196e0b7023803c9762752e46d29e612a92c83f995bc3ba1ceb07e8fab6` | 2.0 s | 169 → 6,666 (5,512) | Paris / 391 | 65.2, 70.8, 71.7 | PASS 14, 0.189 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged (162 → 162).
@@ -306,7 +306,7 @@ the catalogue `checkpoint` is the row proven below.
 
 | row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
 |---|---|---|---|---|---|---|---|
-| K2-Horizon-MoVA-36B-A4B-GGUF | `IFM/K2-Horizon-MoVA-36B-A4B-GGUF@ee39be74ac2cfe841af7895b5a420a105ad1b9a8 : K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf` | `513dd78590ac29135a7cea5a99865d57d65291b1f857a8904fb9b1878d4f4cbd` | 3.2 s | 169 → 22,167 (21,332) | Paris / 17 * 23 = 391 | 51.4, 51.5, 50.9 | PASS 10, 0.48 |
+| K2-Horizon-MoVA-36B-A4B-GGUF | `IFM/K2-Horizon-MoVA-36B-A4B-GGUF@ee39be74ac2cfe841af7895b5a420a105ad1b9a8 : K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf` | `513dd78590ac29135a7cea5a99865d57d65291b1f857a8904fb9b1878d4f4cbd` | 3.2 s | 169 → 22,167 (21,332) | Paris / 17 * 23 = 391 | 51.4, 51.5, 50.9 | PASS 10, 0.48 (BOS-less golden; see the BOS note) |
 
 `dmesg` amdgpu fault/timeout/reset lines: 0. GPU growth at ready is 21,998 MiB, 666 MiB over the 21,332 MiB
 model file (weights, KV/state and compute workspace). The proof exercises load, two chat answers, decode and
@@ -323,12 +323,12 @@ a `lemond` built from fork main on the engine's HRX llama-server at the engine p
 
 | row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
 |---|---|---|---|---|---|---|---|
-| gemma-3-270m-it-HRX | `unsloth/gemma-3-270m-it-GGUF@c90975dbd40c0c7b275fefaae758c3415c906238 : gemma-3-270m-it-UD-IQ2_M.gguf` | `08b4c8b88efb38ea0b59aa0dd4c8259ada515fd66448136df737a273b7da2d47` | 3.3 s | 169 → 502 (174) | Paris / 17 * 23 = 369 | 186.0, 194.3, 201.5 | PASS 20, 0.0 |
+| gemma-3-270m-it-HRX | `unsloth/gemma-3-270m-it-GGUF@c90975dbd40c0c7b275fefaae758c3415c906238 : gemma-3-270m-it-UD-IQ2_M.gguf` | `08b4c8b88efb38ea0b59aa0dd4c8259ada515fd66448136df737a273b7da2d47` | 3.3 s | 169 → 502 (174) | Paris / 17 * 23 = 369 | 186.0, 194.3, 201.5 | PASS 20, 0.0 (BOS-less golden; see the BOS note) |
 | PromptBridge-0.6b-Alpha-HRX | `mradermacher/PromptBridge-0.6b-Alpha-GGUF@76bde20ec8a89895e94dfc528b49b1bf494d3241 : PromptBridge-0.6b-Alpha.Q4_K_M.gguf` | `35032c422dd565a192ce3600db179963126e77279cc72cdcc22a201bd6059cf4` | 4.3 s | 169 → 1,139 (378) | Seineau / 17 × 23 = 391 | 354.0, 374.7, 380.0 | PASS 7, 0.261 |
 | Bonsai-4B-HRX | `prism-ml/Bonsai-4B-gguf@78f2c2bacd0904ffaba24b4873ed975e5818354a : Bonsai-4B-Q1_0.gguf` | `4524b3f997f0f06444e568d1f26e2efd69effa3218c7ad3047432fb171e42168` | 3.0 s | 169 → 1,501 (545) | Paris / 17 * 23 = 391 | 114.2, 123.0, 126.3 | PASS 18, 0.011 |
 | MiniCPM5-1B-HRX | `OpenBMB/MiniCPM5-1B-GGUF@5385560dd3e232bcc3577fd9442c332cad2facbd : MiniCPM5-1B-Q4_K_M.gguf` | `81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa` | 3.2 s | 169 → 976 (656) | Paris / 21 | 300.6, 307.0, 303.1 | PASS 10, 0.182 |
-| LFM2-1.2B-HRX | `LiquidAI/LFM2-1.2B-GGUF@5399e76c648f4eb8c053feb1ab747277dea5bf8b : LFM2-1.2B-Q4_K_M.gguf` | `55175400e3f509a9616227afeffd58d87e80b9f628a5d3d54ada884d85221fed` | 2.9 s | 169 → 1,098 (697) | Paris / 391 | 241.0, 247.7, 249.1 | PASS 13, 0.093 |
-| Llama-3.2-1B-Instruct-HRX | `unsloth/Llama-3.2-1B-Instruct-GGUF@b69aef112e9f895e6f98d7ae0949f72ff09aa401 : Llama-3.2-1B-Instruct-UD-Q4_K_XL.gguf` | `bb1e301352132cc8e804ccde1c024f78c060d2da64e260e2123e057cb0540094` | 3.2 s | 169 → 1,280 (795) | Paris / 391 | 219.7, 219.6, 216.3 | PASS 15, 0.07 |
+| LFM2-1.2B-HRX | `LiquidAI/LFM2-1.2B-GGUF@5399e76c648f4eb8c053feb1ab747277dea5bf8b : LFM2-1.2B-Q4_K_M.gguf` | `55175400e3f509a9616227afeffd58d87e80b9f628a5d3d54ada884d85221fed` | 2.9 s | 169 → 1,098 (697) | Paris / 391 | 241.0, 247.7, 249.1 | PASS 13, 0.093 (BOS-less golden; see the BOS note) |
+| Llama-3.2-1B-Instruct-HRX | `unsloth/Llama-3.2-1B-Instruct-GGUF@b69aef112e9f895e6f98d7ae0949f72ff09aa401 : Llama-3.2-1B-Instruct-UD-Q4_K_XL.gguf` | `bb1e301352132cc8e804ccde1c024f78c060d2da64e260e2123e057cb0540094` | 3.2 s | 169 → 1,280 (795) | Paris / 391 | 219.7, 219.6, 216.3 | PASS 15, 0.07 (BOS-less golden; see the BOS note) |
 | MiniCPM-V-4.6-HRX | `OpenBMB/MiniCPM-V-4.6-gguf@ac0c3e0252360919973176bf63a2dbffdc67d6bd : MiniCPM-V-4_6-Q4_K_M.gguf` | `6b0c74962c44bc6bf4b655b9b02c13eda9d5a0491543ae976d1ac18e4b7892e2` | 3.5 s | 169 → 899 (504) | Paris / 391 | 258.1, 272.4, 269.7 | PASS 11, 0.401 |
 
 `dmesg` amdgpu fault/timeout/reset line count: unchanged (3 → 3).
@@ -346,7 +346,7 @@ main `13962f900` on the llama.cpp HRX-server route; the catalogue `checkpoint` i
 
 | row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
 |---|---|---|---|---|---|---|---|
-| Nemotron-3-Nano-30B-A3B-GGUF | `unsloth/Nemotron-3-Nano-30B-A3B-GGUF@9ad8b366c308f931b2a96b9306f0b41aef9cd405 : Nemotron-3-Nano-30B-A3B-UD-Q4_K_XL.gguf` | `627f5b04aedc97f967332f331bd75b7a4ed2f33ca83e6ee74b44235cc1887890` | 3.5 s | 350 → 21,994 (21,776) | Paris / 391 | 67.3, 67.2, 66.4 | PASS 12, 0.67 |
+| Nemotron-3-Nano-30B-A3B-GGUF | `unsloth/Nemotron-3-Nano-30B-A3B-GGUF@9ad8b366c308f931b2a96b9306f0b41aef9cd405 : Nemotron-3-Nano-30B-A3B-UD-Q4_K_XL.gguf` | `627f5b04aedc97f967332f331bd75b7a4ed2f33ca83e6ee74b44235cc1887890` | 3.5 s | 350 → 21,994 (21,776) | Paris / 391 | 67.3, 67.2, 66.4 | PASS 12, 0.67 (BOS-less golden; see the BOS note) |
 
 `dmesg` amdgpu fault/timeout/reset lines: 0. The ticket started with 350 MiB already in use on the device
 (another process's residual), so the growth measured is 21,644 MiB, 132 MiB under the 21,776 MiB model file;
@@ -572,34 +572,70 @@ completed all 12 requests in about 2.7 s each. The stall is recorded here and wa
 ## Golden prompts and BOS: corrected numbers (2026-12-17)
 
 Before 2026-12-17 16:50Z, the golden harness behind the entries in this page tokenized the rendered prompts with
-`add_special=false`. A model whose GGUF sets `tokenizer.ggml.add_bos_token = true` therefore got **no BOS** in
-its golden prompts.
+`add_special=false`. A model whose tokenizer adds BOS — explicitly (`tokenizer.ggml.add_bos_token = true`) or through
+llama.cpp's default for its `tokenizer.ggml.pre` / `tokenizer.ggml.model` — therefore got **no BOS** in its golden
+prompts.
 
 **What it did and did not affect:**
 - The route and b1404 always got identical ids, so each comparison was like-for-like, but on degenerate input.
   For example, without BOS, Gemma-4-12B answers the France prompt with "The correct answer is **"The"**"; with
   BOS it answers "Paris".
 - The load, answers and decode steps go through chat, which adds BOS, and are unaffected.
-- Rows whose GGUF does not add BOS are unaffected. That covers every gpt2-BPE vocab, including all Qwen rows.
+- Rows whose effective `add_bos` is false are unaffected — that includes all Qwen rows (key absent, default false).
+  The vocabulary family does not decide it: 14 of the 24 affected entries below use `tokenizer.ggml.model = gpt2`
+  (BPE); the explicit key or the pre-tokenizer default does.
 
 **The fix:** the harness now lets the server add BOS when the vocab asks for it, and drops a duplicate when the
 template already rendered one.
 
-**The 9 affected entries,** read from each GGUF header:
+**The 24 pre-existing affected entries whose GGUFs set `tokenizer.ggml.add_bos_token = true`**, read from the
+pinned GGUF header of every proof-row file on 2026-12-17 (the new `Gemma-4-12B-it-GGUF` entry is not counted here:
+it was recorded after the fix). Only **LFM2.5-1.2B-Instruct-HRX** and **Ministral-3-3B-Instruct-2512-HRX** have been
+re-run with the fixed harness; the other 17 chat rows still carry their BOS-less golden, and the five endpoint
+checks do not use the 20-prompt chat golden at all.
 
-| row | golden without BOS (as first entered) | golden with BOS |
-|---|---|---|
-| LFM2.5-1.2B-Instruct-HRX | PASS 9, 0.142 | **PASS 16, 0.152** (corrected above) |
-| Ministral-3-3B-Instruct-2512-HRX | PASS 12, 0.095 | **PASS 15, 0.079** (corrected above) |
-| MiniCPM3-4B-HRX | as entered | re-run pending (file no longer on the box) |
-| LFM2-1.2B-HRX | as entered | re-run pending |
-| Llama-3.2-1B-Instruct-HRX | as entered | re-run pending |
-| gemma-3-270m-it-HRX | as entered | re-run pending |
-| Gemma-3-4b-it-HRX | as entered | re-run pending |
-| MiniCPM-V-4-HRX | as entered | re-run pending |
-| K2-Horizon-MoVA-36B-A4B-GGUF | as entered | re-run pending (22.4 GB download) |
+| row | proof check | golden without BOS (as first entered) | golden with fixed harness |
+|---|---|---|---|
+| LFM2.5-1.2B-Instruct-HRX | 20-prompt chat golden | PASS 9, 0.142 | **PASS 16, 0.152** (re-run; corrected above) |
+| Ministral-3-3B-Instruct-2512-HRX | 20-prompt chat golden | PASS 12, 0.095 | **PASS 15, 0.079** (re-run; corrected above) |
+| MiniCPM3-4B-HRX | 20-prompt chat golden | PASS 14, 0.208 | not re-run — reads BOS-less |
+| LFM2-1.2B-HRX | 20-prompt chat golden | PASS 13, 0.093 | not re-run — reads BOS-less |
+| Llama-3.2-1B-Instruct-HRX | 20-prompt chat golden | PASS 15, 0.07 | not re-run — reads BOS-less |
+| gemma-3-270m-it-HRX | 20-prompt chat golden | PASS 20, 0.0 | not re-run — reads BOS-less |
+| Gemma-3-4b-it-HRX | 20-prompt chat golden | PASS 17, 0.435 | not re-run — reads BOS-less |
+| MiniCPM-V-4-HRX | 20-prompt chat golden | PASS 14, 0.287 | not re-run — reads BOS-less |
+| K2-Horizon-MoVA-36B-A4B-GGUF | 20-prompt chat golden | PASS 10, 0.48 | not re-run — reads BOS-less |
+| K2-Horizon-3.7B-HRX | 20-prompt chat golden | PASS 7, 0.183 | not re-run — reads BOS-less |
+| K2-Horizon-7B-HRX | 20-prompt chat golden | PASS 9, 0.13 | not re-run — reads BOS-less |
+| MiniCPM4-8B-HRX | 20-prompt chat golden | PASS 9, 0.255 | not re-run — reads BOS-less |
+| MiniCPM4.1-8B-HRX | 20-prompt chat golden | PASS 13, 0.157 | not re-run — reads BOS-less |
+| LFM2-8B-A1B-HRX | 20-prompt chat golden | PASS 13, 0.474 | not re-run — reads BOS-less |
+| LFM2-24B-A2B-HRX | 20-prompt chat golden | PASS 11, 0.708 | not re-run — reads BOS-less |
+| Devstral-Small-2507-HRX | 20-prompt chat golden | PASS 14, 0.085 | not re-run — reads BOS-less |
+| K2-Horizon-32B-HRX | 20-prompt chat golden | PASS 18, 0.041 | not re-run — reads BOS-less |
+| Gemma-4-E2B-it-HRX | 20-prompt chat golden | PASS 14, 0.141 | not re-run — reads BOS-less |
+| Gemma-4-E4B-it-HRX | 20-prompt chat golden | PASS 13, 0.126 | not re-run — reads BOS-less |
+| nomic-embed-text-v2-moe-HRX | embedding (`/embeddings`) | n/a — endpoint check, not the 20-prompt golden | not applicable (endpoint check) |
+| Laya-HRX | SystemOne (`/systemone` or `/v1/systemone`, `/classify`) | n/a — endpoint check, not the 20-prompt golden | not applicable (endpoint check) |
+| Julia-1-HRX | SystemOne (`/systemone` or `/v1/systemone`, `/classify`) | n/a — endpoint check, not the 20-prompt golden | not applicable (endpoint check) |
+| bge-reranker-v2-m3-HRX | reranking (`/v1/rerank`) | n/a — endpoint check, not the 20-prompt golden | not applicable (endpoint check) |
+| jina-reranker-v1-tiny-en-HRX | reranking (`/v1/rerank`) | n/a — endpoint check, not the 20-prompt golden | not applicable (endpoint check) |
 
-For a pending row, its golden column above reads as a BOS-less comparison until its re-run lands here.
+For a row not yet re-run, its golden column in the proof tables reads as a BOS-less comparison until its re-run
+lands here.
+
+**Four further pre-existing rows omit the key but still have effective `add_bos = true`** (llama.cpp's `add_bos`
+default for the tokenizer type/pre-tokenizer; `src/llama-vocab.cpp`):
+
+| row | effective add_bos source | golden without BOS (as first entered) | golden with fixed harness |
+|---|---|---|---|
+| LFM2.5-24B-A2B-HRX | `tokenizer.ggml.pre = lfm2` default | PASS 5, 0.356 | not re-run — reads BOS-less |
+| LFM2.5-8B-A1B-HRX | `tokenizer.ggml.pre = lfm2` default | PASS 11, 0.455 | not re-run — reads BOS-less |
+| Nemotron-3-Nano-30B-A3B-GGUF | `tokenizer.ggml.pre = pixtral` default | PASS 12, 0.67 | not re-run — reads BOS-less |
+| nomic-embed-text-v1-HRX | `tokenizer.ggml.model = bert` (WPM) default | n/a — endpoint check, not the 20-prompt golden | not applicable (endpoint check) |
+
+The fixed harness asks the server tokenizer (`add_special=true`), so these three chat rows also had BOS-less goldens;
+the four rows above are not part of the 24 explicit-key count.
 
 ## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
 
@@ -666,7 +702,7 @@ These eight further `-HRX` rows carried `llamacpp-hrx` before #116 with no proof
 | LFM2.5-1.2B-Instruct-HRX | `LiquidAI/LFM2.5-1.2B-Instruct-GGUF@8ed288026e23958ad9dfa92d53ed773a8eee7125 : LFM2.5-1.2B-Instruct-Q4_K_M.gguf` | `b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5` | 0.8 s | 169 → 1,098 (697) | Paris / 391 | 215.3, 223.7, 235.5 | PASS 16, 0.152 (with BOS; see the BOS note) |
 | MiniCPM-V-4.6-Thinking-HRX | `OpenBMB/MiniCPM-V-4.6-Thinking-gguf@ef64beeeb2ef60d841a8a16a258fcbcccdeebace : MiniCPM-V-4_6-Thinking-Q4_K_M.gguf` | `2d15cea059289533a4e51cff895888a2afaf8ed0c88bcc11ba590d2a45c6f174` | 1.1 s | 169 → 899 (505) | Paris / 391 | 276.0, 279.8, 276.4 | PASS 12, 0.529 |
 | SmolLM3-3B-128K-HRX | `unsloth/SmolLM3-3B-128K-GGUF@3d9d3591996644952b74d2efb7b433450fd3da82 : SmolLM3-3B-128K-UD-Q4_K_XL.gguf` | `0e4e576593099b672b02ee5b516983d35db56ed29eeef5f9135633d339bf1e74` | 1.6 s | 169 → 2,512 (1,851) | Paris / 391 | 95.7, 96.6, 96.1 | PASS 17, 0.028 |
-| MiniCPM3-4B-HRX | `OpenBMB/MiniCPM3-4B-GGUF@816dc79b35f92827e0d2d87aacea3567e49661a8 : minicpm3-4b-q4_k_m.gguf` | `64913247e927414ecf47fd3e9ea8e3f0c9acae293f583dfa7e24b8872e20fa4c` | 1.9 s | 169 → 5,824 (2,355) | Paris / 391 | 67.0, 67.3, 66.7 | PASS 14, 0.208 |
+| MiniCPM3-4B-HRX | `OpenBMB/MiniCPM3-4B-GGUF@816dc79b35f92827e0d2d87aacea3567e49661a8 : minicpm3-4b-q4_k_m.gguf` | `64913247e927414ecf47fd3e9ea8e3f0c9acae293f583dfa7e24b8872e20fa4c` | 1.9 s | 169 → 5,824 (2,355) | Paris / 391 | 67.0, 67.3, 66.7 | PASS 14, 0.208 (BOS-less golden; see the BOS note) |
 | Phi-4-mini-instruct-HRX | `unsloth/Phi-4-mini-instruct-GGUF@78eb92a46fc37e6b524df991ed9aca9bc6aa7b80 : Phi-4-mini-instruct-Q4_K_M.gguf` | `88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a` | 1.7 s | 169 → 3,256 (2,376) | Paris / 391 | 75.1, 76.2, 75.8 | PASS 14, 0.275 |
 | Jan-nano-128k-HRX | `Menlo/Jan-nano-128k-gguf@128a8feab200a0426abb8bd64da1a861683815fe : jan-nano-128k-Q4_K_M.gguf` | `78204c1789849875b2382fe10c73bc36e95ecffa6c45e5edc49548be9a79f367` | 1.8 s | 169 → 3,337 (2,382) | Paris / 391 | 76.7, 77.7, 77.3 | PASS 14, 0.454 |
 | Ministral-3-3B-Instruct-2512-HRX | `mistralai/Ministral-3-3B-Instruct-2512-GGUF@eb599d408350ea2bb60452cb86be7c7b2fc28227 : Ministral-3-3B-Instruct-2512-Q4_K_M.gguf` | `9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8` | 1.7 s | 169 → 2,844 (2,048) | Paris / 411 | 71.8, 72.1, 71.5 | PASS 15, 0.079 (with BOS; see the BOS note) |
