@@ -382,6 +382,41 @@ The b1404 reference ran without drafting. Greedy drafting is lossless, so the 64
 The proof exercises the text path: load, two chat answers, drafted decode and the golden. The `vision` path is not
 claimed by this entry.
 
+## Qwen3.5-4B-GGUF entry (2026-12-17)
+
+This upstream row is a vision row: it carries `mmproj-F16.gguf` and the `vision` label. #116 switched it, #117 reverted
+it, and it is now returned to `llamacpp-hrx` after its direct `lemond` re-proof passed.
+
+Its earlier failure was a route redirect, not a kernel. The file's sha256 is listed in `config/loom-routes.json`, so
+`1bit serve --device hrx` sent it to its Loom card and `lemonade-hrx` exited 5 ("--device loom is not a llama-server").
+Engine #4623 makes `lemonade-hrx` pass `--no-loom`, so a `llamacpp-hrx` row gets the llama.cpp HRX route.
+
+**Package identity:** the re-proof ran on the installed package of 2026-12-17 11:24Z, `1bit 0.0.1 (engine
+1b02c13a3792 llama.cpp 0d405c598414 hrx-system aa5d8466f50f)`.
+- **Route:** a private `lemond` (build `2026.53.0~2091.f2806740`) whose catalogue had this PR's row change
+  (`Qwen3.5-4B-GGUF` on `llamacpp-hrx`) applied locally for the run. It started `lemonade-hrx` from a package view
+  whose `lemonade-hrx` is byte-identical to the installed one (engine #4623) and whose other entries link to
+  `/opt/1bit-package/1bit`. That started the package's HRX llama-server
+  (`/opt/1bit-package/1bit/hrx/llama/bin/llama-server`, as recorded from `/proc`), under `GGML_HRX_STRICT=1`.
+- **Ticket:** one `box-hold gpu`.
+- **File:** already on the box, at the repo's current `main`, hardlinked; sha256 = HF's LFS etag.
+- **Catalogue:** the `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-4B-GGUF | `unsloth/Qwen3.5-4B-GGUF@e87f176479d0855a907a41277aca2f8ee7a09523 : Qwen3.5-4B-UD-Q4_K_XL.gguf` | `b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7` | 2.0 s | 169 → 8,624 (2,777 + mmproj 641) | Paris / 391 | 61.3, 60.9, 58.7 | PASS 15, 0.076 |
+
+**Placement under strict:** 1,953 nodes, 1 off HRX (`GET_ROWS`, by design), 0 unexplained, 2 graph splits. That
+line is logged by the load child and again by the golden's route child. The child ran with `--mmproj`.
+
+**dmesg:** the amdgpu fault/timeout/reset line count is unchanged (3 → 3).
+
+**Memory:** GPU growth at ready is 8,455 MiB, 5,037 MiB over the model and mmproj files. `1bit serve` prices
+3.39 GiB (weights 2.71, KV/state 0.17, compute 0.50), with no mmproj and no image-encoder workspace. The excess is
+stated as measured; it is not split here.
+
+**Scope:** the proof exercises the text path (load, two chat answers, decode, golden). The `vision` path is not claimed.
+
 ## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
 
 `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` was switched to `llamacpp-hrx` by #116 and listed `PENDING`.
