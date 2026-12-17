@@ -780,6 +780,38 @@ at ready is 59,900 MiB, 39 MiB over the file. The proof exercises load, two chat
 20-prompt golden against b1404; the other 13 golden prompts are near-tie swaps (max gap 0.428 nat), none a
 full mismatch (`FAIL 0`).
 
+## Muse-Glimmer-30B-GGUF entry (2026-12-17)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the installed DL=ON package of 2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp
+0d405c598414 hrx-system aa5d8466f50f built 2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit
+0d405c5`, under one `box-hold gpu` ticket. The row is a vision + separate-dflash row: its catalogue
+`checkpoints` name `main`, `draft` (`dflash-kquant.gguf`) and `mmproj`
+(`mmproj-Muse-Glimmer-30B-BF16.gguf`). `lemond` pulled and hash-verified all three. The HRX launch started
+the package's HRX llama-server (`/opt/1bit-package/1bit/hrx/llama/bin/llama-server`, as read from `/proc`)
+under `GGML_HRX_STRICT=1` with `--mmproj`; it does not pass separate draft checkpoints (`hrx_server.cpp`),
+and the row carries `dflash`, not `mtp`, so the child ran without drafting. Strict placement (in
+`lemond-Muse-Glimmer-30B-GGUF.log`) reports `placement: 2172 nodes, 1 off HRX (GET_ROWS x 1), 1 by design,
+0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. The proof ran with
+private lemond `2026.53.0~2091.f2806740` (catalogue already has this row on `llamacpp-hrx`); the catalogue
+`checkpoints` are the files proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Muse-Glimmer-30B-GGUF | `unsloth/Muse-Glimmer-30B-GGUF@faa5b025c584459c13febfa5c59883516710ae39 : Muse-Glimmer-30B-UD-Q4_K_XL.gguf` | `82bece304887a313ece08400bc030f6066c7bff5b906b0cd40308ec8a409fd38` | 8.7 s | 169 → 20,009 (15,143 + mmproj 3,671) | Paris / 391 (105 / 58 tok, reasoning; 64-token capital call ends length with reasoning_content only) | 13.7, 13.7, 13.7 | PASS 9, 0.245 |
+
+`dmesg` amdgpu fault/timeout/reset lines: unchanged (3 → 3). The main file is 15,878,222,368 B
+(15,143 MiB); the `mmproj` is 3,849,173,728 B (3,671 MiB, sha256 `d08cdcfa0b41d8e20554b52df404ba4f7b440d0bc502a90038508b6407df8ee1`);
+the draft is 1,631,205,312 B (sha256 `27d9a805fa29b943cfb6ad4843367cd4eaaaf06bd452d8cc3e00a2cd18a677bc`).
+GPU growth at ready is 19,840 MiB, 1,026 MiB over the main + mmproj files. `1bit serve` prices 15.41 GiB
+(weights 14.79, KV/state 0.13, compute 0.50) at ctx 4096, with no mmproj or image-encoder workspace; the
+excess is stated as measured. The 64-token capital chat call returned `content` empty, `finish_reason`
+length, with the reasoning in `reasoning_content`; with a 1024-token budget it returned `Paris` stop
+(105 predicted tokens, reasoning 431 chars). Arithmetic returned `391` stop at both budgets (56 / 58
+predicted tokens, reasoning 169 / 181 chars). The proof exercises the text path, two chat answers, plain
+decode and the 20-prompt golden against b1404; the `vision` path and the separate `dflash` draft are not
+claimed by this entry.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
