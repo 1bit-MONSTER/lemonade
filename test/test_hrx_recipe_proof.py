@@ -32,6 +32,8 @@ Scope, stated so the gate is not read as wider than it is:
     load (`SSM_SCAN` x 23 off HRX, `ggml_abort` exit 134) and is moved back to `llamacpp` in REVERTED.
     `Gemma-4-12B-it-MTP-GGUF` fails its load (its MTP head is a separate draft GGUF, which the
     `llamacpp-hrx` launch does not pass) and is moved back to `llamacpp` in REVERTED.
+    `Inkling-2-Mini-GGUF` fails a strict load (`CONT` F16 4-D x 48 and `SOFT_MAX` with an F16 mask x 48
+    off HRX, `why=no-matcher`) and is moved back to `llamacpp` in REVERTED.
   - The rows #116 switched to `llamacpp-hrx` that fail a direct `lemond` load/golden (engine#3741
     comment 7783942682) are reverted to `llamacpp` in #117 and listed in REVERTED; they return one at a
     time, each with its own proof entry in the proofs page. `Qwen3.5-9B-GGUF` passed its re-proof and is
@@ -82,7 +84,6 @@ PENDING = [
     "Gemma-4-26B-A4B-it-GGUF",
     "Gemma-4-31B-it-GGUF",
     "Gemma-4-31B-it-MTP-GGUF",
-    "Inkling-2-Mini-GGUF",
     "Llama-4-Scout-17B-16E-Instruct-GGUF",
     "Ornith-1.5-35B-A3B-GGUF",
     "Qwen3.5-122B-A10B-GGUF",
@@ -98,6 +99,7 @@ REVERTED = [
     "Gemma-4-12B-it-MTP-GGUF",
     "Qwen3-VL-8B-Instruct-GGUF",
     "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "Inkling-2-Mini-GGUF",
 ]
 
 
