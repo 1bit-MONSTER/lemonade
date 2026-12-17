@@ -20,8 +20,9 @@ Scope, stated so the gate is not read as wider than it is:
     `test_hrx_catalogue_rows.py`).
   - LEGACY are the 29 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
     (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test.
-  - PENDING are the 26 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
-    proof entry each; they are NOT covered by the proof gate yet.
+  - PENDING are the 25 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
+    proof entry each; they are NOT covered by the proof gate yet. `K2-Horizon-MoVA-36B-A4B-GGUF` passed
+    its proof on the 20:18Z package and carries an entry in the proofs page (dropped from PENDING).
   - The rows #116 switched to `llamacpp-hrx` that fail a direct `lemond` load/golden (engine#3741
     comment 7783942682) are reverted to `llamacpp` in #117 and listed in REVERTED; they return one at a
     time, each with its own proof entry in the proofs page. `Qwen3.5-9B-GGUF` passed its re-proof and is
@@ -88,7 +89,6 @@ PENDING = [
     "Gemma-4-31B-it-GGUF",
     "Gemma-4-31B-it-MTP-GGUF",
     "Inkling-2-Mini-GGUF",
-    "K2-Horizon-MoVA-36B-A4B-GGUF",
     "Llama-4-Scout-17B-16E-Instruct-GGUF",
     "Muse-Glimmer-30B-GGUF",
     "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
