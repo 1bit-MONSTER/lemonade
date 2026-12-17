@@ -507,6 +507,36 @@ one prefix, so both figures are stated.
 check. The single-reference golden against b1404 alone stays FAIL (10/20 full, 2 prompts outside the near-tie:
 the haiku and planets prompts above).
 
+## Qwen3.6-27B-GGUF entry (2026-12-17)
+
+This upstream row was assigned `llamacpp-hrx` by #116 and has been listed PENDING since. It is a vision row: it carries
+`mmproj-F16.gguf` and the `vision` label. A direct `lemond` proof in one `box-hold gpu` ticket proves it.
+
+**Package identity:** the installed package `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system
+aa5d8466f50f, built 2026-12-17T11:24:24Z)`.
+- **Route:** a private `lemond` (build `f2806740`; its catalogue already has the row on `llamacpp-hrx`), then the
+  package's `lemonade-hrx`, then the package's HRX llama-server (`/opt/1bit-package/1bit/hrx/llama/bin/llama-server`,
+  as read from `/proc`), under `GGML_HRX_STRICT=1`, with `--mmproj`.
+- **Main GGUF:** already on the box at the repo's current `main`, copied into the proof cache; sha256 = HF's LFS
+  etag. `lemond` pulled the 0.9 GB `mmproj-F16.gguf` itself (sha256 `eacf610d…`).
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.6-27B-GGUF | `unsloth/Qwen3.6-27B-GGUF@82d411acf4a06cfb8d9b073a5211bf410bfc29bf : Qwen3.6-27B-UD-Q4_K_XL.gguf` | `ff6941ded525b34eb159496762c29dd0ec6e71dc31b74d57e75d871a03eec259` | 6.6 s | 169 → 22,567 (16,797 + mmproj 885) | Paris / 391 | 12.2, 12.2, 12.2 | PASS 17, 0.042 |
+
+**Placement under strict:** 3,897 nodes, 1 off HRX (`GET_ROWS`, by design), 0 unexplained, 2 graph splits. This
+was read from the run's own window of the `lemond` log.
+
+**dmesg:** the amdgpu fault/timeout/reset line count is unchanged (3 → 3).
+
+**Memory:** GPU growth at ready is 22,398 MiB, 4,716 MiB over the model and mmproj files. `1bit serve` prices
+17.30 GiB (weights 16.40, KV/state 0.40, compute 0.50), with no mmproj or image-encoder workspace. The excess is
+stated as measured.
+
+**Decode:** this is the undrafted sibling of `Qwen3.6-27B-MTP-GGUF`. Its 12.2 tok/s is plain decode.
+
+**Scope:** the `vision` path is not claimed.
+
 ## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
 
 `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` was switched to `llamacpp-hrx` by #116 and listed `PENDING`.
