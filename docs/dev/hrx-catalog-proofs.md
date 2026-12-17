@@ -733,6 +733,26 @@ catalogue `checkpoint` is the row proven below.
 model file. The proof exercises load, two chat answers, decode and the 20-prompt golden against b1404; the
 other 6 golden prompts are near-tie swaps (max gap 0.553 nat), none a full mismatch (`FAIL 0`).
 
+## gpt-oss-120b-GGUF entry (2026-12-17)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the installed DL=ON package of 2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp
+0d405c598414 hrx-system aa5d8466f50f built 2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit
+0d405c5`, under one `box-hold gpu` ticket. The row is text (labels `chat`, `reasoning`, `tool-calling`;
+no `mmproj`). The strict placement observer (in `lemond-gpt-oss-120b-GGUF.log`) reports `placement: 2025
+nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not
+counted (GET_ROWS x 1)`. The re-proof ran on fork main `7c240af242` on the llama.cpp HRX-server route; the
+catalogue `checkpoint` is the row proven below. The model is a two-shard Q4_K_M split.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| gpt-oss-120b-GGUF | `unsloth/gpt-oss-120b-GGUF@ff1a82da6ad466e32284fa3d2b86694db3204789 : Q4_K_M/gpt-oss-120b-Q4_K_M-00001-of-00002.gguf` (+ `…-00002-of-00002.gguf`) | `b1d7474caa92717b8a7f75e3c1d1006eb40f3bd3591522e5a2b095f36b12757d` (shard 1), `b7cc4f7dd8dfd252900d79ab462abc0ad4bf06e4bcf0e59e491b6625bfee36e6` (shard 2) | 209.7 s | 169 → 60,069 (59,861) | Paris / 391 | 55.3, 55.9, 55.5 | PASS 7, 0.428 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. The two shards total 62,768,723,552 B (59,861 MiB); GPU growth
+at ready is 59,900 MiB, 39 MiB over the file. The proof exercises load, two chat answers, decode and the
+20-prompt golden against b1404; the other 13 golden prompts are near-tie swaps (max gap 0.428 nat), none a
+full mismatch (`FAIL 0`).
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
