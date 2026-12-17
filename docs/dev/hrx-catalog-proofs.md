@@ -400,6 +400,22 @@ hrx-system `aa5d8466f50f`) fails at load:
   `llamacpp` and listed in REVERTED until an HRX `SSM_SCAN` kernel exists (log
   `lemonproof/row-reprove2-lightning30b.log`; BACKLOG line for cl-qkern).
 
+## Qwen3-Next-80B-A3B-Instruct-GGUF entry (2026-12-17)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the package of 2026-12-16 20:18Z (engine `a6c9f5e5`, llama.cpp `ba31314c12fb`, hrx-system
+`aa5d8466f50f`) under one `box-hold gpu` ticket. The row is text (labels `chat`, `tool-calling`; no `mmproj`). The re-proof
+ran on fork main `acf0e475b` on the llama.cpp HRX-server route; the catalogue `checkpoint` is the row proven
+below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3-Next-80B-A3B-Instruct-GGUF | `unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF@6688872b7a4e5eb8a121ceea08009530a024ba1d : Qwen3-Next-80B-A3B-Instruct-UD-Q4_K_XL.gguf` | `49e554f954afbfc9f627b8be236adf16c1e51d8e5ecaa0e65ac8ede4e2c41a56` | 7.8 s | 169 → 44,342 (43,933) | Paris / 391 | 62.2, 63.4, 63.5 | PASS 15, 0.427 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. GPU growth at ready is 44,173 MiB, 240 MiB over the 43,933 MiB
+model file. The proof exercises load, two chat answers, decode and the 20-prompt golden against b1404; the
+other 5 golden prompts are near-tie swaps (max gap 0.427 nat), none a full mismatch (`FAIL 0`).
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
