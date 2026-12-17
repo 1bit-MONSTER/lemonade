@@ -21,10 +21,11 @@ Scope, stated so the gate is not read as wider than it is:
   - LEGACY are the 22 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
     (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Seven of the
     original 29 have since gained proof entries in the proofs page and left this list.
-  - PENDING are the 24 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
+  - PENDING are the 23 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
     proof entry each; they are NOT covered by the proof gate yet. `K2-Horizon-MoVA-36B-A4B-GGUF` and
     `Nemotron-3-Nano-30B-A3B-GGUF` passed their proofs on the 20:18Z package and carry entries in the
-    proofs page (dropped from PENDING).
+    proofs page (dropped from PENDING). `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` fails a strict
+    load (`SSM_SCAN` x 23 off HRX, `ggml_abort` exit 134) and is moved back to `llamacpp` in REVERTED.
   - The rows #116 switched to `llamacpp-hrx` that fail a direct `lemond` load/golden (engine#3741
     comment 7783942682) are reverted to `llamacpp` in #117 and listed in REVERTED; they return one at a
     time, each with its own proof entry in the proofs page. `Qwen3.5-9B-GGUF` passed its re-proof and is
@@ -86,7 +87,6 @@ PENDING = [
     "Inkling-2-Mini-GGUF",
     "Llama-4-Scout-17B-16E-Instruct-GGUF",
     "Muse-Glimmer-30B-GGUF",
-    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
     "Ornith-1.5-35B-A3B-GGUF",
     "Qwen3-Coder-Next-GGUF",
     "Qwen3-Next-80B-A3B-Instruct-GGUF",
@@ -106,6 +106,7 @@ REVERTED = [
     "Qwen3-Coder-30B-A3B-Instruct-GGUF",
     "Qwen3.5-4B-GGUF",
     "Qwen3-VL-8B-Instruct-GGUF",
+    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
 ]
 
 

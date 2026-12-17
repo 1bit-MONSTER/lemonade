@@ -354,6 +354,24 @@ from the usual 169 MiB idle it would be 21,825 MiB. No host-side tensor is invol
 load, two chat answers, decode and the 20-prompt golden against b1404; the other 8 golden prompts are
 near-tie swaps (max gap 0.67 nat), none a full mismatch (`FAIL 0`).
 
+## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
+
+`NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` was switched to `llamacpp-hrx` by #116 and listed `PENDING`.
+Its direct `lemond` proof on the 2026-12-16 20:18Z package (engine `a6c9f5e5`, llama.cpp `ba31314c12fb`,
+hrx-system `aa5d8466f50f`) fails at load:
+
+- `unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF@f2d3fe3694501008786e81e5f20360cbf715496a : NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q4_K_XL.gguf`
+  sha256 `112bf957489a497c18f60bf8bd44ee1dfa05e87368b8ed7f68998a4e38f275c9` (25,505,724,480 B = 23.8 GiB)
+- pull http 200 in 55.4 s; **load http 500 in 2.81 s**: `/opt/1bit-package/1bit/lemonade-hrx` exits 134
+  (`ggml_abort`) under `GGML_HRX_STRICT=1`: `placement_observer: "node_40" is SSM_SCAN f32
+  ne=[2105344,1,1,1] and is not placed on HRX; 24 of 2282 nodes off HRX (GET_ROWS x 1, SSM_SCAN x 23),
+  48 splits` (a retry in the same ticket: 30 of 2312 off HRX, `CONT x 6, GET_ROWS x 1, SSM_SCAN x 23`,
+  60 splits — same `SSM_SCAN` root).
+- `SSM_SCAN` (hybrid SSM/Mamba layers) has no HRX placement on this pin; not a loom route, not the
+  RMS_NORM/ROPE placement class that the 20:18Z package fixed for Qwen2.5-VL. The row is moved back to
+  `llamacpp` and listed in REVERTED until an HRX `SSM_SCAN` kernel exists (log
+  `lemonproof/row-reprove2-lightning30b.log`; BACKLOG line for cl-qkern).
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
