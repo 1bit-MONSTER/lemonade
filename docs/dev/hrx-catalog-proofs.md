@@ -597,6 +597,25 @@ with the route token outside b1404's top-5; a prefill-view check is still needed
 on the route, so it does not meet the two-answer step yet. Ministral's arithmetic answer 411 is the model's own
 (route matches b1404 full on the 17 * 23 golden prompt).
 
+## Qwen3-Coder-Next-GGUF entry (2026-12-17)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the installed DL=ON package of 2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp
+0d405c598414 hrx-system aa5d8466f50f built 2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit
+0d405c5`, under one `box-hold gpu` ticket. The row is text (labels `chat`, `coding`, `tool-calling`, `hot`; no `mmproj`).
+The strict placement observer (in `lemond-Qwen3-Coder-Next-GGUF.log`) reports `placement: 5145 nodes, 1 off
+HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted
+(GET_ROWS x 1)`. The re-proof ran on fork main `d75c1eb144` on the llama.cpp HRX-server route; the
+catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3-Coder-Next-GGUF | `unsloth/Qwen3-Coder-Next-GGUF@ce09c67b53bc8739eef83fe67b2f5d293c270632 : Qwen3-Coder-Next-MXFP4_MOE.gguf` | `bf0d98f2100bae4de7f6fda5a3b215a23fcfa241de218a449b67db7330cfe2a8` | 38.5 s | 169 → 46,053 (45,809) | Paris / 391 | 50.1, 51.0, 50.7 | PASS 14, 0.553 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. GPU growth at ready is 45,884 MiB, 75 MiB over the 45,809 MiB
+model file. The proof exercises load, two chat answers, decode and the 20-prompt golden against b1404; the
+other 6 golden prompts are near-tie swaps (max gap 0.553 nat), none a full mismatch (`FAIL 0`).
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
