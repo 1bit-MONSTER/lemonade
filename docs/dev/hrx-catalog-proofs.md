@@ -541,6 +541,32 @@ below.
 model file. The proof exercises load, two chat answers, decode and the 20-prompt golden against b1404; the
 other 5 golden prompts are near-tie swaps (max gap 0.427 nat), none a full mismatch (`FAIL 0`).
 
+## Pre-#116 rows given their proof entries — batch 2 (2026-12-17)
+
+These eight further `-HRX` rows carried `llamacpp-hrx` before #116 with no proof entry (LEGACY in
+`test/test_hrx_recipe_proof.py`). Each file was downloaded from its Hugging Face repo's current `main`
+(sha256 = the LFS etag), then proven in one `box-hold gpu` ticket through the private `lemond` on the engine's HRX
+`llama-server` (llama.cpp `ba31314c`) with `GGML_HRX_STRICT=1`, plus the 20-prompt golden against llama.cpp ROCm
+`b1404`. `dmesg` amdgpu fault/timeout/reset lines were unchanged (3 → 3) across the batch.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Bonsai-1.7B-HRX | `prism-ml/Bonsai-1.7B-gguf@210a9e99f79cb184909d49595906526eb2b3dd9a : Bonsai-1.7B-Q1_0.gguf` | `3d7c6c90dd98717a203adb22d5eacd2581850e40aa5327e144b97766cae5f7e3` | 1.0 s | 169 → 1,031 (237) | Paris / 17 * 23 = 391 | 237.2, 253.3, 256.6 | PASS 14, 0.107 |
+| LFM2.5-1.2B-Instruct-HRX | `LiquidAI/LFM2.5-1.2B-Instruct-GGUF@8ed288026e23958ad9dfa92d53ed773a8eee7125 : LFM2.5-1.2B-Instruct-Q4_K_M.gguf` | `b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5` | 0.8 s | 169 → 1,098 (697) | Paris / 391 | 215.3, 223.7, 235.5 | PASS 9, 0.142 |
+| MiniCPM-V-4.6-Thinking-HRX | `OpenBMB/MiniCPM-V-4.6-Thinking-gguf@ef64beeeb2ef60d841a8a16a258fcbcccdeebace : MiniCPM-V-4_6-Thinking-Q4_K_M.gguf` | `2d15cea059289533a4e51cff895888a2afaf8ed0c88bcc11ba590d2a45c6f174` | 1.1 s | 169 → 899 (505) | Paris / 391 | 276.0, 279.8, 276.4 | PASS 12, 0.529 |
+| SmolLM3-3B-128K-HRX | `unsloth/SmolLM3-3B-128K-GGUF@3d9d3591996644952b74d2efb7b433450fd3da82 : SmolLM3-3B-128K-UD-Q4_K_XL.gguf` | `0e4e576593099b672b02ee5b516983d35db56ed29eeef5f9135633d339bf1e74` | 1.6 s | 169 → 2,512 (1,851) | Paris / 391 | 95.7, 96.6, 96.1 | PASS 17, 0.028 |
+| MiniCPM3-4B-HRX | `OpenBMB/MiniCPM3-4B-GGUF@816dc79b35f92827e0d2d87aacea3567e49661a8 : minicpm3-4b-q4_k_m.gguf` | `64913247e927414ecf47fd3e9ea8e3f0c9acae293f583dfa7e24b8872e20fa4c` | 1.9 s | 169 → 5,824 (2,355) | Paris / 391 | 67.0, 67.3, 66.7 | PASS 14, 0.208 |
+| Phi-4-mini-instruct-HRX | `unsloth/Phi-4-mini-instruct-GGUF@78eb92a46fc37e6b524df991ed9aca9bc6aa7b80 : Phi-4-mini-instruct-Q4_K_M.gguf` | `88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a` | 1.7 s | 169 → 3,256 (2,376) | Paris / 391 | 75.1, 76.2, 75.8 | PASS 14, 0.275 |
+| Jan-nano-128k-HRX | `Menlo/Jan-nano-128k-gguf@128a8feab200a0426abb8bd64da1a861683815fe : jan-nano-128k-Q4_K_M.gguf` | `78204c1789849875b2382fe10c73bc36e95ecffa6c45e5edc49548be9a79f367` | 1.8 s | 169 → 3,337 (2,382) | Paris / 391 | 76.7, 77.7, 77.3 | PASS 14, 0.454 |
+| Ministral-3-3B-Instruct-2512-HRX | `mistralai/Ministral-3-3B-Instruct-2512-GGUF@eb599d408350ea2bb60452cb86be7c7b2fc28227 : Ministral-3-3B-Instruct-2512-Q4_K_M.gguf` | `9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8` | 1.7 s | 169 → 2,844 (2,048) | Paris / 411 | 71.8, 72.1, 71.5 | PASS 12, 0.095 |
+
+Two further LEGACY rows were run in the same ticket but are **not** claimed proven and remain in `LEGACY`:
+`Bonsai-8B-HRX` loads and answers Paris / 391, but its golden is FAIL 16/20 (two prompts first diverge at token 61
+with the route token outside b1404's top-5; a prefill-view check is still needed); `Jan-v1-4B-HRX` has golden PASS
+12/20 (max gap 0.24) with full matches on the capital/arithmetic prompts, but its chat response content is empty
+on the route, so it does not meet the two-answer step yet. Ministral's arithmetic answer 411 is the model's own
+(route matches b1404 full on the 17 * 23 golden prompt).
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none

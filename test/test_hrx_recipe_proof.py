@@ -18,8 +18,8 @@
 Scope, stated so the gate is not read as wider than it is:
   - PROVEN rows are the ones with a proof entry in `docs/dev/hrx-catalog-proofs.md` (checked in full by
     `test_hrx_catalogue_rows.py`).
-  - LEGACY are the 22 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
-    (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Seven of the
+  - LEGACY are the 14 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
+    (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Fifteen of the
     original 29 have since gained proof entries in the proofs page and left this list.
   - PENDING are the 21 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
     proof entry each; they are NOT covered by the proof gate yet. `K2-Horizon-MoVA-36B-A4B-GGUF`,
@@ -55,18 +55,11 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 
 # Pre-#116 `llamacpp-hrx` rows with no proof entry (server_models.json at 838e582).
 LEGACY = [
-    "Bonsai-1.7B-HRX",
     "Bonsai-8B-HRX",
-    "Jan-nano-128k-HRX",
     "Jan-v1-4B-HRX",
-    "LFM2.5-1.2B-Instruct-HRX",
     "Llama-3.2-3B-Instruct-HRX",
     "Meta-Llama-3.1-8B-Instruct-HRX",
-    "MiniCPM-V-4.6-Thinking-HRX",
-    "MiniCPM3-4B-HRX",
-    "Ministral-3-3B-Instruct-2512-HRX",
     "Mistral-Small-3.2-24B-Instruct-2506-HRX",
-    "Phi-4-mini-instruct-HRX",
     "Qwen3-0.6B-HRX",
     "Qwen3-1.7B-HRX",
     "Qwen3-30B-A3B-Instruct-2507-HRX",
@@ -76,7 +69,6 @@ LEGACY = [
     "Qwen3.5-2B-HRX",
     "Qwen3.5-35B-A3B-HRX",
     "Qwen3.8-27B-HRX",
-    "SmolLM3-3B-128K-HRX",
 ]
 
 # Rows #116 switched to `llamacpp-hrx` that stay on it pending their own proof entry (not gated).
