@@ -812,6 +812,31 @@ predicted tokens, reasoning 169 / 181 chars). The proof exercises the text path,
 decode and the 20-prompt golden against b1404; the `vision` path and the separate `dflash` draft are not
 claimed by this entry.
 
+## Flint-GGUF entry (2026-12-17)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the installed DL=ON package of 2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp
+0d405c598414 hrx-system aa5d8466f50f built 2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit
+0d405c5`, under one `box-hold gpu` ticket. The row is text (labels `chat`, `coding`, `reasoning`,
+`tool-calling`; no `mmproj`). The strict placement observer (in `lemond-Flint-GGUF.log`) reports
+`placement: 3576 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1
+inactive-branch node(s) not counted (GET_ROWS x 1)`. The proof ran with private lemond
+`2026.53.0~2091.f2806740` (catalogue already has this row on `llamacpp-hrx`); the catalogue `checkpoint`
+is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Flint-GGUF | `unsloth/flint-GGUF@20468edfc38ab43d6914cc88b08cbecb05d0fc62 : flint-UD-Q4_K_XL.gguf` | `63c2ecc461ca545134b670c660e76fa20f47240f8d39b6510bfd21c4dd6e072f` | 26.7 s | 169 → 24,158 (23,894) | Paris / 391 (50 / 73 tok, reasoning; 64-token arith call ends length with reasoning_content only) | 50.3, 52.5, 56.1 | PASS 9, 0.344 |
+
+`dmesg` amdgpu fault/timeout/reset lines: unchanged (3 → 3). The model file is 25,054,688,704 B
+(23,894 MiB). GPU growth at ready is 23,989 MiB, 95 MiB over the model file. `1bit serve` prices
+24.01 GiB (weights 23.33, KV/state 0.18, compute 0.50) at ctx 4096. The 64-token capital chat call
+returned `Paris` stop (50 predicted tokens, reasoning 179 chars); the 64-token arithmetic call returned
+empty `content`, finish length, with the reasoning in `reasoning_content`. With a 1024-token budget both
+returned `Paris` / `391` stop (50 / 73 predicted tokens, reasoning 179 / 273 chars). The proof exercises
+load, two chat answers, decode and the 20-prompt golden against b1404; the other 11 golden prompts are
+near-tie swaps (max gap 0.344 nat), none a full mismatch (`FAIL 0`).
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
