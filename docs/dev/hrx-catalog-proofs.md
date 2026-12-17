@@ -337,6 +337,23 @@ Three of the answers are wrong: gemma-3-270m says 369, PromptBridge-0.6b says "S
 the wrong answer comes from the model, not the route. On the golden set's own capital and 17 × 23 prompts the route matches b1404
 token for token, except MiniCPM5-1B's 17 × 23 reply, which first diverges at token 63 on a 0.049-nat tie.
 
+## Nemotron-3-Nano-30B-A3B-GGUF entry (2026-12-17)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the package of 2026-12-16 20:18Z (engine `a6c9f5e5`, llama.cpp `ba31314c12fb`, hrx-system
+`aa5d8466f50f`) under one `box-hold gpu` ticket. The row is text (no `mmproj`). The re-proof ran on fork
+main `13962f900` on the llama.cpp HRX-server route; the catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Nemotron-3-Nano-30B-A3B-GGUF | `unsloth/Nemotron-3-Nano-30B-A3B-GGUF@9ad8b366c308f931b2a96b9306f0b41aef9cd405 : Nemotron-3-Nano-30B-A3B-UD-Q4_K_XL.gguf` | `627f5b04aedc97f967332f331bd75b7a4ed2f33ca83e6ee74b44235cc1887890` | 3.5 s | 350 → 21,994 (21,776) | Paris / 391 | 67.3, 67.2, 66.4 | PASS 12, 0.67 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. The ticket started with 350 MiB already in use on the device
+(another process's residual), so the growth measured is 21,644 MiB, 132 MiB under the 21,776 MiB model file;
+from the usual 169 MiB idle it would be 21,825 MiB. No host-side tensor is involved. The proof exercises
+load, two chat answers, decode and the 20-prompt golden against b1404; the other 8 golden prompts are
+near-tie swaps (max gap 0.67 nat), none a full mismatch (`FAIL 0`).
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
