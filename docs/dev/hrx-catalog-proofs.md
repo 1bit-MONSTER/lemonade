@@ -699,6 +699,18 @@ hrx-system `aa5d8466f50f`) fails at load:
   `llamacpp` and listed in REVERTED until an HRX `SSM_SCAN` kernel exists (log
   `lemonproof/row-reprove2-lightning30b.log`; BACKLOG line for cl-qkern).
 
+`Inkling-2-Mini-GGUF` (also switched to `llamacpp-hrx` by #116 and listed `PENDING`) fails its direct
+`lemond` proof on the installed DL=ON package of 2026-12-17 (`1bit 0.0.1`, engine `1b02c13a3792`, llama.cpp
+`0d405c598414`, hrx-system aa5d8466f50f): pull http 200, **load http 500 in 3.4 s**, `lemonade-hrx` exit
+134 (`ggml_abort`) under `GGML_HRX_STRICT=1`. Placement detail (`GGML_HRX_PLACEMENT_DETAIL=1`):
+`48 CONT f16[256,128,8,1] claimed=0 why=no-matcher`, `48 SOFT_MAX f32[256,1,24,1] src1=f16[256,1,1,1]
+src2=f32[24,1,1,1] claimed=0 why=no-matcher`, `1 GET_ROWS ... by_design=1` (97 of 12370 nodes off HRX, 194
+splits). Both are HRX matcher gaps, not the model: every CONT matcher accepts only F32 (or the I32 word
+image), and `common.softmax_mask_sink_rows_f32` (engine#3709) requires an F32 mask while this graph's mask
+is F16; non-strict placement runs the 96 nodes on the CPU. The row is moved back to `llamacpp` and listed
+in REVERTED until those two HRX paths exist (log `lemonproof/lemond-Inkling-2-Mini-GGUF.log`; BACKLOG line
+for cl-qkern/cl-3741).
+
 ## Qwen3-Next-80B-A3B-Instruct-GGUF entry (2026-12-17)
 
 This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
