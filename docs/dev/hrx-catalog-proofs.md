@@ -537,7 +537,88 @@ stated as measured.
 
 **Scope:** the `vision` path is not claimed.
 
+## Gemma-4-12B-it-GGUF entry (2026-12-17)
+
+This upstream vision row was switched to `llamacpp-hrx` by #116 and was listed PENDING. A direct `lemond` proof on
+the installed package passes.
+
+**Package identity:** `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system aa5d8466f50f, built
+2026-12-17T11:24:24Z)`.
+- **Route:** a private `lemond` (build `f2806740`; its catalogue already has this row on `llamacpp-hrx`), then the
+  package's `lemonade-hrx`, then the package's HRX llama-server, as read from `/proc`. It runs under
+  `GGML_HRX_STRICT=1`, with `--mmproj`.
+- **Files:** downloaded at the repo's `main`. The sha256 of each file equals HF's LFS etag: mmproj
+  `91f08697…`, 167 MiB.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Gemma-4-12B-it-GGUF | `unsloth/gemma-4-12b-it-GGUF@fc034cfff751157913579611efad8462ac1be606 : gemma-4-12b-it-Q4_K_M.gguf` | `0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42` | 2.6 s | 169 → 8,189 (6,792 + mmproj 167) | Paris / 391 | 27.4, 27.4, 27.4 | PASS 14, 0.287 (with BOS) |
+
+**Placement under strict:** 1,973 nodes, 1 off HRX (`GET_ROWS`, by design), 0 unexplained, 3 graph splits. This
+was read from the run's own window of the `lemond` log.
+
+**dmesg:** the amdgpu fault/timeout/reset line count is unchanged (3 → 3).
+
+**Memory:** `1bit serve` prices 8.36 GiB (weights 6.63, KV/state 1.23, compute 0.50), which covers the measured
+growth of 7.83 GiB.
+
+**Golden:** the golden ran in a second ticket on the same package and files. The first ticket's golden stalled
+once: the route's `/completion` was silent for 10 min on prompt 9, with no amdgpu fault. That run used BOS-less
+ids (see the BOS note). A repro on the same package (prompt 9 alone twice, then prompts 0–9 in golden order)
+completed all 12 requests in about 2.7 s each. The stall is recorded here and was not reproduced.
+
+**Scope:** the `vision` path is not claimed.
+
+## Golden prompts and BOS: corrected numbers (2026-12-17)
+
+Before 2026-12-17 16:50Z, the golden harness behind the entries in this page tokenized the rendered prompts with
+`add_special=false`. A model whose GGUF sets `tokenizer.ggml.add_bos_token = true` therefore got **no BOS** in
+its golden prompts.
+
+**What it did and did not affect:**
+- The route and b1404 always got identical ids, so each comparison was like-for-like, but on degenerate input.
+  For example, without BOS, Gemma-4-12B answers the France prompt with "The correct answer is **"The"**"; with
+  BOS it answers "Paris".
+- The load, answers and decode steps go through chat, which adds BOS, and are unaffected.
+- Rows whose GGUF does not add BOS are unaffected. That covers every gpt2-BPE vocab, including all Qwen rows.
+
+**The fix:** the harness now lets the server add BOS when the vocab asks for it, and drops a duplicate when the
+template already rendered one.
+
+**The 9 affected entries,** read from each GGUF header:
+
+| row | golden without BOS (as first entered) | golden with BOS |
+|---|---|---|
+| LFM2.5-1.2B-Instruct-HRX | PASS 9, 0.142 | **PASS 16, 0.152** (corrected above) |
+| Ministral-3-3B-Instruct-2512-HRX | PASS 12, 0.095 | **PASS 15, 0.079** (corrected above) |
+| MiniCPM3-4B-HRX | as entered | re-run pending (file no longer on the box) |
+| LFM2-1.2B-HRX | as entered | re-run pending |
+| Llama-3.2-1B-Instruct-HRX | as entered | re-run pending |
+| gemma-3-270m-it-HRX | as entered | re-run pending |
+| Gemma-3-4b-it-HRX | as entered | re-run pending |
+| MiniCPM-V-4-HRX | as entered | re-run pending |
+| K2-Horizon-MoVA-36B-A4B-GGUF | as entered | re-run pending (22.4 GB download) |
+
+For a pending row, its golden column above reads as a BOS-less comparison until its re-run lands here.
+
 ## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
+
+`Gemma-4-12B-it-MTP-GGUF` (#116 → `llamacpp-hrx`, PENDING) **fails at load** on the installed package above. The
+package llama-server exits with:
+
+```
+llama_init_from_model: context type MTP requested but model doesn't contain MTP layers
+common_speculative_init_result: failed to create MTP context
+```
+
+This is three load attempts in one ticket, with no amdgpu fault. The row's draft is the **separate**
+`mtp-gemma-4-12b-it.gguf` (sha256 `145db909…`). The `llamacpp-hrx` launch passes `--spec-type draft-mtp` for an
+`mtp` row but, by design, no separate draft checkpoint: see `hrx_server.cpp`, "HF loading, separate draft
+checkpoints … stay omitted". So the server looks for MTP layers inside the main GGUF. Gemma-4 ships its MTP head
+as a separate file, so this is a launch-shape refusal, not a kernel gap. The row is moved back to `llamacpp` (its
+upstream recipe) and listed in REVERTED. The plain `Gemma-4-12B-it-GGUF` row above is proven.
+`Gemma-4-31B-it-MTP-GGUF` has the same separate-draft shape and stays PENDING until it is measured.
+
 
 `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` was switched to `llamacpp-hrx` by #116 and listed `PENDING`.
 Its direct `lemond` proof on the 2026-12-16 20:18Z package (engine `a6c9f5e5`, llama.cpp `ba31314c12fb`,
@@ -582,13 +663,13 @@ These eight further `-HRX` rows carried `llamacpp-hrx` before #116 with no proof
 | row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
 |---|---|---|---|---|---|---|---|
 | Bonsai-1.7B-HRX | `prism-ml/Bonsai-1.7B-gguf@210a9e99f79cb184909d49595906526eb2b3dd9a : Bonsai-1.7B-Q1_0.gguf` | `3d7c6c90dd98717a203adb22d5eacd2581850e40aa5327e144b97766cae5f7e3` | 1.0 s | 169 → 1,031 (237) | Paris / 17 * 23 = 391 | 237.2, 253.3, 256.6 | PASS 14, 0.107 |
-| LFM2.5-1.2B-Instruct-HRX | `LiquidAI/LFM2.5-1.2B-Instruct-GGUF@8ed288026e23958ad9dfa92d53ed773a8eee7125 : LFM2.5-1.2B-Instruct-Q4_K_M.gguf` | `b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5` | 0.8 s | 169 → 1,098 (697) | Paris / 391 | 215.3, 223.7, 235.5 | PASS 9, 0.142 |
+| LFM2.5-1.2B-Instruct-HRX | `LiquidAI/LFM2.5-1.2B-Instruct-GGUF@8ed288026e23958ad9dfa92d53ed773a8eee7125 : LFM2.5-1.2B-Instruct-Q4_K_M.gguf` | `b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5` | 0.8 s | 169 → 1,098 (697) | Paris / 391 | 215.3, 223.7, 235.5 | PASS 16, 0.152 (with BOS; see the BOS note) |
 | MiniCPM-V-4.6-Thinking-HRX | `OpenBMB/MiniCPM-V-4.6-Thinking-gguf@ef64beeeb2ef60d841a8a16a258fcbcccdeebace : MiniCPM-V-4_6-Thinking-Q4_K_M.gguf` | `2d15cea059289533a4e51cff895888a2afaf8ed0c88bcc11ba590d2a45c6f174` | 1.1 s | 169 → 899 (505) | Paris / 391 | 276.0, 279.8, 276.4 | PASS 12, 0.529 |
 | SmolLM3-3B-128K-HRX | `unsloth/SmolLM3-3B-128K-GGUF@3d9d3591996644952b74d2efb7b433450fd3da82 : SmolLM3-3B-128K-UD-Q4_K_XL.gguf` | `0e4e576593099b672b02ee5b516983d35db56ed29eeef5f9135633d339bf1e74` | 1.6 s | 169 → 2,512 (1,851) | Paris / 391 | 95.7, 96.6, 96.1 | PASS 17, 0.028 |
 | MiniCPM3-4B-HRX | `OpenBMB/MiniCPM3-4B-GGUF@816dc79b35f92827e0d2d87aacea3567e49661a8 : minicpm3-4b-q4_k_m.gguf` | `64913247e927414ecf47fd3e9ea8e3f0c9acae293f583dfa7e24b8872e20fa4c` | 1.9 s | 169 → 5,824 (2,355) | Paris / 391 | 67.0, 67.3, 66.7 | PASS 14, 0.208 |
 | Phi-4-mini-instruct-HRX | `unsloth/Phi-4-mini-instruct-GGUF@78eb92a46fc37e6b524df991ed9aca9bc6aa7b80 : Phi-4-mini-instruct-Q4_K_M.gguf` | `88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a` | 1.7 s | 169 → 3,256 (2,376) | Paris / 391 | 75.1, 76.2, 75.8 | PASS 14, 0.275 |
 | Jan-nano-128k-HRX | `Menlo/Jan-nano-128k-gguf@128a8feab200a0426abb8bd64da1a861683815fe : jan-nano-128k-Q4_K_M.gguf` | `78204c1789849875b2382fe10c73bc36e95ecffa6c45e5edc49548be9a79f367` | 1.8 s | 169 → 3,337 (2,382) | Paris / 391 | 76.7, 77.7, 77.3 | PASS 14, 0.454 |
-| Ministral-3-3B-Instruct-2512-HRX | `mistralai/Ministral-3-3B-Instruct-2512-GGUF@eb599d408350ea2bb60452cb86be7c7b2fc28227 : Ministral-3-3B-Instruct-2512-Q4_K_M.gguf` | `9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8` | 1.7 s | 169 → 2,844 (2,048) | Paris / 411 | 71.8, 72.1, 71.5 | PASS 12, 0.095 |
+| Ministral-3-3B-Instruct-2512-HRX | `mistralai/Ministral-3-3B-Instruct-2512-GGUF@eb599d408350ea2bb60452cb86be7c7b2fc28227 : Ministral-3-3B-Instruct-2512-Q4_K_M.gguf` | `9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8` | 1.7 s | 169 → 2,844 (2,048) | Paris / 411 | 71.8, 72.1, 71.5 | PASS 15, 0.079 (with BOS; see the BOS note) |
 
 Two further LEGACY rows were run in the same ticket but are **not** claimed proven and remain in `LEGACY`:
 `Bonsai-8B-HRX` loads and answers Paris / 391, but its golden is FAIL 16/20 (two prompts first diverge at token 61

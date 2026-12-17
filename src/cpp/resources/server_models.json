@@ -1110,7 +1110,7 @@
       "draft": "unsloth/gemma-4-12b-it-GGUF:mtp-gemma-4-12b-it.gguf",
       "mmproj": "unsloth/gemma-4-12b-it-GGUF:mmproj-F16.gguf"
     },
-    "recipe": "llamacpp-hrx",
+    "recipe": "llamacpp",
     "suggested": true,
     "labels": [
       "chat",
