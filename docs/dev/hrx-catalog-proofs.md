@@ -417,6 +417,96 @@ stated as measured; it is not split here.
 
 **Scope:** the proof exercises the text path (load, two chat answers, decode, golden). The `vision` path is not claimed.
 
+## Qwen3-Coder-30B-A3B-Instruct-GGUF entry (2026-12-17)
+
+This upstream text row (no `mmproj`) was switched by #116 and reverted by #117. It now returns to `llamacpp-hrx`
+under the **dual-reference rule** that the engine#3741 orchestrator ruled on 2026-12-17 (11:20 and 13:45 AST, under
+the owner's delegation). The row places fully on HRX. It failed only the single-reference golden against b1404,
+which is 128-expert top-8 MoE reference noise, so it passes when all three conditions below hold:
+1. **Each prompt follows a reference:** at its first divergence, the route stays within the 1.0-nat near-tie of
+   b1404 **or** of the same-binary CPU f32. Each prompt says which reference it followed.
+2. **Distribution is no worse than b1404's:** HRX's KLD and same-top-1 against same-binary CPU f32 are no worse
+   than b1404's against the same CPU logits, within the standard error.
+3. **A prompt that follows neither reference** passes only if, at one shared prefix, HRX's gap to its nearest
+   reference is ≤ the gap between the two references.
+
+**Package identity:** the installed package `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system
+aa5d8466f50f, built 2026-12-17T11:24:24Z)`.
+- **Route:** a private `lemond` (build `f2806740`) whose catalogue had this PR's row change applied locally for the
+  run, then the package's `lemonade-hrx`, then the package's HRX llama-server
+  (`/opt/1bit-package/1bit/hrx/llama/bin/llama-server`, as read from `/proc`), under `GGML_HRX_STRICT=1`.
+- **CPU f32 reference:** the same package `llama-server` / `llama-perplexity` run with `--device none -t 4`
+  under `thermal-run.sh`.
+- **File:** already on the box (kept for this check), sha256 = HF's LFS etag; no download.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden (followed: both / b1404 / CPU f32 / neither) |
+|---|---|---|---|---|---|---|---|
+| Qwen3-Coder-30B-A3B-Instruct-GGUF | `unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF@b17cb02dd882d5b6ab62fc777ad2995f19668350 : Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf` | `fadc3e5f8d42bf7e894a785b05082e47daee4df26680389817e2093056f088ad` | 2.6 s | 262 → 18,398 (17,697) | Paris / 391 | 88.1, 87.8, 90.8 | 16 / 2 / 1 / 1 (condition 3 below) |
+
+**Placement under strict:** 3,033 nodes, 1 off HRX (`GET_ROWS`, by design), 0 unexplained, 2 graph splits. This
+was read only from the run's own window of the `lemond` log.
+
+**dmesg:** the amdgpu fault/timeout/reset line count is unchanged (3 → 3).
+
+**Memory:** the ticket started with 262 MiB in use. `1bit serve` prices 18.16 GiB (weights 17.28, KV/state 0.38,
+compute 0.50).
+
+**Condition 1: golden, 64 greedy tokens per prompt.** "Full" means all 64 tokens match. "Pos N, g" is the first
+divergence and its gap in nat.
+
+| prompt | vs b1404 | vs CPU f32 | followed |
+|---|---|---|---|
+| What is the capital of France? | full | full | both |
+| Write a Python function that returns t… | full | pos 45, 0.822 | both |
+| Explain what a hash map is in two sent… | full | pos 53, 0.001 | both |
+| What is 17 * 23? | pos 11, 0.263 | pos 11, 0.780 | both |
+| List three prime numbers greater than… | full | pos 17, 0.281 | both |
+| Translate 'good morning' into Spanish… | full | pos 5, 1.525 | b1404 |
+| Write a haiku about compilers. | pos 2, 3.819 | pos 1, 2.762 | neither (condition 3) |
+| What does the Unix command `grep -r` d… | pos 39, 0.110 | full | both |
+| Why is the sky blue? Keep it short. | full | full | both |
+| Give me a SQL query that counts rows i… | pos 36, 0.232 | pos 3, 0.246 | both |
+| What is the difference between a proce… | pos 38, 0.066 | full | both |
+| Name the planets of the solar system i… | pos 46, 5.565 | full | CPU f32 |
+| Fix the bug: def add(a, b): return a -… | full | pos 2, 0.802 | both |
+| What is the time complexity of binary… | pos 60, 0.149 | pos 44, 0.104 | both |
+| Summarize the plot of Romeo and Juliet… | pos 13, 0.414 | pos 13, 0.471 | both |
+| Write a bash one-liner to count lines… | pos 45, 0.568 | full | both |
+| What year did the first moon landing h… | pos 41, 0.858 | pos 41, 3.294 | b1404 |
+| Convert 100 degrees Fahrenheit to Cels… | full | full | both |
+| What is a mixture-of-experts language… | full | full | both |
+| Write a regular expression that matche… | full | full | both |
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00563 ± 0.00033 | 0.00244 | 0.0498 | 0.326 | 96.81 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00599 ± 0.00035 | 0.00266 | 0.0561 | 0.379 | 96.81 % |
+
+HRX is no worse than b1404 on either number.
+
+**Condition 3: the haiku prompt, read from one-token prefill views.** All three arms got the same prefix: the
+prompt plus HRX's own greedy tokens. gap(R, t) = logp_R(R's top) − logp_R(t). The references' gap is the smaller of
+its two directions.
+
+| pos | HRX / b1404 / CPU top | HRX → b1404 | HRX → CPU | b1404 gap of CPU's top | CPU gap of b1404's top | HRX → nearest | refs gap |
+|---|---|---|---|---|---|---|---|
+| 0 | 3608 / 3608 / 3608 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 23507 / 23507 / 311 | 0 | 6.715 | 5.671 | 6.715 | 0 | 5.671 |
+| 2 | 311 / 2293 / 198 | 0.606 | 2.903 | 2.436 | 1.504 | 0.606 | 1.504 |
+| 3 | 5662 / 5662 / 5662 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+At every position, HRX's gap to its nearest reference is ≤ the references' gap to each other. The golden's
+3.819 at pos 2 is b1404's *decode-time* logprob gap to the route's decode-time token. Decode and prefill
+numerics differ by whole nats on this model, and only the prefill view puts the three arms at one position on
+one prefix, so both figures are stated.
+
+**Scope:** the proof exercises load, two chat answers, decode, the dual-reference golden and the distribution
+check. The single-reference golden against b1404 alone stays FAIL (10/20 full, 2 prompts outside the near-tie:
+the haiku and planets prompts above).
+
 ## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
 
 `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` was switched to `llamacpp-hrx` by #116 and listed `PENDING`.

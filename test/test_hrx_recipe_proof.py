@@ -34,6 +34,8 @@ Scope, stated so the gate is not read as wider than it is:
     package (the strict-placement `ggml_abort` is gone) and is returned to `llamacpp-hrx` with its
     proof entry (#121); `Qwen3.5-4B-GGUF` (exit 5 at its proof: `1bit serve` redirected the file to its Loom
     card) passed its re-proof once `lemonade-hrx` passed `--no-loom` (engine #4623) and is returned to
+    `llamacpp-hrx` with its proof entry; `Qwen3-Coder-30B-A3B-Instruct-GGUF` (golden FAIL against b1404 alone)
+    passed under the dual-reference rule (engine#3741, orchestrator 12-17 11:20 and 13:45) and is returned to
     `llamacpp-hrx` with its proof entry.
 
 No row outside LEGACY and PENDING may take `llamacpp-hrx` without a proof entry, and a row with a proof
@@ -104,7 +106,6 @@ PENDING = [
 
 # Rows reverted by this PR: no proof entry, so they must not carry the recipe.
 REVERTED = [
-    "Qwen3-Coder-30B-A3B-Instruct-GGUF",
     "Qwen3-VL-8B-Instruct-GGUF",
     "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
 ]

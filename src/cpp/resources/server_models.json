@@ -972,7 +972,7 @@
   },
   "Qwen3-Coder-30B-A3B-Instruct-GGUF": {
     "checkpoint": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
-    "recipe": "llamacpp",
+    "recipe": "llamacpp-hrx",
     "suggested": true,
     "labels": [
       "chat",
