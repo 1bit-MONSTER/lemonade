@@ -637,6 +637,33 @@ default for the tokenizer type/pre-tokenizer; `src/llama-vocab.cpp`):
 The fixed harness asks the server tokenizer (`add_special=true`), so these three chat rows also had BOS-less goldens;
 the four rows above are not part of the 24 explicit-key count.
 
+## AMD-playbook legacy rows given their proof entries (2026-12-17)
+
+The engine#3741 orchestrator ruled on 2026-12-17 (16:00) that the LEGACY `llamacpp-hrx` rows the AMD Strix Halo
+playbooks run are proven first. Each row below is a direct `lemond` proof in one `box-hold gpu` ticket.
+
+**Package identity:** the installed package `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system
+aa5d8466f50f, built 2026-12-17T11:24:24Z)`.
+- **Route:** a private `lemond` (build `f2806740`), then the package's `lemonade-hrx`, then the package's HRX
+  llama-server, as read from `/proc`. It runs under `GGML_HRX_STRICT=1`.
+- **Golden:** the fixed harness (BOS per the server tokenizer).
+- **File:** already on the box at the repo's current `main` (sha256 = HF's LFS etag), hardlinked into the proof
+  cache; no download.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3-4B-Instruct-2507-HRX | `unsloth/Qwen3-4B-Instruct-2507-GGUF@a06e946bb6b655725eafa393f4a9745d460374c9 : Qwen3-4B-Instruct-2507-Q4_K_M.gguf` | `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597` | 1.2 s | 169 → 3,347 (2,382) | Paris / 401 | 76.0, 75.9, 74.3 | PASS 16, 0.341 |
+
+**Placement under strict:** 1,269 nodes, 1 off HRX (`GET_ROWS`, by design), 0 unexplained, 2 graph splits.
+
+**dmesg:** the amdgpu fault/timeout/reset line count is unchanged (3 → 3).
+
+**Memory:** `1bit serve` prices 3.39 GiB (weights 2.33, KV/state 0.56, compute 0.50).
+
+**`17 * 23` = 401 is the model's own answer, not the route's.** The same package llama-server on CPU f32 (`--device
+none -t 4`, `thermal-run.sh`) answers the same chat request with `401`. The golden's "What is 17 * 23?" prompt
+matches b1404 for all 64 tokens.
+
 ## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
 
 `Gemma-4-12B-it-MTP-GGUF` (#116 → `llamacpp-hrx`, PENDING) **fails at load** on the installed package above. The
