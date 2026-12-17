@@ -313,6 +313,30 @@ model file (weights, KV/state and compute workspace). The proof exercises load, 
 the 20-prompt golden against b1404; the other 10 golden prompts are near-tie swaps (max gap 0.48 nat), none
 a full mismatch (`FAIL 0`).
 
+## Pre-#116 rows given their proof entries (2026-12-17)
+
+These seven `-HRX` rows have carried `llamacpp-hrx` since before #116 with no proof entry (LEGACY in
+`test/test_hrx_recipe_proof.py`). Each file was already on the box, in the appliance's Hugging Face cache, at the repo's current
+`main`, and was hardlinked, not downloaded. Its sha256 equals Hugging Face's LFS etag. Each row was proven with steps 1-6 above, through
+a `lemond` built from fork main on the engine's HRX llama-server at the engine pin (llama.cpp `ba31314c`), with
+`GGML_HRX_STRICT=1`, in one `box-hold gpu` ticket.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| gemma-3-270m-it-HRX | `unsloth/gemma-3-270m-it-GGUF@c90975dbd40c0c7b275fefaae758c3415c906238 : gemma-3-270m-it-UD-IQ2_M.gguf` | `08b4c8b88efb38ea0b59aa0dd4c8259ada515fd66448136df737a273b7da2d47` | 3.3 s | 169 → 502 (174) | Paris / 17 * 23 = 369 | 186.0, 194.3, 201.5 | PASS 20, 0.0 |
+| PromptBridge-0.6b-Alpha-HRX | `mradermacher/PromptBridge-0.6b-Alpha-GGUF@76bde20ec8a89895e94dfc528b49b1bf494d3241 : PromptBridge-0.6b-Alpha.Q4_K_M.gguf` | `35032c422dd565a192ce3600db179963126e77279cc72cdcc22a201bd6059cf4` | 4.3 s | 169 → 1,139 (378) | Seineau / 17 × 23 = 391 | 354.0, 374.7, 380.0 | PASS 7, 0.261 |
+| Bonsai-4B-HRX | `prism-ml/Bonsai-4B-gguf@78f2c2bacd0904ffaba24b4873ed975e5818354a : Bonsai-4B-Q1_0.gguf` | `4524b3f997f0f06444e568d1f26e2efd69effa3218c7ad3047432fb171e42168` | 3.0 s | 169 → 1,501 (545) | Paris / 17 * 23 = 391 | 114.2, 123.0, 126.3 | PASS 18, 0.011 |
+| MiniCPM5-1B-HRX | `OpenBMB/MiniCPM5-1B-GGUF@5385560dd3e232bcc3577fd9442c332cad2facbd : MiniCPM5-1B-Q4_K_M.gguf` | `81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa` | 3.2 s | 169 → 976 (656) | Paris / 21 | 300.6, 307.0, 303.1 | PASS 10, 0.182 |
+| LFM2-1.2B-HRX | `LiquidAI/LFM2-1.2B-GGUF@5399e76c648f4eb8c053feb1ab747277dea5bf8b : LFM2-1.2B-Q4_K_M.gguf` | `55175400e3f509a9616227afeffd58d87e80b9f628a5d3d54ada884d85221fed` | 2.9 s | 169 → 1,098 (697) | Paris / 391 | 241.0, 247.7, 249.1 | PASS 13, 0.093 |
+| Llama-3.2-1B-Instruct-HRX | `unsloth/Llama-3.2-1B-Instruct-GGUF@b69aef112e9f895e6f98d7ae0949f72ff09aa401 : Llama-3.2-1B-Instruct-UD-Q4_K_XL.gguf` | `bb1e301352132cc8e804ccde1c024f78c060d2da64e260e2123e057cb0540094` | 3.2 s | 169 → 1,280 (795) | Paris / 391 | 219.7, 219.6, 216.3 | PASS 15, 0.07 |
+| MiniCPM-V-4.6-HRX | `OpenBMB/MiniCPM-V-4.6-gguf@ac0c3e0252360919973176bf63a2dbffdc67d6bd : MiniCPM-V-4_6-Q4_K_M.gguf` | `6b0c74962c44bc6bf4b655b9b02c13eda9d5a0491543ae976d1ac18e4b7892e2` | 3.5 s | 169 → 899 (504) | Paris / 391 | 258.1, 272.4, 269.7 | PASS 11, 0.401 |
+
+`dmesg` amdgpu fault/timeout/reset line count: unchanged (3 → 3).
+
+Three of the answers are wrong: gemma-3-270m says 369, PromptBridge-0.6b says "Seineau", and MiniCPM5-1B says 21. In each case
+the wrong answer comes from the model, not the route. On the golden set's own capital and 17 × 23 prompts the route matches b1404
+token for token, except MiniCPM5-1B's 17 × 23 reply, which first diverges at token 63 on a 0.049-nat tie.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
