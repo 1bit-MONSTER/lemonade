@@ -31,8 +31,10 @@ Scope, stated so the gate is not read as wider than it is:
     comment 7783942682) are reverted to `llamacpp` in #117 and listed in REVERTED; they return one at a
     time, each with its own proof entry in the proofs page. `Qwen3.5-9B-GGUF` passed its re-proof and is
     returned to `llamacpp-hrx` in #119; `Qwen2.5-VL-7B-Instruct-GGUF` passed its re-proof on the 20:18Z
-    package (the strict-placement `ggml_abort` is gone) and is returned to `llamacpp-hrx` here with its
-    proof entry; three rows stay REVERTED.
+    package (the strict-placement `ggml_abort` is gone) and is returned to `llamacpp-hrx` with its
+    proof entry (#121); `Qwen3.5-4B-GGUF` (exit 5 at its proof: `1bit serve` redirected the file to its Loom
+    card) passed its re-proof once `lemonade-hrx` passed `--no-loom` (engine #4623) and is returned to
+    `llamacpp-hrx` with its proof entry.
 
 No row outside LEGACY and PENDING may take `llamacpp-hrx` without a proof entry, and a row with a proof
 entry in the page that exists in the catalogue must carry the recipe.
@@ -103,7 +105,6 @@ PENDING = [
 # Rows reverted by this PR: no proof entry, so they must not carry the recipe.
 REVERTED = [
     "Qwen3-Coder-30B-A3B-Instruct-GGUF",
-    "Qwen3.5-4B-GGUF",
     "Qwen3-VL-8B-Instruct-GGUF",
     "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
 ]
