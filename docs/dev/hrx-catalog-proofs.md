@@ -296,6 +296,23 @@ with `placement_observer: "norm-0" is RMS_NORM f32 ... not placed on HRX; 114 of
 model file (the mmproj is not loaded into the text route). The proof exercises the text path (load, two
 chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry.
 
+## K2-Horizon-MoVA-36B-A4B-GGUF entry (2026-12-17)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the package of 2026-12-16 20:18Z (engine `a6c9f5e5`, llama.cpp `ba31314c12fb`, hrx-system
+`aa5d8466f50f`) under one `box-hold gpu` ticket. The row is text (labels `chat`, `reasoning`,
+`tool-calling`; no `mmproj`). The re-proof ran on fork main `f2806740f` on the llama.cpp HRX-server route;
+the catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| K2-Horizon-MoVA-36B-A4B-GGUF | `IFM/K2-Horizon-MoVA-36B-A4B-GGUF@ee39be74ac2cfe841af7895b5a420a105ad1b9a8 : K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf` | `513dd78590ac29135a7cea5a99865d57d65291b1f857a8904fb9b1878d4f4cbd` | 3.2 s | 169 → 22,167 (21,332) | Paris / 17 * 23 = 391 | 51.4, 51.5, 50.9 | PASS 10, 0.48 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. GPU growth at ready is 21,998 MiB, 666 MiB over the 21,332 MiB
+model file (weights, KV/state and compute workspace). The proof exercises load, two chat answers, decode and
+the 20-prompt golden against b1404; the other 10 golden prompts are near-tie swaps (max gap 0.48 nat), none
+a full mismatch (`FAIL 0`).
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
