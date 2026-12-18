@@ -328,6 +328,21 @@ same immediate-after-load accounting shortfall as the accepted `gpt-oss-20b-HRX`
 their files), stated as measured with no host-side reason. The proof exercises the text path (load, two
 chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry.
 
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 8.6471 ± 0.50409) with the installed package
+`1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00243 ± 0.00008 | 0.00155 | 0.0163 | 0.072 | 97.55 ± 0.34 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00268 ± 0.00009 | 0.00177 | 0.0166 | 0.084 | 97.26 ± 0.36 % |
+
+HRX mean KLD is 0.002428 ± 0.000076 vs b1404 0.002681 ± 0.000091 (delta −0.000253, combined SE 0.000119
+= −2.13 SE); same top-1 is 97.55 ± 0.34 % vs 97.26 ± 0.36 % (delta +0.294 %, combined SE 0.498 % = +0.59
+SE). HRX is lower on mean KLD, median (0.00155 vs 0.00177), 99 % (0.0163 vs 0.0166) and max (0.072 vs
+0.084), and higher on same top-1; condition 2 PASS under the 12-18 00:45 uniform bar.
+
 ## Qwen2.5-VL-7B-Instruct-GGUF entry (2026-12-17)
 
 This upstream row (no `-HRX` suffix; vision row, carries `mmproj-Qwen2.5-VL-7B-Instruct-f16.gguf` and the
@@ -345,6 +360,21 @@ with `placement_observer: "norm-0" is RMS_NORM f32 ... not placed on HRX; 114 of
 `dmesg` amdgpu fault/timeout/reset lines: 0. GPU growth at ready is 4,680 MiB, 214 MiB over the 4,466 MiB
 model file (the mmproj is not loaded into the text route). The proof exercises the text path (load, two
 chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry.
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 10.2112 ± 0.61202) with the installed package
+`1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00413 ± 0.00013 | 0.00302 | 0.0231 | 0.118 | 96.28 ± 0.42 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00469 ± 0.00013 | 0.00345 | 0.0272 | 0.107 | 96.32 ± 0.42 % |
+
+HRX mean KLD is 0.004134 ± 0.000129 vs b1404 0.004690 ± 0.000125 (delta −0.000556, combined SE 0.000180
+= −3.10 SE); same top-1 is 96.28 ± 0.42 % vs 96.32 ± 0.42 % (delta −0.049 %, combined SE 0.591 % = −0.08
+SE). HRX is lower on mean KLD, median (0.00302 vs 0.00345) and 99 % (0.0231 vs 0.0272), higher on max
+(0.118 vs 0.107), and same top-1 within 0.1 SE; condition 2 PASS under the 12-18 00:45 uniform bar.
 
 ## K2-Horizon-MoVA-36B-A4B-GGUF entry (2026-12-17)
 
