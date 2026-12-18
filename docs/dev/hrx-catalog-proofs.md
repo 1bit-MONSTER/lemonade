@@ -1219,6 +1219,62 @@ PASS under the 2-SE bar, with the same-top difference stated as measured.
 `dmesg` amdgpu fault/timeout/reset lines are unchanged (3 → 3). The row is text (`chat`, `reasoning`,
 `tool-calling`, `mtp`, `hot`; no `mmproj`); drafting ran because the GGUF carries its MTP head.
 
+## Gemma-4-26B-A4B-it-GGUF entry (2026-12-18)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since; vision row, carries
+`mmproj-F16.gguf` and the `vision` label) was proven by a direct `lemond` proof on the installed DL=ON
+package of 2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system
+aa5d8466f50f built 2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit 0d405c5`, under one
+`box-hold gpu` ticket (2026-12-18T02:54Z). The strict placement observer (in
+`lemond-Gemma-4-26B-A4B-it-GGUF.log`) reports `placement: 2648 nodes, 1 off HRX (GET_ROWS x 1), 1 by
+design, 0 unexplained, 8 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. The
+route is the package's `lemonade-hrx` (as read from `/proc`) under `GGML_HRX_STRICT=1`; `lemond`
+pulled and hash-verified the main file and `mmproj-F16.gguf` (from the lane cache:
+`.../snapshots/c099eb48e663fd284577b04978a94ffccb261841/mmproj-F16.gguf`). The proof ran with private
+lemond `2026.50.7+1bit.6af7ff9d8ed1`; the catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Gemma-4-26B-A4B-it-GGUF | `unsloth/gemma-4-26B-A4B-it-GGUF@c099eb48e663fd284577b04978a94ffccb261841 : gemma-4-26B-A4B-it-UD-Q4_K_M.gguf` | `f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f` (mmproj-F16 `418a6d8723067cd712235facbbc5cba6c8fbbd413fc1292d2aace5a027d5a42f`) | 2.6 s | 169 → 16,938 (16,164) | Paris / 391 | 42.4, 42.7, 42.8 | PASS 15, 0.382 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. Model file 16,947,541,728 B (16,164 MiB) plus mmproj-F16
+1,193,058,784 B (1,138 MiB); GPU growth at ready is 16,769 MiB (16,938 - 169), matching what `1bit serve`
+prices for the text path: 17.07 GiB (weights 15.78 + KV/state 0.79 + compute 0.50 at ctx 4096).
+
+**Condition 2: distribution against the same CPU f32 base logits — BLOCKED (the perplexity distribution is not usable for this row).**
+
+Re-run with the sha-verified file (`sha256 f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f`
+recorded in the ticket log): the package CPU f32 base reproduces bit-for-bit (base `.kld` sha256
+`b1fcaf87…`, the two runs identical), and b1404 on CPU (`-dev none`) puts the same model/text in the same
+regime:
+
+| arm (512 tokens × 8 chunks wiki.test.raw) | Mean PPL | per-chunk PPL | mean KLD vs CPU base | same top-1 |
+|---|---|---|---|---|
+| package CPU f32 base (`--device none -ngl 0 -t 4`) | 20,827.03 | 40,380 / 17,001 / 14,554 / 15,997 / 16,282 / 13,849 / 20,951 / 20,827 | — | — |
+| llama.cpp ROCm b1404 CPU control (`-dev none`) | 22,478.54 | 43,347 / 19,235 / 16,739 / 18,352 / 17,820 / 14,594 / 22,580 / 22,479 | — | — |
+| HRX (package, HRX0, strict) | 22,791.37 ± 3,843.13 | 55,086 / 20,427 / 15,654 / 17,764 / 16,860 / 14,708 / 22,513 / 22,791 | 0.489248 ± 0.030193 | 77.598 ± 0.923 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 21,537.79 ± 3,622.66 | — | 0.487716 ± 0.029581 | 77.353 ± 0.927 % |
+
+- Every arm puts this model at PPL ≈ 14,000–55,000 per chunk around 512 tokens (≈ 9–12 nats/token),
+  where every other row in this catalogue scores PPL ≈ 9–23 on the same file; at `-c 64 --chunks 2` the
+  package CPU gives 139,714.82 (chunks 367,326 / 139,715): the same garbage regime at every length. The
+  model answers the two chat prompts correctly (`Paris`, `391`) and matches b1404 on the golden
+  (PASS 15/20, max near-tie 0.382 nat, FAIL 0), so this is not a wrong vocab in the golden path — it is
+  `llama-perplexity` on this row (gemma4 26B-A4B) that produces the unusable distribution, in the package
+  and in b1404, CPU and GPU alike. Finding posted on engine#3741.
+- The `Final estimate` (20,827.03) vs `Mean PPL(base)` (8,026.16) gap the arms report is the `.kld`
+  format, not a file mismatch: the base log-probs are stored as uint16 inside a 16-nat window below the
+  max (`min_logit = max(min_logit, max_logit - 16)`, `tools/perplexity/perplexity.cpp:90`); at a mean
+  nll ≈ 10 nats a large share of tokens clamp at the window and the PPL read back from the file reads
+  low. In the normal regime (nll ≈ 2–3 nats) nothing clips, which is why the other rows' numbers agree.
+- On this base HRX is no worse than b1404 within SE on both headline numbers (mean KLD delta +0.001532 =
+  0.04 SE; same top-1 delta +0.245 % = 0.19 SE; median and 99 % lower for HRX, max higher 22.17 vs
+  17.86), but the base is not a sane distribution, so that does not evidence Condition 2: **Condition 2
+  is BLOCKED for this row**, not PASS.
+
+The proof exercises the text path (load, two chat answers, decode, golden); the row's `vision` path
+(mmproj) is not claimed by this entry.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
