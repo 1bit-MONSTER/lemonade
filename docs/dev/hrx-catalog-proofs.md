@@ -417,6 +417,15 @@ stated as measured; it is not split here.
 
 **Scope:** the proof exercises the text path (load, two chat answers, decode, golden). The `vision` path is not claimed.
 
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8 chunks of `wiki.test.raw`; the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4`, thermal-run) — PPL 10.1155 ± 0.61394. 2-combined-SE bar (engine#3741 orchestrator 00:45): HRX passes when not worse than the b1404 reference arm by more than 2 combined SE on mean KLD and same-top-1.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00169 ± 0.00005 | 0.00112 | 0.0108 | 0.044 | 97.79 ± 0.33 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00193 ± 0.00006 | 0.00131 | 0.0124 | 0.042 | 97.84 ± 0.32 % |
+
+Verdict: HRX mean KLD delta -0.00024 (combined SE 0.00008; -3.02 SE); same top-1 delta -0.049 % (combined SE 0.458 %; -0.11 SE); **PASS** under the 2-combined-SE bar.
+
 ## Qwen3-Coder-30B-A3B-Instruct-GGUF entry (2026-12-17)
 
 This upstream text row (no `mmproj`) was switched by #116 and reverted by #117. It now returns to `llamacpp-hrx`
@@ -664,6 +673,15 @@ aa5d8466f50f, built 2026-12-17T11:24:24Z)`.
 none -t 4`, `thermal-run.sh`) answers the same chat request with `401`. The golden's "What is 17 * 23?" prompt
 matches b1404 for all 64 tokens.
 
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8 chunks of `wiki.test.raw`; the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4`, thermal-run) — PPL 11.1472 ± 0.75954. 2-combined-SE bar (engine#3741 orchestrator 00:45): HRX passes when not worse than the b1404 reference arm by more than 2 combined SE on mean KLD and same-top-1.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00428 ± 0.00014 | 0.00260 | 0.0256 | 0.121 | 96.62 ± 0.40 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00515 ± 0.00028 | 0.00285 | 0.0284 | 0.440 | 96.72 ± 0.40 % |
+
+Verdict: HRX mean KLD delta -0.00087 (combined SE 0.00032; -2.73 SE); same top-1 delta -0.098 % (combined SE 0.562 %; -0.17 SE); **PASS** under the 2-combined-SE bar.
+
 ## Rows reverted to `llamacpp` after a failing proof (2026-12-17)
 
 `Gemma-4-12B-it-MTP-GGUF` (#116 → `llamacpp-hrx`, PENDING) **fails at load** on the installed package above. The
@@ -752,6 +770,27 @@ with the route token outside b1404's top-5; a prefill-view check is still needed
 12/20 (max gap 0.24) with full matches on the capital/arithmetic prompts, but its chat response content is empty
 on the route, so it does not meet the two-answer step yet. Ministral's arithmetic answer 411 is the model's own
 (route matches b1404 full on the 17 * 23 golden prompt).
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** For each of the eight batch-2 rows below, the same installed package `llama-perplexity` (`1bit 0.0.1`, engine `1b02c13a3792`, llama.cpp `0d405c598414`, `--device none -ngl 0 -t 4` under thermal-run) recorded the CPU f32 base logits; then HRX (package binary, `HRX0`, strict) and llama.cpp ROCm `b1404` (`-ngl 99`) were scored against that same base over 512 tokens × 8 chunks of `wiki.test.raw`. 2-combined-SE bar (engine#3741 orchestrator 00:45): HRX passes when not worse than the b1404 reference arm by more than 2 combined SE on mean KLD and same-top-1.
+
+| row | base PPL | arm | mean KLD | median | 99 % | max | same top-1 | 2-SE verdict |
+|---|---|---|---|---|---|---|---|---|
+| Bonsai-1.7B-HRX | 23.1792 ± 1.80310 | HRX (strict) | 0.00021 ± 0.00001 | 0.00014 | 0.0013 | 0.005 | 99.46 ± 0.16 % | **PASS** (KLD -6.67 SE, top +0.97 SE) |
+|  |  | b1404 ROCm | 0.00027 ± 0.00001 | 0.00019 | 0.0014 | 0.005 | 99.22 ± 0.20 % | — |
+| LFM2.5-1.2B-Instruct-HRX | 20.5426 ± 1.43657 | HRX (strict) | 0.00505 ± 0.00021 | 0.00257 | 0.0459 | 0.212 | 95.98 ± 0.43 % | **PASS** (KLD -1.76 SE, top +0.62 SE) |
+|  |  | b1404 ROCm | 0.00556 ± 0.00020 | 0.00307 | 0.0431 | 0.134 | 95.59 ± 0.46 % | — |
+| MiniCPM-V-4.6-Thinking-HRX | 17.0158 ± 1.19281 | HRX (strict) | 0.00381 ± 0.00014 | 0.00238 | 0.0293 | 0.143 | 96.42 ± 0.41 % | **PASS** (KLD -2.28 SE, top +0.66 SE) |
+|  |  | b1404 ROCm | 0.00441 ± 0.00022 | 0.00266 | 0.0323 | 0.336 | 96.03 ± 0.43 % | — |
+| SmolLM3-3B-128K-HRX | 9.1951 ± 0.54143 | HRX (strict) | 0.00309 ± 0.00010 | 0.00216 | 0.0174 | 0.100 | 96.62 ± 0.40 % | **PASS** (KLD -3.96 SE, top +0.17 SE) |
+|  |  | b1404 ROCm | 0.00367 ± 0.00011 | 0.00250 | 0.0235 | 0.067 | 96.52 ± 0.41 % | — |
+| MiniCPM3-4B-HRX | 19.3932 ± 1.55140 | HRX (strict) | 0.01337 ± 0.00053 | 0.00742 | 0.1019 | 0.471 | 94.12 ± 0.52 % | **PASS** (KLD +0.13 SE, top -0.34 SE) |
+|  |  | b1404 ROCm | 0.01328 ± 0.00049 | 0.00751 | 0.1045 | 0.344 | 94.36 ± 0.51 % | — |
+| Phi-4-mini-instruct-HRX | 10.3661 ± 0.61304 | HRX (strict) | 0.00372 ± 0.00014 | 0.00243 | 0.0227 | 0.172 | 96.22 ± 0.42 % | **PASS** (KLD -3.29 SE, top +0.80 SE) |
+|  |  | b1404 ROCm | 0.00437 ± 0.00014 | 0.00297 | 0.0262 | 0.144 | 95.73 ± 0.45 % | — |
+| Jan-nano-128k-HRX | 11.6410 ± 0.74029 | HRX (strict) | 0.00427 ± 0.00039 | 0.00224 | 0.0294 | 0.695 | 96.77 ± 0.39 % | **PASS** (KLD -1.93 SE, top +0.18 SE) |
+|  |  | b1404 ROCm | 0.00534 ± 0.00040 | 0.00274 | 0.0401 | 0.504 | 96.67 ± 0.40 % | — |
+| Ministral-3-3B-Instruct-2512-HRX | 9.0371 ± 0.50815 | HRX (strict) | 0.00188 ± 0.00015 | 0.00091 | 0.0164 | 0.215 | 97.94 ± 0.31 % | **PASS** (KLD -1.10 SE, top +0.54 SE) |
+|  |  | b1404 ROCm | 0.00212 ± 0.00015 | 0.00106 | 0.0189 | 0.211 | 97.70 ± 0.33 % | — |
 
 ## Qwen3-Coder-Next-GGUF entry (2026-12-17)
 
@@ -896,6 +935,15 @@ The golden's capital and `What is 17 * 23?` prompts match b1404 token for token.
 `dmesg` amdgpu fault/timeout/reset lines are unchanged (3 → 3). Golden: PASS 12/20 full match, max gap
 0.24 nat, `FAIL 0`. No kernel gap and no template bug: this is the model's always-on reasoning plus the
 token budget, not an HRX divergence.
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8 chunks of `wiki.test.raw`; the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4`, thermal-run) — PPL 12.1517 ± 0.81673. 2-combined-SE bar (engine#3741 orchestrator 00:45): HRX passes when not worse than the b1404 reference arm by more than 2 combined SE on mean KLD and same-top-1.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00425 ± 0.00024 | 0.00242 | 0.0258 | 0.313 | 96.62 ± 0.40 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00472 ± 0.00024 | 0.00280 | 0.0317 | 0.218 | 96.28 ± 0.42 % |
+
+Verdict: HRX mean KLD delta -0.00047 (combined SE 0.00034; -1.40 SE); same top-1 delta +0.343 % (combined SE 0.579 %; +0.59 SE); **PASS** under the 2-combined-SE bar.
 
 ## Qwen3.6-35B-A3B-GGUF entry (2026-12-18)
 
