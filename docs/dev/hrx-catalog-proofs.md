@@ -1112,7 +1112,7 @@ wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CP
 
 HRX mean KLD is 0.031949 ± 0.001618 vs b1404 0.033061 ± 0.001531 (delta -0.001112, combined SE 0.002228
 = 0.50 SE); same top-1 is 93.33 ± 0.55 % vs 91.91 ± 0.60 % (delta +1.421 %, combined SE 0.818 % = 1.74 SE).
-HRX is better on the mean KLD and same top-1 (both within one combined SE, and no worse than b1404);
+HRX is better on the mean KLD and same top-1 (mean KLD 0.50 SE in HRX's favour, within one combined SE; same top-1 1.74 SE in HRX's favour; neither is worse than b1404);
 median is slightly lower for HRX (0.01173 vs 0.01203), while the 99 % tail and maximum are higher (0.3150 vs
 0.3611; 1.558 vs 0.994). Condition 2 PASS.
 
