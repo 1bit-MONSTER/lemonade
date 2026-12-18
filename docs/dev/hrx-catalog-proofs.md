@@ -1807,3 +1807,33 @@ b1404.
 
 The proof exercises the text path (load, two chat answers, decode, golden, distribution check); the
 repository's `mmproj` files are not used and the row carries no `vision` label.
+
+## Qwen3-VL-8B-Instruct-GGUF proof entry (2026-12-18, engine#3741)
+
+Reverted row returned in the orchestrator's reverted-row order. It was reverted only because its file
+sha256 (`67d1659b…`) matched a `config/loom-routes.json` entry, so `1bit serve` chose the Loom card and
+`lemonade-hrx` exited 5 at load; `--no-loom` (engine #4623) is in the installed package. One direct
+`lemond` proof in one `box-hold gpu` ticket (strict), text path. The row carries `mmproj-Qwen3VL-8B-Instruct-F16.gguf`
+and the `vision` label; the route child loaded the mmproj, but this entry claims the text path only (the
+vision path is not claimed; the load log warns that the mmproj graph uses unsupported operators by the backend).
+
+**Package identity:** installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, llama-server `1.1.1-dev (build 13109, commit e73d0230d)`, private lemond `2026.53.0~2091.f2806740`. Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server -m <gguf> --ctx-size 4096 --device HRX0 --jinja --metrics --mmproj <mmproj> --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. The strict placement observer (in the run's `lemond.log`) reports `placement: 1278 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. `1bit serve: memory: need 5.74 GiB (Qwen3VL-8B-Instruct-Q4_K_M.gguf: weights 4.68 + KV/state 0.56 + compute 0.50) at ctx 4096`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3-VL-8B-Instruct-GGUF | `Qwen/Qwen3-VL-8B-Instruct-GGUF@f982a07559d4a2f6c8744d840bf6fccab30eea96 : Qwen3VL-8B-Instruct-Q4_K_M.gguf` | `67d1659bfe71b89d50b45a4ad1a9e5b997e5bb16ce5da66a6a6167abd569e9e2` | 4.5 s | 169 → 11,440 (4,795 main + 1,105 mmproj) | Paris / 391 | 42.7 / 43.6 / 44.0 | PASS 15, 0.238 |
+
+The mmproj file is `mmproj-Qwen3VL-8B-Instruct-F16.gguf`, 1,159,029,824 B (1,105 MiB), sha256 `ca524100ebf825c9a870db1c580d03879e0da0ab2541697e2458e64891cf9d38`; the main file is 5,027,784,800 B (4,795 MiB), sha256 matches the HF LFS oid. Total 6,186,814,624 B (5.76 GiB). The file was pulled under the size+150 rule (`/data` 174 GiB free at pull start, 166 GiB after) and both hashes match HF. `dmesg` amdgpu fault/timeout/reset lines unchanged (**3 → 3**).
+
+**Condition 1: golden, 64 greedy tokens per prompt.** Against b1404 the golden is **PASS**: 15/20 prompts full match, 5 near-ties ≤0.238 nat, FAIL 0. The CPU-f32 second reference (same package `llama-server --device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`) also passes every prompt: 9/20 full matches, 11 near-ties ≤0.783 nat, FAIL 0. Dual-reference `followed`: **both 20 / b1404 0 / cpu-f32 0 / neither 0**.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of `wiki.test.raw` (sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`); the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; binary sha256 `45bd5e47204040f4f44047c63e9069fd01e5b8359e4410f7c3664024a3cbfdad`; PPL 8.8663 ± 0.53929; base sha256 `b4b928492f1e526f6a42a475fb663a0501a6ea0d31b2c742d8a634c1841fea74`). Arms ran in the same `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.009695 ± 0.002734 | 0.004839 | 0.036366 | 5.572999 | 95.490 ± 0.460 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.010506 ± 0.003529 | 0.004961 | 0.035215 | 7.196963 | 95.245 ± 0.471 % |
+
+HRX mean KLD is 0.009695 ± 0.002734 vs b1404 0.010506 ± 0.003529 (delta −0.000811, combined SE 0.004464 = −0.18 SE); same top-1 is 95.490 ± 0.460 % vs 95.245 ± 0.471 % (delta +0.245 %, combined SE 0.658 % = +0.37 SE). Median is 0.004839 vs 0.004961 and maximum is 5.572999 vs 7.196963 (both lower for HRX); the 99 % tail is 0.036366 vs 0.035215 (HRX +0.001151 higher). Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — both headline deltas are well inside 2 SE (mean KLD −0.18 SE, same-top-1 +0.37 SE).
+
+The proof exercises the text path (load, two chat answers, decode, golden, distribution check); the row's `vision` path is not claimed by this entry.
