@@ -95,7 +95,7 @@ inline std::optional<ArchitectureLayout> layout_for(const GgufMetadata& m,
     if (a == "olmo2")        return ArchitectureLayout{4, false, 0}; // OLMo 3 SWA
     if (a == "exaone4" && m.block_count == 64)
                               return ArchitectureLayout{4, false, 4096};
-    // Granite SWA has not been validated against the pinned HRX hrx-b129
+    // Granite SWA has not been validated against the pinned HRX 1bit-hrx-206d4601
     // build, so only enable its bounded estimate for bundled llama.cpp.
     if (a == "granite_swa" && recipe == "llamacpp")
                               return ArchitectureLayout{-1, false, 0};

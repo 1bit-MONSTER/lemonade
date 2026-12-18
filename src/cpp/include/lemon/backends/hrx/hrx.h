@@ -60,8 +60,13 @@ inline const BackendDescriptor descriptor = {
           {"gfx1151", {/*os*/ {"linux"}, /*channels*/ {}}}}},
     },
     /*about*/ {
-        {"hrx", {"Early access for AMD's experimental HRX GPU backend for llama.cpp.",
-                 "AMD ROCm", "AMD ROCm", "MIT", "https://github.com/ROCm/ggml-staging-automation"}},
+        // Our build owns the slot: the artifact is built by 1bit-MONSTER from our
+        // llama.cpp fork at the engine pin (AMD's HRX b148 merged into our 1bit
+        // tree); AMD's HRX backend stays credited. AMD's own downloadable
+        // hrx-b129 cannot load the Qwen2.5-Omni rows, so those rows need this
+        // build (cl-3741 acceptance list: docs/dev/hrx-catalog-proofs.md).
+        {"hrx", {"AMD's experimental HRX GPU backend for llama.cpp, built by 1bit-MONSTER from our llama.cpp fork (AMD HRX b148 merged into our 1bit tree). AMD's downloadable hrx-b129 cannot load the Qwen2.5-Omni rows; this build owns the slot.",
+                 "AMD ROCm", "1bit-MONSTER", "MIT", "https://github.com/1bit-MONSTER/llama.cpp"}},
     },
     /*supported_modes*/ {"chat", "embeddings", "reranking", "classification"},
     /*required_checkpoints*/ {"main"},

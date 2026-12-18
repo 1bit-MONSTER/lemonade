@@ -127,7 +127,10 @@ InstallParams HrxServer::get_install_params(const std::string& backend,
     validate_supported_build_host();
 
     InstallParams params;
-    params.repo = "ROCm/ggml-staging-automation";
+    // Own the slot: the llamacpp-hrx artifact is our build, released from our
+    // llama.cpp fork at the engine pin (version 1bit-hrx-<pin>). AMD's
+    // ROCm/ggml-staging-automation hrx-b129 is no longer the slot's source.
+    params.repo = "1bit-MONSTER/llama.cpp";
     params.filename =
         "llama-" + version + "-bin-manylinux-hrx-x64.tar.gz";
     return params;

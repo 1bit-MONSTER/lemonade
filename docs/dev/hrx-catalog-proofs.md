@@ -32,7 +32,7 @@ checkpoint has no revision field, so the revision each file was proven at is pin
 The route the appliance serves, end to end: a `lemond` (2026.50.7+1bit, from the 1bit package) with this
 branch's `server_models.json`, started by the package's `lemond-onebit`, which sets `LEMONADE_HRX_HRX_BIN` to the
 package's `lemonade-hrx` (engine#3399). `lemonade-hrx` execs the engine's own HRX `llama-server` (build 11210,
-`a6ff6c124`, engine `a4d4c5bba940`), not the `hrx-b129` download that `backend_versions.json` pins. The row is
+`a6ff6c124`, engine `a4d4c5bba940`), not AMD's `hrx-b129` download that `backend_versions.json` used to pin (the HRX slot now pins our `1bit-hrx-206d4601` build). The row is
 pulled with `POST /api/v1/pull` and loaded with `POST /api/v1/load` (`ctx_size` 4096); the child process it starts
 is recorded, for example:
 
@@ -1467,7 +1467,7 @@ repository's `mmproj` files are not used and the row carries no `vision` label.
   `lemond` stamps on it at pull from the GGUF; the recipe then adds `--spec-type draft-mtp`, and the entry above
   ran with it. `lemond` stamps `mtp` from the GGUF's metadata whatever the row says
   (`apply_gguf_capability_labels`, `gguf_capabilities.h`), so leaving the label off would not turn drafting off.
-  The `hrx-b129` download that `backend_versions.json` pins faults the GPU on this file's first draft decode
+  AMD's `hrx-b129` download that `backend_versions.json` used to pin faults the GPU on this file's first draft decode
   (`HSA_STATUS_ERROR_MEMORY_FAULT`, compute queue reset); that is the pin's defect, and the 1bit route does
   not run that binary.
 - **`suggested: false`.** No row is advertised as a pick without a measured quality ladder.
