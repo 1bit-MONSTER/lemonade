@@ -972,6 +972,51 @@ at ctx 4096 and ctx 262144) and the distribution check (512-token × 8-chunk win
 single-reference golden against b1404 alone stays FAIL (9/20 full, 1 prompt outside the near-tie); the
 row's `vision` path is not claimed.
 
+## Qwen3.6-35B-A3B-MTP-GGUF entry (2026-12-18)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since; vision row, carries
+`mmproj-F16.gguf` and the `vision` label; its GGUF carries its own MTP head, so the route child drafts with
+`--spec-type draft-mtp`) was proven by a direct `lemond` proof on the installed DL=ON package of
+2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system aa5d8466f50f built
+2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit 0d405c5`, under one `box-hold gpu` ticket. The
+strict placement observer (in `lemond-Qwen3.6-35B-A3B-MTP-GGUF.log`) reports `placement: 4149 nodes, 1 off
+HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted
+(GET_ROWS x 1)`. The re-proof ran on fork main `79592b7da` on the llama.cpp HRX-server route; the
+catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.6-35B-A3B-MTP-GGUF | `unsloth/Qwen3.6-35B-A3B-MTP-GGUF@5bc3e238d916f48a861bac2f8a1990a0e9b7e98d : Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | `55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1` (mmproj-F16 `71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160`) | 6.7 s | 169 → 22,599 (21,795) | Paris / 391 | 54.9, 66.0, 68.4 | b1404: FAIL 1 (pos 1, gap 1.531), 13 full; CPU-f32: PASS 13, 0.441; dual-ref PASS |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. Model file 22,853,663,008 B (21,795 MiB) plus mmproj-F16
+899,283,584 B (858 MiB); GPU growth at ready is 22,430 MiB. **Dual-reference golden (orchestrator 11:20
+12-17): PASS.** Against b1404 alone the golden is FAIL 1/20: the prompt `What is the difference between a
+process and a thread?` first diverges at pos 1 — route `' Difference'` (−0.641, its own top-1, `' Process'`
+−0.761) where b1404 emits `' Process'` (−0.198; gap 1.531). Against the second reference — the same
+engine llama-server on the CPU (f32, `--device none -ngl 0 -t 4`, under `~/lb/thermal-run.sh`) — the golden
+is PASS 13/20 with max near-tie gap 0.441 and FAIL 0, and that same prompt is a near-tie at pos 1 (gap
+0.221): the route follows the CPU-f32 arm there. Followed: both 19, cpu-f32 1, b1404 0, none 0. Logs
+`lemonproof/row-reprove2-qwen3635bmtp.log`, `lemonproof/cpu-arm-qwen3635bmtp.log`.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0
+-t 4` under `~/lb/thermal-run.sh`; PPL 6.2099 ± 0.33760).
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00608 ± 0.00037 | 0.00185 | 0.0830 | 0.239 | 96.81 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00558 ± 0.00030 | 0.00203 | 0.0591 | 0.225 | 97.40 % |
+
+HRX mean KLD is 0.006084 ± 0.000373 vs b1404 0.005582 ± 0.000298 (delta +0.000502, combined SE
+0.000477 = 1.05 SE); same top-1 is 96.81 ± 0.39 % vs 97.40 ± 0.35 % (delta −0.588 %, combined SE 0.525 %
+= 1.12 SE). Median is lower for HRX (0.00185 vs 0.00203); the 99 % tail and the maximum are slightly
+higher (0.0830 vs 0.0591; 0.239 vs 0.225). Both headline deltas sit about one standard error from zero,
+on the slightly worse side for HRX on this file (the base-row file #145: HRX 0.00596 ± 0.00044 vs b1404
+0.00631 ± 0.00036, one SE on the better side).
+
+The proof exercises the text path (load, two chat answers, decode, dual-reference golden, distribution
+check); the row's `vision` path (mmproj) is not claimed by this entry.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
