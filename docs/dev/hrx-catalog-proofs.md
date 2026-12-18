@@ -417,6 +417,29 @@ Three of the answers are wrong: gemma-3-270m says 369, PromptBridge-0.6b says "S
 the wrong answer comes from the model, not the route. On the golden set's own capital and 17 × 23 prompts the route matches b1404
 token for token, except MiniCPM5-1B's 17 × 23 reply, which first diverges at token 63 on a 0.049-nat tie.
 
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; bases recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0
+-t 4` under `~/lb/thermal-run.sh`) with the installed package `1bit 0.0.1 (engine e4957ae2666e llama.cpp
+e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`. Four of the seven rows' files are on the
+box; the other three (`PromptBridge-0.6b-Alpha-HRX`, `Bonsai-4B-HRX`, `Llama-3.2-1B-Instruct-HRX`) have only
+unfetched LFS pointers on disk and no Condition-2 measurement yet.
+
+| row | base PPL | arm | mean KLD | median | 99 % | max | same top-1 | 2-SE verdict |
+|---|---|---|---|---|---|---|---|---|
+| gemma-3-270m-it-HRX | 71.6094 ± 6.46698 | HRX (strict) | 0.00978 ± 0.00035 | 0.00609 | 0.0702 | 0.253 | 95.05 ± 0.48 % | **PASS** (KLD −2.86 SE, top +1.31 SE) |
+|  |  | b1404 ROCm | 0.01120 ± 0.00036 | 0.00749 | 0.0644 | 0.279 | 94.12 ± 0.52 % | — |
+| LFM2-1.2B-HRX | 15.4429 ± 0.97816 | HRX (strict) | 0.00202 ± 0.00007 | 0.00134 | 0.0122 | 0.064 | 97.70 ± 0.33 % | **PASS** (KLD −4.12 SE, top +0.70 SE) |
+|  |  | b1404 ROCm | 0.00243 ± 0.00007 | 0.00163 | 0.0162 | 0.045 | 97.35 ± 0.36 % | — |
+| MiniCPM5-1B-HRX | 30.2715 ± 2.18581 | HRX (strict) | 0.00507 ± 0.00017 | 0.00424 | 0.0208 | 0.294 | 94.71 ± 0.50 % | **PASS** (KLD −3.41 SE, top +0.62 SE) |
+|  |  | b1404 ROCm | 0.00577 ± 0.00011 | 0.00494 | 0.0239 | 0.078 | 94.27 ± 0.52 % | — |
+| MiniCPM-V-4.6-HRX | 17.0754 ± 1.20064 | HRX (strict) | 0.00474 ± 0.00036 | 0.00240 | 0.0420 | 0.628 | 96.52 ± 0.41 % | **PASS** (KLD −1.48 SE, top +0.67 SE) |
+|  |  | b1404 ROCm | 0.00552 ± 0.00039 | 0.00284 | 0.0505 | 0.622 | 96.13 ± 0.43 % | — |
+
+HRX is lower on mean KLD and median for all four; the 99 % tail is lower for LFM2-1.2B, MiniCPM5-1B and
+MiniCPM-V-4.6 (higher for gemma-3-270m), the maximum is higher for LFM2-1.2B and MiniCPM5-1B (lower for
+gemma-3-270m, equal for MiniCPM-V-4.6), and same top-1 is higher for all four. All four pass under the
+12-18 00:45 uniform 2-SE bar.
+
 ## Nemotron-3-Nano-30B-A3B-GGUF entry (2026-12-17)
 
 This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
