@@ -897,6 +897,81 @@ The golden's capital and `What is 17 * 23?` prompts match b1404 token for token.
 0.24 nat, `FAIL 0`. No kernel gap and no template bug: this is the model's always-on reasoning plus the
 token budget, not an HRX divergence.
 
+## Qwen3.6-35B-A3B-GGUF entry (2026-12-18)
+
+This upstream vision row (`llamacpp-hrx` assigned by #116, listed PENDING since; carries `mmproj-F16.gguf`
+and the `vision` label; labels `chat`, `vision`, `tool-calling`, `hot`) was proven by a direct `lemond`
+proof on the installed DL=ON package of 2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp
+0d405c598414 hrx-system aa5d8466f50f built 2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit
+0d405c5`, under one `box-hold gpu` ticket. The proof ran at both the default context (`--ctx-size 4096`)
+and `--ctx-size 262144`, as requested for this row (engine#3741). The strict placement observer (in the
+run's `lemond.log`) reports `placement: 3879 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained,
+2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)` at both contexts. The proof ran
+with private lemond `2026.53.0~2091.f2806740` (catalogue already has this row on `llamacpp-hrx`); the
+catalogue `checkpoints` are the files proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden (followed: both / b1404 / CPU f32 / neither) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.6-35B-A3B-GGUF | `unsloth/Qwen3.6-35B-A3B-GGUF@a483e9e6cbd595906af30beda3187c2663a1118c : Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | `707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450` (mmproj-F16 `8971ee4f331ff0a4c609374f32984b3d4e6dc086c0aa35f1d637fad1829e887f`) | 3.7 s (ctx 4096) / 3.6 s (ctx 262144) | 169 → 26,851 (21,325 + mmproj 858) at ctx 4096; 169 → 32,143 at ctx 262144 | Paris / 391 | 60.2, 60.2, 59.9 (ctx 4096); 60.4, 59.2, 59.8 (ctx 262144) | 19 / 0 / 1 / 0 (dual-reference PASS; 9 full match vs b1404) |
+
+`dmesg` amdgpu fault/timeout/reset lines: unchanged (3 → 3). The model file is 22,360,456,160 B
+(21,325 MiB); the `mmproj` is 899,283,680 B (858 MiB, sha256 `8971ee4f…`). GPU growth at ready is
+26,682 MiB at ctx 4096 and 31,974 MiB at ctx 262144. `1bit serve` prices 21.46 GiB (weights 20.82,
+KV/state 0.14, compute 0.50) at ctx 4096 and 26.39 GiB (weights 20.82, KV/state 5.06, compute 0.50) at
+ctx 262144, with no mmproj or image-encoder workspace; the excess is stated as measured. The proof
+exercises the text path (load, two chat answers, plain decode, dual-reference golden, distribution);
+the row's `vision` path (mmproj) is not claimed by this entry.
+
+**Dual-reference rule (orchestrator 11:20 / 13:45 12-17, engine#3741).** Against b1404 alone the golden
+is FAIL 1/20 = 9 full matches plus one prompt outside the near-tie: `Name the planets of the solar
+system in order.` first diverges at pos 17 (b1404 token id 25 vs route token id 11, gap 1.057 nat).
+Against the second reference — the same engine llama-server on the CPU (f32, `--device none -ngl 0 -t 4`,
+under `~/lb/thermal-run.sh`) — that prompt is a near-tie at pos 9 (gap 0.152 nat), and all 20 prompts pass
+at least one reference (full / near-tie). Followed: both 19, cpu-f32 1, b1404 0, neither 0. No prompt
+followed neither reference, so condition 3 is not invoked. Condition 1 PASS.
+
+**Condition 1: golden, 64 greedy tokens per prompt (same at ctx 4096 and ctx 262144).** "Full" means all
+64 tokens match. "Pos N, g" is the first divergence and its gap in nat.
+
+| prompt | vs b1404 | vs CPU f32 | followed |
+|---|---|---|---|
+| What is the capital of France? Answer in | full | full | both |
+| Write a Python function that returns the | pos 43, 0.035 | pos 43, 0.308 | both |
+| Explain what a hash map is in two senten | full | full | both |
+| What is 17 * 23? | full | pos 29, 0.065 | both |
+| List three prime numbers greater than 50 | full | full | both |
+| Translate 'good morning' into Spanish an | full | full | both |
+| Write a haiku about compilers. | full | full | both |
+| What does the Unix command `grep -r` do? | pos 33, 0.098 | pos 33, 0.124 | both |
+| Why is the sky blue? Keep it short. | pos 47, 0.634 | full | both |
+| Give me a SQL query that counts rows in  | full | full | both |
+| What is the difference between a process | pos 19, 0.025 | pos 19, 0.019 | both |
+| Name the planets of the solar system in  | pos 17, 1.057 | pos 9, 0.152 | cpu-f32 |
+| Fix the bug: def add(a, b): return a - b | pos 26, 0.131 | pos 1, 0.289 | both |
+| What is the time complexity of binary se | pos 30, 0.173 | pos 30, 0.195 | both |
+| Summarize the plot of Romeo and Juliet i | pos 29, 0.032 | full | both |
+| Write a bash one-liner to count lines in | full | full | both |
+| What year did the first moon landing hap | pos 23, 0.050 | pos 23, 0.051 | both |
+| Convert 100 degrees Fahrenheit to Celsiu | pos 8, 0.145 | pos 8, 0.037 | both |
+| What is a mixture-of-experts language mo | pos 15, 0.234 | pos 15, 0.507 | both |
+| Write a regular expression that matches  | full | full | both |
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device none
+-ngl 0 -t 4`; PPL 6.2177 ± 0.33797).
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00596 ± 0.00044 | 0.00192 | 0.0593 | 0.635 | 96.67 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00631 ± 0.00036 | 0.00215 | 0.0630 | 0.356 | 97.06 % |
+
+HRX mean KLD is 0.00596 ± 0.00044 vs b1404 0.00631 ± 0.00036 (delta -0.000345, combined SE 0.000564); same top-1 is 96.67 ± 0.40 % vs 97.06 ± 0.37 % (delta -0.392 %, combined SE 0.546 %). HRX is within one standard error of b1404 on both numbers (no worse within the standard error).
+
+**Scope:** the proof exercises load, two chat answers, plain decode, the dual-reference golden (identical
+at ctx 4096 and ctx 262144) and the distribution check (512-token × 8-chunk windows above). The
+single-reference golden against b1404 alone stays FAIL (9/20 full, 1 prompt outside the near-tie); the
+row's `vision` path is not claimed.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
