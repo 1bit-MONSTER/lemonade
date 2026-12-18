@@ -420,9 +420,9 @@ token for token, except MiniCPM5-1B's 17 × 23 reply, which first diverges at to
 **Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8
 chunks of wiki.test.raw; bases recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0
 -t 4` under `~/lb/thermal-run.sh`) with the installed package `1bit 0.0.1 (engine e4957ae2666e llama.cpp
-e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`. Four of the seven rows' files are on the
-box; the other three (`PromptBridge-0.6b-Alpha-HRX`, `Bonsai-4B-HRX`, `Llama-3.2-1B-Instruct-HRX`) have only
-unfetched LFS pointers on disk and no Condition-2 measurement yet.
+e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`. All seven rows are measured: the first four
+files were on the box, and the three remaining ones (`PromptBridge-0.6b-Alpha-HRX`, `Bonsai-4B-HRX`,
+`Llama-3.2-1B-Instruct-HRX`) were pulled on 2026-12-18 and measured with the same package.
 
 | row | base PPL | arm | mean KLD | median | 99 % | max | same top-1 | 2-SE verdict |
 |---|---|---|---|---|---|---|---|---|
@@ -434,10 +434,17 @@ unfetched LFS pointers on disk and no Condition-2 measurement yet.
 |  |  | b1404 ROCm | 0.00577 ± 0.00011 | 0.00494 | 0.0239 | 0.078 | 94.27 ± 0.52 % | — |
 | MiniCPM-V-4.6-HRX | 17.0754 ± 1.20064 | HRX (strict) | 0.00474 ± 0.00036 | 0.00240 | 0.0420 | 0.628 | 96.52 ± 0.41 % | **PASS** (KLD −1.48 SE, top +0.67 SE) |
 |  |  | b1404 ROCm | 0.00552 ± 0.00039 | 0.00284 | 0.0505 | 0.622 | 96.13 ± 0.43 % | — |
+| PromptBridge-0.6b-Alpha-HRX | 28.3674 ± 2.04153 | HRX (strict) | 0.01134 ± 0.00027 | 0.00860 | 0.0553 | 0.199 | 93.19 ± 0.56 % | **PASS** (KLD −2.27 SE, top +0.67 SE) |
+|  |  | b1404 ROCm | 0.01230 ± 0.00032 | 0.00937 | 0.0596 | 0.365 | 92.65 ± 0.58 % | — |
+| Bonsai-4B-HRX | 16.5100 ± 1.17434 | HRX (strict) | 0.00014 ± 0.00001 | 0.00010 | 0.0008 | 0.004 | 99.46 ± 0.16 % | **PASS** (KLD −9.90 SE, top +0.60 SE) |
+|  |  | b1404 ROCm | 0.00021 ± 0.00001 | 0.00015 | 0.0011 | 0.003 | 99.31 ± 0.18 % | — |
+| Llama-3.2-1B-Instruct-HRX | 14.7350 ± 0.92788 | HRX (strict) | 0.00174 ± 0.00007 | 0.00115 | 0.0112 | 0.090 | 98.82 ± 0.24 % | **PASS** (KLD −4.37 SE, top +0.69 SE) |
+|  |  | b1404 ROCm | 0.00226 ± 0.00009 | 0.00151 | 0.0151 | 0.124 | 98.58 ± 0.26 % | — |
 
-HRX is lower on mean KLD and median for all four; the 99 % tail is lower for LFM2-1.2B, MiniCPM5-1B and
-MiniCPM-V-4.6 (higher for gemma-3-270m), the maximum is higher for LFM2-1.2B and MiniCPM5-1B (lower for
-gemma-3-270m, equal for MiniCPM-V-4.6), and same top-1 is higher for all four. All four pass under the
+HRX is lower on mean KLD and median for all seven; the 99 % tail is lower for LFM2-1.2B, MiniCPM5-1B,
+MiniCPM-V-4.6, PromptBridge-0.6b-Alpha, Bonsai-4B and Llama-3.2-1B (higher for gemma-3-270m), the maximum is
+higher for LFM2-1.2B, MiniCPM5-1B and Bonsai-4B (lower for gemma-3-270m, PromptBridge-0.6b-Alpha and
+Llama-3.2-1B, equal for MiniCPM-V-4.6), and same top-1 is higher for all seven. All seven pass under the
 12-18 00:45 uniform 2-SE bar.
 
 ## Nemotron-3-Nano-30B-A3B-GGUF entry (2026-12-17)
