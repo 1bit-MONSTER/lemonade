@@ -1860,3 +1860,59 @@ The mmproj file is `mmproj-Qwen3VL-8B-Instruct-F16.gguf`, 1,159,029,824 B (1,105
 HRX mean KLD is 0.009695 ± 0.002734 vs b1404 0.010506 ± 0.003529 (delta −0.000811, combined SE 0.004464 = −0.18 SE); same top-1 is 95.490 ± 0.460 % vs 95.245 ± 0.471 % (delta +0.245 %, combined SE 0.658 % = +0.37 SE). Median is 0.004839 vs 0.004961 and maximum is 5.572999 vs 7.196963 (both lower for HRX); the 99 % tail is 0.036366 vs 0.035215 (HRX +0.001151 higher). Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — both headline deltas are well inside 2 SE (mean KLD −0.18 SE, same-top-1 +0.37 SE).
 
 The proof exercises the text path (load, two chat answers, decode, golden, distribution check); the row's `vision` path is not claimed by this entry.
+
+## GLM-4.5-Air-UD-Q4K-XL-GGUF proof entry (2026-12-18, engine#3741)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven on our own build of
+the K4 ROPE head-count fix (fork llama.cpp **PR #720**, head `28c42f94effcc37f250ed9bebcc215770fb7e07d`
+on fork trunk `f539ade269`). At the installed package e4957ae2/e73d, 96-head query ROPE was claimed by
+`fused-context-claim.h` but declined by the ROPE matcher (`head_count <= 64`) and the first decode graph
+failed with `unsupported HRX node 7: ROPE output=f32[128,96,2,1]` / `ROPE matcher rejected`. Per the
+orchestrator 13:45 directive the row proof runs on a build of our own and names the commit; the catalogue
+entry lands with the next llama.cpp pin carrying #720. The ROPE fix raises the standalone ROPE head-count
+range, matcher and claim to 256 with no kernel body change (device tests: `hrx-ops-test` 2/2, `test-backend-ops`
+ROPE 96-head 2/2 and ROPE+SET_ROWS 96-head 1/1; identity old trunk `f539ade269` vs head `28c42f94ef` on
+dense Qwen3-1.7B and MoE Qwen3-Coder-30B-A3B: tokens/text/dispatch counts identical).
+
+**Proof build identity:** `llama-server 1.1.1-dev (build 14239, commit 28c42f94ef)` sha256
+`b4785cac95a955b7455b2eb35cb3c37a5fae19cbd32abf95de75eab46064c467`; `llama-perplexity` sha256
+`6f1a72cadd6c7597a119172bac886e2c69e9c2f4d095972ccf0ba4e9969a8167`. Private lemond (package wrapper
+`2026.53.0~2091.f2806740`) launched the child with `ONEBIT_HRX_LLAMA_SERVER=work/build-glm-rope/bin/llama-server`
+and `GGML_BACKEND_PATH=.../libggml-hrx.so`; child argv `... --device HRX0 --ctx-size 4096 --jinja --metrics
+--spec-type draft-mtp --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. One `box-hold gpu`
+ticket 2026-12-18 19:12:39–19:25:07Z. Strict placement: `placement: 3103 nodes, 1 off HRX (GET_ROWS x 1),
+1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`; dispatch
+counts include `common.rope.f32 x659` and `common.rope_set_rows.f32 x659`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| GLM-4.5-Air-UD-Q4K-XL-GGUF | `unsloth/GLM-4.5-Air-GGUF@506d64aa8c5cfe9dbbf00bc7a15739438f83204d : UD-Q4_K_XL/GLM-4.5-Air-UD-Q4_K_XL-00001-of-00002.gguf` | `1acd6d4acdb4f463c9a61696cb7e830e1a34134e610b573e87a4397adcd90bd7` | 83.0 s | 169 → 65,703 (63,887) | Paris / 391 | 19.0 / 19.0 / 18.6 | PASS 14, 0.325 |
+
+The model is two shards: `GLM-4.5-Air-UD-Q4_K_XL-00001-of-00002.gguf` 49,580,287,296 B sha256
+`1acd6d4acdb4f463c9a61696cb7e830e1a34134e610b573e87a4397adcd90bd7` and `...-00002-of-00002.gguf`
+18,140,784,576 B sha256 `8e220a3cdf4e19763cc7a5fd0a6215f1da1b3fda1306e64e88456d045c2007f8`; total
+67,721,071,872 B (63.07 GiB), both hashes match the HF LFS oids. Pulled under the size+150 rule
+(16:04:48–16:15:25Z); the model stayed on disk for this proof. `dmesg` amdgpu fault/timeout/reset lines
+unchanged (**3 → 3**).
+
+**Condition 1: golden, 64 greedy tokens per prompt.** Against b1404 the golden is **PASS**: 14/20 prompts
+full match, 6 near-ties ≤0.325 nat, FAIL 0. The same-build CPU-f32 second reference (`llama-server --device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`) also passes every prompt: 13/20 full matches, 7 near-ties
+≤0.603 nat, FAIL 0. Dual-reference `followed`: **both 20 / b1404 0 / cpu-f32 0 / neither 0**.
+
+**Condition 2: distribution against the same-build CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+`wiki.test.raw`; the base was recorded by the same `28c42f94ef` build's `llama-perplexity` on the CPU
+(`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; binary sha256 `6f1a72ca…`; PPL **2.4345 ± 0.09846**;
+base 618,364,884 B sha256 `95d799319911889985428a014b4084cdd364a6c92d155d0f94abf123b8964fd7`). Arms ran in
+the same `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 | PPL(Q) |
+|---|---|---|---|---|---|---|
+| HRX (build 28c42f94ef, HRX0, strict) | **0.010078 ± 0.000784** | 0.001629 | 0.134435 | 0.827569 | **97.059 ± 0.374 %** | 2.449893 ± 0.099768 |
+| llama.cpp ROCm b1404 (`-ngl 99`) | **0.009954 ± 0.000869** | 0.001460 | 0.111409 | 1.186111 | **96.912 ± 0.383 %** | 2.430422 ± 0.098844 |
+
+HRX mean KLD is 0.010078 ± 0.000784 vs b1404 0.009954 ± 0.000869 (delta +0.000124, combined SE 0.001170
+= **+0.11 SE**); same top-1 is 97.059 ± 0.374 % vs 96.912 ± 0.383 % (delta +0.147 %, combined SE 0.535 %
+= **+0.27 SE**). Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD
+or same-top-1): **PASS**. Maximum KLD is lower for HRX (0.827569 vs 1.186111); median and 99 % tail are
+slightly higher. Artifacts: `~/briefs/3741-rows/GLM-4.5-Air-UD-Q4K-XL-GGUF/`.
