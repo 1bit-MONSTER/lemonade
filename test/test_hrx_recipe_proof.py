@@ -64,7 +64,6 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 LEGACY = [
     "Llama-3.2-3B-Instruct-HRX",
     "Meta-Llama-3.1-8B-Instruct-HRX",
-    "Mistral-Small-3.2-24B-Instruct-2506-HRX",
     "Qwen3-1.7B-HRX",
     "Qwen3-30B-A3B-Instruct-2507-HRX",
     "Qwen3.5-0.8B-HRX",
