@@ -63,7 +63,6 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 # Pre-#116 `llamacpp-hrx` rows with no proof entry (server_models.json at 838e582).
 LEGACY = [
     "Qwen3-1.7B-HRX",
-    "Qwen3-30B-A3B-Instruct-2507-HRX",
     "Qwen3.5-0.8B-HRX",
     "Qwen3.5-35B-A3B-HRX",
 ]
