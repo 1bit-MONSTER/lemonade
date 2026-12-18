@@ -849,6 +849,26 @@ returned `Paris` / `391` stop (50 / 73 predicted tokens, reasoning 179 / 273 cha
 load, two chat answers, decode and the 20-prompt golden against b1404; the other 11 golden prompts are
 near-tie swaps (max gap 0.344 nat), none a full mismatch (`FAIL 0`).
 
+## Gemma-4-31B-it-GGUF entry (2026-12-18)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since; vision row, carries
+`mmproj-F16.gguf` and the `vision` label) was proven by a direct `lemond` proof on the installed DL=ON
+package of 2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system
+aa5d8466f50f built 2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit 0d405c5`, under one
+`box-hold gpu` ticket. The strict placement observer (in `lemond-Gemma-4-31B-it-GGUF.log`) reports
+`placement: 2463 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 3 graph splits, 1
+inactive-branch node(s) not counted (GET_ROWS x 1)`. The re-proof ran on fork main `f9fcebfb2` on the
+llama.cpp HRX-server route; the catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Gemma-4-31B-it-GGUF | `unsloth/gemma-4-31B-it-GGUF@c1ac76e99d5513b141e8adde7288b85c3f9c32ec : gemma-4-31B-it-Q4_K_M.gguf` | `38bd64c852c4b460434cc7162fa9bdcf242faf86502581a754cb72956bb17f84` (mmproj-F16 `6edcca228213c28d3567a35d22f849eea52d8360875093851959adf5d2f270eb`) | 3.7 s | 169 → 19,507 (17,475) | Paris / 391 | 11.3, 11.3, 11.3 | PASS 19, 0.085 |
+
+`dmesg` amdgpu fault/timeout/reset lines: 0. Model file 18,323,733,440 B (17,475 MiB) plus mmproj-F16
+1,198,957,024 B (1,143 MiB); GPU growth at ready is 19,338 MiB. The proof exercises the text path (load,
+two chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry. Decode is
+11.3 tok/s: a dense 31B model, a speed fact not a defect.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
