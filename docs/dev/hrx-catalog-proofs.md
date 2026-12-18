@@ -831,6 +831,21 @@ at ready is 59,900 MiB, 39 MiB over the file. The proof exercises load, two chat
 20-prompt golden against b1404; the other 13 golden prompts are near-tie swaps (max gap 0.428 nat), none a
 full mismatch (`FAIL 0`).
 
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 293.4175 ± 18.68344; the split model loaded from shard
+`00001-of-00002`).
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.03993 ± 0.00359 | 0.00828 | 0.527 | 4.003 | 86.08 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.03681 ± 0.00311 | 0.00946 | 0.545 | 2.684 | 85.98 % |
+
+Mean KLD delta +0.003116 (combined SE 0.004746 = 0.66 SE); same top-1 delta +0.098 % (combined SE
+1.086 % = 0.09 SE). Median is lower for HRX (0.00828 vs 0.00946) and the 99 % tail slightly lower (0.527
+vs 0.545); the maximum is higher for HRX (4.003 vs 2.684). Both headline deltas are inside 2 combined SE
+(KLD +0.66 SE, same-top-1 +0.09 SE): condition 2 PASS under the 12-18 00:45 uniform bar.
+
 ## Muse-Glimmer-30B-GGUF entry (2026-12-17)
 
 This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
