@@ -681,6 +681,22 @@ completed all 12 requests in about 2.7 s each. The stall is recorded here and wa
 
 **Scope:** the `vision` path is not claimed.
 
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 539.4608 ± 66.13444) with the installed package
+`1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.24928 ± 0.01998 | 0.05102 | 4.696 | 13.346 | 81.67 ± 0.86 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.27824 ± 0.02059 | 0.05975 | 3.878 | 13.822 | 80.64 ± 0.88 % |
+
+HRX mean KLD is 0.249278 ± 0.019979 vs b1404 0.278237 ± 0.020593 (delta −0.028959, combined SE 0.028692
+= −1.01 SE); same top-1 is 81.67 ± 0.86 % vs 80.64 ± 0.88 % (delta +1.030 %, combined SE 1.225 % = +0.84
+SE). HRX is lower on mean KLD, median (0.0510 vs 0.0597) and max (13.346 vs 13.822), higher on same top-1
+and the 99 % tail (4.696 vs 3.878). Both headline deltas are inside 2 combined SE (KLD −1.01 SE,
+same-top-1 +0.84 SE); condition 2 PASS under the 12-18 00:45 uniform bar.
+
 ## llama-perplexity KL base file: Mean PPL(base) exact from fork llama.cpp c5a5e723 (2026-12-18)
 
 **From fork commit `c5a5e72350edd10e1013f5a35e6e0e17c832e5f5`** (llama.cpp #695, on `1bit/hrx-vulkan-patched`),
