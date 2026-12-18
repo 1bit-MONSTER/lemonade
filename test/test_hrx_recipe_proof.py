@@ -18,8 +18,8 @@
 Scope, stated so the gate is not read as wider than it is:
   - PROVEN rows are the ones with a proof entry in `docs/dev/hrx-catalog-proofs.md` (checked in full by
     `test_hrx_catalogue_rows.py`).
-  - LEGACY are the 3 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
-    (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Twenty-six of
+  - LEGACY are the 2 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
+    (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Twenty-seven of
     the original 29 have since gained proof entries in the proofs page and left this list.
   - PENDING are the 8 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
     proof entry each; they are NOT covered by the proof gate yet. `K2-Horizon-MoVA-36B-A4B-GGUF`,
@@ -63,7 +63,6 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 # Pre-#116 `llamacpp-hrx` rows with no proof entry (server_models.json at 838e582).
 LEGACY = [
     "Qwen3-1.7B-HRX",
-    "Qwen3.5-0.8B-HRX",
     "Qwen3.5-35B-A3B-HRX",
 ]
 
