@@ -1257,3 +1257,24 @@ Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order (file pulled
 | llama.cpp ROCm b1404 (`-ngl 99`) | 0.001459 ± 0.000054 | 0.000693 | 0.010251 | 0.051329 | 98.186 % |
 
 HRX mean KLD is 0.001479 ± 0.000058 vs b1404 0.001459 ± 0.000054 (delta +0.000020, combined SE 0.000079 = +0.25 SE); same top-1 is 97.990 ± 0.311 % vs 98.186 ± 0.296 % (delta −0.196 %, combined SE 0.429 % = −0.46 SE). Median is 0.000692 vs 0.000693, 99 % tail 0.009441 vs 0.010251 (HRX lower), maximum 0.063345 vs 0.051329. Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — both headline deltas are well inside 2 SE (mean KLD +0.25 SE, same-top-1 −0.46 SE).
+
+## Mistral-Small-3.2-24B-Instruct-2506-HRX proof entry (2026-12-18, engine#3741)
+
+Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order (file pulled under the size+150 GB free rule: /data had 190 GB free at pull time; 14.33 GB file, /data 176 GB free after). One direct `lemond` proof in one `box-hold gpu` ticket (strict), text path.
+
+**Package identity:** installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, private lemond `2026.53.0~2091.f2806740` (binaries via `pkg-noloom` → /opt package). Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server` (invoked through the pkg symlink farm) `--device HRX0 --ctx-size 4096 --jinja --metrics --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. The strict placement observer (in `/data/dev/cl-3741/lem/lemond.log`) reports `placement: 1249 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. `1bit serve: memory: need 14.47 GiB (mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf: weights 13.35 + KV/state 0.62 + compute 0.50) at ctx 4096`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Mistral-Small-3.2-24B-Instruct-2506-HRX | `bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF@b3592d09be469bedab6be51f577824b3b6b76ba1 : mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf` | `80f5bda68f156f12650ca03a0a2dbfae06a215ac41caa773b8631a479f82415e` | 2.4 s | 169 → 14,506 (14,333,915,264 B, 13,670 MiB) | Paris / `17 * 23 = 391.` | 15.2 / 15.2 / 15.2 | PASS 15 full, max gap 0.426, 0 bad |
+
+`dmesg` amdgpu fault/timeout/reset lines unchanged (3 → 3). Golden: 15/20 prompts full 64-token match against b1404; the 5 remaining are near-ties (hash map 0.190, process/thread 0.050, Romeo/Juliet 0.426, bash one-liner 0.313, Fahrenheit 0.021 nat), no full mismatch.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of wiki.test.raw (sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`); the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 5.6657 ± 0.29427; base sha256 `1fd1b21db4de46b71d8d9e60324989d21cd452d020ec53144781d2d86c47937c`). Arms ran in one `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.005821 ± 0.000602 | 0.001889 | 0.065643 | 0.942421 | 96.275 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.009160 ± 0.000826 | 0.003244 | 0.096209 | 1.235956 | 95.294 % |
+
+HRX mean KLD is 0.005821 ± 0.000602 vs b1404 0.009160 ± 0.000826 (delta −0.003339, combined SE 0.001022 = −3.27 SE); same top-1 is 96.275 ± 0.419 % vs 95.294 ± 0.469 % (delta +0.981 %, combined SE 0.629 % = +1.56 SE). Median is 0.001889 vs 0.003244, 99 % tail 0.065643 vs 0.096209, maximum 0.942421 vs 1.235956 (all lower for HRX). Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — HRX mean KLD is lower (better) by 3.27 SE and same-top-1 is higher by 1.56 SE.
