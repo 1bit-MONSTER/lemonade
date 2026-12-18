@@ -1315,3 +1315,74 @@ Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order (file pulled
 | llama.cpp ROCm b1404 (`-ngl 99`) | 0.009160 ± 0.000826 | 0.003244 | 0.096209 | 1.235956 | 95.294 % |
 
 HRX mean KLD is 0.005821 ± 0.000602 vs b1404 0.009160 ± 0.000826 (delta −0.003339, combined SE 0.001022 = −3.27 SE); same top-1 is 96.275 ± 0.419 % vs 95.294 ± 0.469 % (delta +0.981 %, combined SE 0.629 % = +1.56 SE). Median is 0.001889 vs 0.003244, 99 % tail 0.065643 vs 0.096209, maximum 0.942421 vs 1.235956 (all lower for HRX). Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — HRX mean KLD is lower (better) by 3.27 SE and same-top-1 is higher by 1.56 SE.
+## Llama-3.2-3B-Instruct-HRX proof entry (2026-12-18, engine#3741)
+
+Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order. One direct `lemond` proof and
+Condition-2 arms in one combined `box-hold gpu` ticket with the other two small legacy rows
+(2026-12-18T08:32:16–08:35:38Z, rc=0; this row 08:33:06–08:34:03Z). Text path only; the catalogue row
+carries no `mmproj` and no `vision` label.
+
+**Package identity:** installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, private lemond `2026.53.0~2091.f2806740`. Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server` `--device HRX0 --ctx-size 4096 --jinja --metrics --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. File pulled from Hugging Face `main` into the proof cache; sha256 matches the HF LFS oid. The strict placement observer (in the run's `lemond.log`) reports `placement: 877 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 58 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. `1bit serve: memory: need 2.86 GiB (Llama-3.2-3B-Instruct-UD-Q4_K_XL.gguf: weights 1.92 + KV/state 0.44 + compute 0.50) at ctx 4096`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Llama-3.2-3B-Instruct-HRX | `unsloth/Llama-3.2-3B-Instruct-GGUF@e7d0997e49c9cb00d88b4c1a6a16aa894b0bbc31 : Llama-3.2-3B-Instruct-UD-Q4_K_XL.gguf` | `2ca38452bd9f4348251abbc3f8234ecf0ddf9b96bfcbe639d4375b2721175d0b` | 1.2 s | 169 → 2,798 (2,060,886,464 B, 1,965 MiB) | Paris. / 391 | 80.6 / 80.4 / 81.8 | PASS 15, 0.165 |
+
+`dmesg` amdgpu fault/timeout/reset lines unchanged (3 → 3). Golden: 15/20 prompts full 64-token match against b1404; the remaining 5 are near-ties ≤0.165 nat, no full mismatch (`bad 0`). Because b1404 alone passes every prompt, the CPU-f32 second reference is not invoked.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of wiki.test.raw (sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`); the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 11.1165 ± 0.67935; base sha256 `00d691cf4aedce7e90f5db99e45e43fdc12299753119dd85a72b87b3d3059576`). Arms ran in the same `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.001145 ± 0.000052 | 0.000688 | 0.009031 | 0.046873 | 97.990 ± 0.311 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.001377 ± 0.000060 | 0.000830 | 0.010252 | 0.047220 | 98.137 ± 0.299 % |
+
+HRX mean KLD is 0.001145 ± 0.000052 vs b1404 0.001377 ± 0.000060 (delta −0.000232, combined SE 0.000079 = −2.92 SE); same top-1 is 97.990 ± 0.311 % vs 98.137 ± 0.299 % (delta −0.147 %, combined SE 0.431 % = −0.34 SE). Median is 0.000688 vs 0.000830, 99 % tail 0.009031 vs 0.010252, maximum 0.046873 vs 0.047220. Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — HRX mean KLD is lower (better) by 2.92 SE and same-top-1 is statistically indistinguishable (−0.34 SE).
+
+## Meta-Llama-3.1-8B-Instruct-HRX proof entry (2026-12-18, engine#3741)
+
+Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order. One direct `lemond` proof and
+Condition-2 arms in one combined `box-hold gpu` ticket with the other two small legacy rows
+(2026-12-18T08:32:16–08:35:38Z, rc=0; this row 08:34:03–08:35:38Z). Text path only; the catalogue row
+carries no `mmproj` and no `vision` label.
+
+**Package identity:** installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, private lemond `2026.53.0~2091.f2806740`. Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server` `--device HRX0 --ctx-size 4096 --jinja --metrics --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. File pulled from Hugging Face `main` into the proof cache; sha256 matches the HF LFS oid. The strict placement observer (in the run's `lemond.log`) reports `placement: 1001 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 66 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. `1bit serve: memory: need 5.58 GiB (Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf: weights 4.58 + KV/state 0.50 + compute 0.50) at ctx 4096`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Meta-Llama-3.1-8B-Instruct-HRX | `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF@bf5b95e96dac0462e2a09145ec66cae9a3f12067 : Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf` | `7b064f5842bf9532c91456deda288a1b672397a54fa729aa665952863033557c` | 1.5 s | 169 → 5,348 (4,920,739,232 B, 4,693 MiB) | Paris. / 391 | 40.4 / 40.4 / 39.4 | PASS 13, 0.158 |
+
+`dmesg` amdgpu fault/timeout/reset lines unchanged (3 → 3). Golden: 13/20 prompts full 64-token match against b1404; the remaining 7 are near-ties ≤0.158 nat, no full mismatch (`bad 0`). Because b1404 alone passes every prompt, the CPU-f32 second reference is not invoked.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of wiki.test.raw (sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`); the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 8.0114 ± 0.43492; base sha256 `6b989391b1d2b945a18e069a070ef1c7eb07bea3705a2b85bb6e0f96c413723f`). Arms ran in the same `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.001458 ± 0.000071 | 0.000883 | 0.011464 | 0.070255 | 98.088 ± 0.303 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.001737 ± 0.000078 | 0.001071 | 0.014148 | 0.061383 | 97.990 ± 0.311 % |
+
+HRX mean KLD is 0.001458 ± 0.000071 vs b1404 0.001737 ± 0.000078 (delta −0.000279, combined SE 0.000105 = −2.65 SE); same top-1 is 98.088 ± 0.303 % vs 97.990 ± 0.311 % (delta +0.098 %, combined SE 0.434 % = +0.23 SE). Median is 0.000883 vs 0.001071, 99 % tail 0.011464 vs 0.014148, maximum 0.070255 vs 0.061383. Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — HRX mean KLD is lower (better) by 2.65 SE and same-top-1 is higher by 0.23 SE.
+
+## Qwen3.5-2B-HRX proof entry (2026-12-18, engine#3741)
+
+Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order. One direct `lemond` proof and
+Condition-2 arms in one combined `box-hold gpu` ticket with the other two small legacy rows
+(2026-12-18T08:32:16–08:35:38Z, rc=0; this row 08:32:16–08:33:06Z). Text path only; the catalogue row
+carries no `mmproj` and no `vision` label.
+
+**Package identity:** installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, private lemond `2026.53.0~2091.f2806740`. Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server` `--device HRX0 --ctx-size 4096 --jinja --metrics --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. File pulled from Hugging Face `main` into the proof cache; sha256 matches the HF LFS oid. The strict placement observer (in the run's `lemond.log`) reports `placement: 1576 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)` at load; later graphs report `placement: 1215 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. `1bit serve: memory: need 1.81 GiB (Qwen3.5-2B-UD-Q4_K_XL.gguf: weights 1.25 + KV/state 0.07 + compute 0.50) at ctx 4096`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-2B-HRX | `unsloth/Qwen3.5-2B-GGUF@f6d5376be1edb4d416d56da11e5397a961aca8ae : Qwen3.5-2B-UD-Q4_K_XL.gguf` | `0af96165ea615bea39a04118d63f0b6d35908aea850ee4a51aa6151d851b8b35` | 1.3 s | 169 → 1,707 (1,339,752,704 B, 1,278 MiB) | Paris / 391 | 122.1 / 120.2 / 124.1 | PASS 14, 0.188 |
+
+`dmesg` amdgpu fault/timeout/reset lines unchanged (3 → 3). Golden: 14/20 prompts full 64-token match against b1404; the remaining 6 are near-ties ≤0.188 nat, no full mismatch (`bad 0`). Because b1404 alone passes every prompt, the CPU-f32 second reference is not invoked.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of wiki.test.raw (sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`); the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 13.5927 ± 0.86830; base sha256 `20b7b29012929eaccd3ca7afda54438fc7c3b7def6f790b361d9d29dfed006cf`). Arms ran in the same `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.002478 ± 0.000064 | 0.001927 | 0.012628 | 0.067469 | 96.863 ± 0.386 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.002855 ± 0.000068 | 0.002228 | 0.013706 | 0.044911 | 96.814 ± 0.389 % |
+
+HRX mean KLD is 0.002478 ± 0.000064 vs b1404 0.002855 ± 0.000068 (delta −0.000377, combined SE 0.000093 = −4.04 SE); same top-1 is 96.863 ± 0.386 % vs 96.814 ± 0.389 % (delta +0.049 %, combined SE 0.548 % = +0.09 SE). Median is 0.001927 vs 0.002228, 99 % tail 0.012628 vs 0.013706, maximum 0.067469 vs 0.044911. Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — HRX mean KLD is lower (better) by 4.04 SE and same-top-1 is higher by 0.09 SE.
