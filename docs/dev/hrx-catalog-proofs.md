@@ -491,6 +491,21 @@ The GPU growth at ready is 24,282 MiB: 6,318 MiB over the model and mmproj files
 The b1404 reference ran without drafting. Greedy drafting is lossless, so the 64-token goldens compare like for like.
 The proof exercises the text path: load, two chat answers, drafted decode and the golden. The `vision` path is not
 claimed by this entry.
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 6.4627 ± 0.35377) with the installed package `1bit 0.0.1
+(engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00203 ± 0.00011 | 0.00093 | 0.0225 | 0.114 | 97.60 ± 0.34 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00226 ± 0.00012 | 0.00106 | 0.0219 | 0.113 | 97.26 ± 0.36 % |
+
+HRX mean KLD is 0.002033 ± 0.000107 vs b1404 0.002259 ± 0.000117 (delta −0.000226, combined SE 0.000159
+= −1.43 SE); same top-1 is 97.60 ± 0.34 % vs 97.26 ± 0.36 % (delta +0.343 %, combined SE 0.496 % = +0.69
+SE). HRX is lower on mean KLD and median (0.00093 vs 0.00106), higher on same top-1, the 99 % tail
+(0.0225 vs 0.0219) and the maximum (0.114 vs 0.113); condition 2 PASS under the 12-18 00:45 uniform bar.
+
 
 ## Qwen3.5-4B-GGUF entry (2026-12-17)
 
@@ -655,6 +670,21 @@ stated as measured.
 **Decode:** this is the undrafted sibling of `Qwen3.6-27B-MTP-GGUF`. Its 12.2 tok/s is plain decode.
 
 **Scope:** the `vision` path is not claimed.
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-18).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 6.4478 ± 0.35248) with the installed package `1bit 0.0.1
+(engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00231 ± 0.00017 | 0.00101 | 0.0228 | 0.269 | 97.75 ± 0.33 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00263 ± 0.00019 | 0.00115 | 0.0239 | 0.280 | 97.70 ± 0.33 % |
+
+HRX mean KLD is 0.002312 ± 0.000174 vs b1404 0.002629 ± 0.000188 (delta −0.000317, combined SE 0.000256
+= −1.24 SE); same top-1 is 97.75 ± 0.33 % vs 97.70 ± 0.33 % (delta +0.049 %, combined SE 0.467 % = +0.10
+SE). HRX is lower on mean KLD, median (0.00101 vs 0.00115), 99 % (0.0228 vs 0.0239) and max (0.269 vs
+0.280) and equal on same top-1; condition 2 PASS under the 12-18 00:45 uniform bar.
+
 
 ## Gemma-4-12B-it-GGUF entry (2026-12-17)
 
