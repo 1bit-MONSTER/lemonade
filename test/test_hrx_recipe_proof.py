@@ -44,7 +44,9 @@ Scope, stated so the gate is not read as wider than it is:
     card) passed its re-proof once `lemonade-hrx` passed `--no-loom` (engine #4623) and is returned to
     `llamacpp-hrx` with its proof entry; `Qwen3-Coder-30B-A3B-Instruct-GGUF` (golden FAIL against b1404 alone)
     passed under the dual-reference rule (engine#3741, orchestrator 12-17 11:20 and 13:45) and is returned to
-    `llamacpp-hrx` with its proof entry.
+    `llamacpp-hrx` with its proof entry; `Qwen3-VL-8B-Instruct-GGUF` (exit 5: `1bit serve` chose its Loom card)
+    passed its re-proof on the installed package once `lemonade-hrx` passed `--no-loom` (engine #4623) and is
+    returned to `llamacpp-hrx` with its proof entry.
 
 No row outside LEGACY and PENDING may take `llamacpp-hrx` without a proof entry, and a row with a proof
 entry in the page that exists in the catalogue must carry the recipe.
@@ -78,7 +80,6 @@ PENDING = [
 # Rows reverted by this PR: no proof entry, so they must not carry the recipe.
 REVERTED = [
     "Gemma-4-12B-it-MTP-GGUF",
-    "Qwen3-VL-8B-Instruct-GGUF",
     "Inkling-2-Mini-GGUF",
 ]
 

@@ -1435,7 +1435,7 @@
   "Qwen3-VL-8B-Instruct-GGUF": {
     "checkpoint": "Qwen/Qwen3-VL-8B-Instruct-GGUF:Q4_K_M",
     "mmproj": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
-    "recipe": "llamacpp",
+    "recipe": "llamacpp-hrx",
     "suggested": true,
     "labels": [
       "chat",
