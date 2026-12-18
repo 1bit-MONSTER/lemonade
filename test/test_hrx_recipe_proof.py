@@ -21,13 +21,14 @@ Scope, stated so the gate is not read as wider than it is:
   - LEGACY are the 3 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
     (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Twenty-six of
     the original 29 have since gained proof entries in the proofs page and left this list.
-  - PENDING are the 8 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
+  - PENDING are the 7 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
     proof entry each; they are NOT covered by the proof gate yet. `K2-Horizon-MoVA-36B-A4B-GGUF`,
     `Nemotron-3-Nano-30B-A3B-GGUF`, `Qwen3.6-27B-MTP-GGUF`, `Qwen3.6-27B-GGUF`, `Qwen3-Next-80B-A3B-Instruct-GGUF`,
     `Qwen3-Coder-Next-GGUF`, `gpt-oss-120b-GGUF`, `Gemma-4-31B-it-GGUF`, `Qwen3.6-35B-A3B-GGUF`,
-    `Qwen3.6-35B-A3B-MTP-GGUF`, `Ornith-1.5-35B-A3B-GGUF` and `Gemma-4-26B-A4B-it-GGUF` passed their proofs (`Qwen3-Next-80B-A3B-Instruct-GGUF` on the package of
+    `Qwen3.6-35B-A3B-MTP-GGUF`, `Ornith-1.5-35B-A3B-GGUF`, `Gemma-4-26B-A4B-it-GGUF` and `Qwen4-35B-A3B-GGUF` passed their proofs (`Qwen3-Next-80B-A3B-Instruct-GGUF` on the package of
     2026-12-16 20:18Z, engine `a6c9f5e5`, llama.cpp `ba31314c12fb`; `Qwen3-Coder-Next-GGUF`, `gpt-oss-120b-GGUF`, `Muse-Glimmer-30B-GGUF`, `Flint-GGUF`, `Gemma-4-31B-it-GGUF`, `Qwen3.6-35B-A3B-GGUF`, `Qwen3.6-35B-A3B-MTP-GGUF`, `Ornith-1.5-35B-A3B-GGUF` and `Gemma-4-26B-A4B-it-GGUF` on the DL=ON
     package of 2026-12-17, engine `1b02c13a`, llama.cpp `0d405c59`; `Qwen3.6-27B-GGUF` and `Gemma-4-12B-it-GGUF` at `0d405c59` too);
+    `Qwen4-35B-A3B-GGUF` passed on the installed package of 2026-12-18, engine `e4957ae2`, llama.cpp `e73d0230d8`;
     all carry entries in the proofs page (dropped from PENDING).
     `Gemma-4-12B-it-MTP-GGUF` fails its load (its MTP head is a separate draft GGUF, which the
     `llamacpp-hrx` launch does not pass) and is moved back to `llamacpp` in REVERTED.
@@ -75,7 +76,6 @@ PENDING = [
     "Llama-4-Scout-17B-16E-Instruct-GGUF",
     "Qwen3.5-122B-A10B-GGUF",
     "Qwen3.5-122B-A10B-MTP-GGUF",
-    "Qwen4-35B-A3B-GGUF",
     "gpt-oss-120b-mxfp-GGUF",
 ]
 

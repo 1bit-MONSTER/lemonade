@@ -1513,3 +1513,81 @@ Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order (next unclai
 | llama.cpp ROCm b1404 (`-ngl 99`) | 0.006176 ± 0.000211 | 0.003770 | 0.037999 | 0.219007 | 95.980 % |
 
 HRX mean KLD is 0.006230 ± 0.000298 vs b1404 0.006176 ± 0.000211 (delta +0.000054, combined SE 0.000365 = +0.15 SE); same top-1 is 95.588 ± 0.455 % vs 95.980 ± 0.435 % (delta −0.392 %, combined SE 0.630 % = −0.62 SE). Median is 0.003681 vs 0.003770, 99 % tail 0.036782 vs 0.037999 (HRX lower on both), maximum 0.345250 vs 0.219007. Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — both headline deltas are well inside 2 SE (mean KLD +0.15 SE, same-top-1 −0.62 SE).
+
+## Qwen4-35B-A3B-GGUF entry (2026-12-18)
+
+This upstream vision row (`llamacpp-hrx` assigned by #116, listed PENDING since; carries `mmproj-F16.gguf`
+and the `vision` label; labels `chat`, `vision`, `tool-calling`, `hot`) was proven by a direct `lemond`
+proof on the installed package of 2026-12-18: `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db
+hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, llama-server `1.1.1-dev (build 13109, commit
+e73d0230d)`, under one `box-hold gpu` ticket. The row's GGUF carries its own embedded MTP head; `lemond`
+started the child with `--mmproj … --spec-type draft-mtp` (MTP drafting enabled; the last ten logged
+requests had acceptance 0.51–0.94, mean len 2.5–3.7), so decode is drafted. The strict placement observer
+reports `placement: 5748 nodes, 6 off HRX (CONT x 4, GET_ROWS x 2), 6 by design, 0 unexplained, 10 graph
+splits, 3 inactive-branch node(s) not counted (DUP x 1, GET_ROWS x 1, SET_ROWS x 1)`. The proof ran with
+private lemond `2026.53.0~2091.f2806740` (catalogue already has this row on `llamacpp-hrx`); the catalogue
+`checkpoints` are the files proven below. The model is a two-shard main GGUF.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden (followed: both / b1404 / CPU f32 / neither) |
+|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B-GGUF | `unsloth/Qwen4-35B-A3B-GGUF@3260a77d6f04ad2a5b227b1915b6a1d148140fad : UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` (+ `…-00002-of-00002.gguf`) | `df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6` (shard 1), `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` (shard 2); mmproj-F16 `3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6` | 20.5 s | 169 → 30,129 (34,561 + mmproj 858) | Paris / 391 | 32.8, 35.2, 35.7 (MTP drafted) | PASS 7/20 full, dual-reference PASS |
+
+`dmesg` amdgpu fault/timeout/reset lines: unchanged (3 → 3). The two main shards total 36,239,364,384 B
+(34,561 MiB); the `mmproj` is 899,283,200 B (858 MiB). GPU growth at ready is 29,960 MiB, 5,458 MiB under
+the main + mmproj files: the load log records `h_nextn_dev_alloc: the device has no events, extracting the
+h_nextn rows to host memory`, so the MTP head's h_nextn rows are in host memory; the 6 graph nodes off HRX
+are by design and the strict observer reports 0 unexplained. `1bit serve` prices 34.56 GiB (weights 33.75,
+KV/state 0.31, compute 0.50) at ctx 4096, with no mmproj or image-encoder workspace.
+
+**Dual-reference rule (orchestrator 11:20 / 13:45 12-17, engine#3741).** Against b1404 alone the golden
+is FAIL (7 full matches of 20; 2 prompts outside the near-tie): `What is the difference between a process
+and a thread?` first diverges at pos 49 (b1404 token 8 vs route token 11, gap 1.048 nat), and `Name the
+planets of the solar system in order.` at pos 0 (b1404 token 16 vs route token 760, gap 1.022 nat).
+Against the second reference — the same engine llama-server on the CPU (f32, `--device none -ngl 0 -t 4`,
+under `~/lb/thermal-run.sh`) — both are full matches. Followed: both 17, cpu-f32 2, b1404 1, neither 0. No
+prompt followed neither reference, so condition 3 is not invoked. Condition 1 PASS.
+
+**Condition 1: golden, 64 greedy tokens per prompt.** "Full" means all 64 tokens match. "Pos N, g" is the
+first divergence and its gap in nat.
+
+| prompt | vs b1404 | vs CPU f32 | followed |
+|---|---|---|---|
+| What is the capital of France? Answer in | full | full | both |
+| Write a Python function that returns the | pos 8, 0.597 | pos 8, 0.645 | both |
+| Explain what a hash map is in two senten | pos 23, 0.095 | pos 12, 0.170 | both |
+| What is 17 * 23? | full | full | both |
+| List three prime numbers greater than 50 | full | full | both |
+| Translate 'good morning' into Spanish an | full | full | both |
+| Write a haiku about compilers. | pos 7, 0.491 | pos 7, 0.061 | both |
+| What does the Unix command `grep -r` do? | pos 39, 0.293 | full | both |
+| Why is the sky blue? Keep it short. | pos 11, 0.300 | pos 13, 0.173 | both |
+| Give me a SQL query that counts rows in  | pos 3, 0.327 | full | both |
+| What is the difference between a process | pos 49, 1.048 | full | cpu-f32 |
+| Name the planets of the solar system in  | pos 0, 1.022 | full | cpu-f32 |
+| Fix the bug: def add(a, b): return a - b | full | pos 62, 0.093 | both |
+| What is the time complexity of binary se | pos 8, 0.015 | pos 8, 0.190 | both |
+| Summarize the plot of Romeo and Juliet i | pos 6, 0.059 | pos 6, 0.419 | both |
+| Write a bash one-liner to count lines in | pos 42, 0.258 | pos 59, 0.016 | both |
+| What year did the first moon landing hap | full | pos 28, 0.039 | both |
+| Convert 100 degrees Fahrenheit to Celsiu | pos 43, 0.176 | pos 43, 0.210 | both |
+| What is a mixture-of-experts language mo | pos 13, 0.391 | pos 13, 1.625 | b1404 |
+| Write a regular expression that matches  | full | full | both |
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+`wiki.test.raw`; the base was recorded by the package `llama-perplexity` on the CPU (`--device none
+-ngl 0 -t 4`, thermal-run) — PPL 7.1275 ± 0.41580. 2-combined-SE bar (engine#3741 orchestrator 00:45):
+HRX passes when not worse than the b1404 reference arm by more than 2 combined SE on mean KLD and
+same-top-1.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.02645 ± 0.00152 | 0.00937 | 0.2875 | 1.642 | 93.97 ± 0.53 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.02753 ± 0.00167 | 0.00894 | 0.3169 | 1.471 | 93.33 ± 0.55 % |
+
+HRX mean KLD is 0.02645 ± 0.00152 vs b1404 0.02753 ± 0.00167 (delta -0.001087, combined SE 0.002262;
+-0.48 SE); same top-1 is 93.97 ± 0.53 % vs 93.33 ± 0.55 % (delta +0.638 %, combined SE 0.763 %; +0.84
+SE). **PASS** under the 2-combined-SE bar.
+
+**Scope:** the proof exercises load, two chat answers, MTP-drafted decode, the dual-reference golden and
+the distribution check. The b1404 reference ran undrafted; greedy drafting is lossless, so the 64-token
+goldens compare like for like. The row's `vision` path is not claimed by this entry.
