@@ -1215,3 +1215,24 @@ Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order (Qwen3.5-35B
 | llama.cpp ROCm b1404 (`-ngl 99`) | 0.002492 ± 0.000056 | 0.001899 | 0.011175 | 0.027660 | 96.422 % |
 
 HRX mean KLD is 0.002287 ± 0.000051 vs b1404 0.002492 ± 0.000056 (delta −0.000205, combined SE 0.000076 = −2.71 SE); same top-1 is 96.618 ± 0.400 % vs 96.422 ± 0.411 % (delta +0.196 %, combined SE 0.574 % = +0.34 SE). Median is 0.001798 vs 0.001899, 99 % tail 0.011273 vs 0.011175, maximum 0.022001 vs 0.027660. Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — HRX mean KLD is lower (better) by 2.71 SE and same-top-1 is statistically indistinguishable (+0.34 SE).
+
+## Qwen3.8-27B-HRX proof entry (2026-12-18, engine#3741)
+
+Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order. One direct `lemond` proof in one `box-hold gpu` ticket (strict), text path; the GGUF carries an MTP head, so the route child ran with `--spec-type draft-mtp` (llama.cpp's MTP labels come from the GGUF metadata, while the catalogue row labels only `chat`). The row's `vision` path is not claimed (no mmproj in this proof).
+
+**Package identity:** installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system aa5d8466f50f built 2026-12-17T11:24:24Z)`, private lemond `2026.53.0~2091.f2806740` (binaries via `pkg-noloom` → /opt package). Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server` (invoked through the pkg symlink farm) `--device HRX0 --ctx-size 4096 --jinja --metrics --spec-type draft-mtp --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. File hardlinked from the `/data/lemonade` cache (no download). The strict placement observer (in `/data/dev/cl-3741/lem/lemond.log`) reports `placement: 4329 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1) (the per-step MTP decode graph reports 56 nodes, 0 unexplained)`. `1bit serve: memory: need 17.14 GiB (Qwen3.8-27B-Q4_K_M.gguf: weights 16.24 + KV/state 0.40 + compute 0.50) at ctx 4096`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.8-27B-HRX | `bartowski/Qwen3.8-27B-GGUF@87410e7b9a5c21e6ca70c0c9cc5237de909fe621 : Qwen3.8-27B-Q4_K_M.gguf` | `880a52af8317974f7b4b064a6bc29ff49e188b91aa218e08eea3078b6b1cc673` | 25.7 s | 169 → 18,486 (17,442,399,968 B, 16,634 MiB) | Paris / `17 * 23 = 391.` | 23.5 / 22.8 / 22.6 | PASS 17 full, max gap 0.074, 0 bad |
+
+`dmesg` amdgpu fault/timeout/reset lines unchanged (3 → 3). Golden: 17/20 prompts full 64-token match against b1404; the 3 remaining are near-ties with gaps 0.0148 (hash map), 0.0115 (add bug) and 0.0740 nat (bash one-liner), no full mismatch.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of wiki.test.raw (sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`); the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 6.6172 ± 0.35802; base sha256 `8d2c4c2e6730bc63c4e34c8f6c05f3cdd6d34f56ab1efcfe41d6f5f7b41d268e`). Arms ran in one `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.002117 ± 0.000109 | 0.000918 | 0.017869 | 0.107201 | 97.598 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.002291 ± 0.000109 | 0.001011 | 0.018605 | 0.089535 | 97.108 % |
+
+HRX mean KLD is 0.002117 ± 0.000109 vs b1404 0.002291 ± 0.000109 (delta −0.000174, combined SE 0.000154 = −1.13 SE); same top-1 is 97.598 ± 0.339 % vs 97.108 ± 0.371 % (delta +0.490 %, combined SE 0.503 % = +0.98 SE). Median is 0.000918 vs 0.001011, 99 % tail 0.017869 vs 0.018605, maximum 0.107201 vs 0.089535. Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — HRX mean KLD is lower (better) by 1.13 SE and same-top-1 is higher by 0.98 SE.
