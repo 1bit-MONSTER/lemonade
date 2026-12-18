@@ -1005,7 +1005,7 @@
   },
   "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF": {
     "checkpoint": "unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF:NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q4_K_XL.gguf",
-    "recipe": "llamacpp",
+    "recipe": "llamacpp-hrx",
     "suggested": true,
     "labels": [
       "chat",

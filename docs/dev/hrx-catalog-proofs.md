@@ -701,22 +701,6 @@ upstream recipe) and listed in REVERTED. The plain `Gemma-4-12B-it-GGUF` row abo
 `Gemma-4-31B-it-MTP-GGUF` has the same separate-draft shape and stays PENDING until it is measured.
 
 
-`NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` was switched to `llamacpp-hrx` by #116 and listed `PENDING`.
-Its direct `lemond` proof on the 2026-12-16 20:18Z package (engine `a6c9f5e5`, llama.cpp `ba31314c12fb`,
-hrx-system `aa5d8466f50f`) fails at load:
-
-- `unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF@f2d3fe3694501008786e81e5f20360cbf715496a : NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q4_K_XL.gguf`
-  sha256 `112bf957489a497c18f60bf8bd44ee1dfa05e87368b8ed7f68998a4e38f275c9` (25,505,724,480 B = 23.8 GiB)
-- pull http 200 in 55.4 s; **load http 500 in 2.81 s**: `/opt/1bit-package/1bit/lemonade-hrx` exits 134
-  (`ggml_abort`) under `GGML_HRX_STRICT=1`: `placement_observer: "node_40" is SSM_SCAN f32
-  ne=[2105344,1,1,1] and is not placed on HRX; 24 of 2282 nodes off HRX (GET_ROWS x 1, SSM_SCAN x 23),
-  48 splits` (a retry in the same ticket: 30 of 2312 off HRX, `CONT x 6, GET_ROWS x 1, SSM_SCAN x 23`,
-  60 splits — same `SSM_SCAN` root).
-- `SSM_SCAN` (hybrid SSM/Mamba layers) has no HRX placement on this pin; not a loom route, not the
-  RMS_NORM/ROPE placement class that the 20:18Z package fixed for Qwen2.5-VL. The row is moved back to
-  `llamacpp` and listed in REVERTED until an HRX `SSM_SCAN` kernel exists (log
-  `lemonproof/row-reprove2-lightning30b.log`; BACKLOG line for cl-qkern).
-
 `Inkling-2-Mini-GGUF` (also switched to `llamacpp-hrx` by #116 and listed `PENDING`) fails its direct
 `lemond` proof on the installed DL=ON package of 2026-12-17 (`1bit 0.0.1`, engine `1b02c13a3792`, llama.cpp
 `0d405c598414`, hrx-system aa5d8466f50f): pull http 200, **load http 500 in 3.4 s**, `lemonade-hrx` exit
@@ -1181,6 +1165,59 @@ median is slightly lower for HRX (0.01173 vs 0.01203), while the 99 % tail and m
 
 The proof exercises the text path (load, two chat answers, decode, golden, distribution check); the row's
 `vision` path (mmproj) is not claimed by this entry.
+
+## NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF entry (2026-12-18)
+
+This upstream row was assigned `llamacpp-hrx` by #116 and reverted to `llamacpp` by #125 when its strict
+load failed on the then-pin (`SSM_SCAN` f32 with K=4 rollback planes had no HRX placement: 23 `SSM_SCAN`
+nodes off HRX, `ggml_abort` exit 134). Fork PR #677 (`e73d0230d8`) added the in-tree Loom `SSM_SCAN` f32
+kernel (K>=1 including rollback planes) and the gap-strided state-cache copy kernel; engine PR #4625
+(`1e119d5f`) pinned it, and the row is returned to `llamacpp-hrx` after this direct `lemond` re-proof.
+
+**Package identity:** installed package `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db
+hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, llama-server `version: 1.1.1-dev (build 13109,
+commit e73d0230d)`.
+- **Route:** a private `lemond` (`2026.53.0~2091.f2806740`) whose `resources/server_models.json` copy had
+  this row's recipe applied locally (`llamacpp-hrx`); it started the package's `lemonade-hrx` and the
+  package's HRX llama-server (`/opt/1bit-package/1bit/hrx/llama/bin/llama-server`, recorded from `/proc`:
+  `--ctx-size 4096 --device HRX0 --jinja --metrics --spec-type draft-mtp --parallel 1 -ngl 99
+  --cache-reuse 256`) under `GGML_HRX_STRICT=1`.
+- **File:** already on the box at the repo's current `main` (`sha256` = HF LFS etag), hardlinked; no
+  download (lemond pull from the cache 200 in 20 s).
+- **Catalogue:** the `checkpoint` is the row proven below.
+- **Ticket:** one `box-hold gpu`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden (followed: both / b1404 / CPU f32 / neither) |
+|---|---|---|---|---|---|---|---|
+| NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF | `unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF@f2d3fe3694501008786e81e5f20360cbf715496a : NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q4_K_XL.gguf` | `112bf957489a497c18f60bf8bd44ee1dfa05e87368b8ed7f68998a4e38f275c9` | 3.6 s | 173 → 24,978 (24,324) | Paris / 391 | 41.6, 41.5, 41.2 | PASS 13/20 full, 7 near-tie, max gap 0.572 nat; followed 20 both / 0 b1404 / 0 cpu-f32 / 0 neither |
+
+**Strict placement:** largest graph `2305 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2
+graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`; 0 unsupported HRX nodes, 0 compute
+errors; `common.copy_strided_dest_f32` and `llm.ssm_scan.f32` dispatched.
+
+**Dual-reference condition 1.** Golden vs llama.cpp ROCm `b1404` alone: PASS 13/20 full, 7 near-ties
+(max gap 0.572 nat, all near-tie). Against the same-package CPU f32 llama-server (`--device none -ngl 0
+-t 4`): 16/20 full, 4 near-ties (max gap 0.090 nat). Followed counts: **20 both / 0 b1404 / 0 cpu-f32 /
+0 neither**; condition 3 is not invoked. Condition 1 PASS.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+wiki.test.raw; base recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4`
+under `~/lb/thermal-run.sh`; PPL 7.2648 ± 0.45329). HRX package (`HRX0`, strict) and b1404 ROCm
+(`-ngl 99`) arms in one `box-hold gpu` ticket.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.003675 ± 0.000217 | 0.001159 | 0.037613 | 0.206026 | 97.843 ± 0.322 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.003647 ± 0.000238 | 0.001302 | 0.035002 | 0.303817 | 98.480 ± 0.271 % |
+
+HRX mean KLD is 0.003675 ± 0.000217 vs b1404 0.003647 ± 0.000238 (delta +0.000028, combined SE
+0.000322 = +0.09 SE); same top-1 is 97.843 ± 0.322 % vs 98.480 ± 0.271 % (delta -0.637 %, combined SE
+0.421 % = -1.51 SE). Both are inside the 2-combined-SE bar (mean +0.09 SE, same-top -1.51 SE); Condition 2
+PASS under the 2-SE bar, with the same-top difference stated as measured.
+
+**Numbers.** Model file 25,505,724,480 B (24,324 MiB); GPU growth at ready is 24,805 MiB (173 → 24,978).
+`dmesg` amdgpu fault/timeout/reset lines are unchanged (3 → 3). The row is text (`chat`, `reasoning`,
+`tool-calling`, `mtp`, `hot`; no `mmproj`); drafting ran because the GGUF carries its MTP head.
 
 ## What these rows do not claim
 
