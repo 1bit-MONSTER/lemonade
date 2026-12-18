@@ -72,7 +72,6 @@ LEGACY = [
     "Qwen3.5-0.8B-HRX",
     "Qwen3.5-2B-HRX",
     "Qwen3.5-35B-A3B-HRX",
-    "Qwen3.8-27B-HRX",
 ]
 
 # Rows #116 switched to `llamacpp-hrx` that stay on it pending their own proof entry (not gated).
