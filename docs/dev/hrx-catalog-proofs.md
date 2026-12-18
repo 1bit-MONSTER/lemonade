@@ -58,6 +58,56 @@ One `box-hold gpu` ticket, per entry:
    a regular expression that matches an email address.", token 37: the reference gives the two tokens
    -0.740 (its own) and -0.671 (the route's), the route -0.770 and -0.643; both sides repeat run to run.
 
+## Quantized-weight rows: the exact-F32 tie-break (2026-12-18, engine#3741)
+
+Ruled by the engine#3741 orchestrator on 2026-12-18 (05:45 AST, under the owner's delegation;
+[engine#3741 comment 7836430223](https://github.com/1bit-MONSTER/engine/issues/3741#issuecomment-7836430223)):
+
+1. **First check, unchanged.** The golden threshold (1.0 nat) against the normal CPU / reference base stays the
+   first check of every row.
+2. **Tie-break, only for a row that FAILS it.** The tie-break base is the same file dequantized to F32, run on
+   the CPU: F32 weights x F32 activations, the exact value of the quantized model.
+3. **Pass condition.** The row passes if HRX is within the threshold of that exact value at **every** failing
+   position, and the report prints all three per position: HRX, the CPU base, exact.
+4. **Limits.** No tie-break without a failing position. It is never used to skip the first check.
+
+Why a base can be the inaccurate side: for a quantized weight ggml's CPU backend does not multiply by the F32
+activations. `type_traits_cpu[GGML_TYPE_Q4_0]` is `vec_dot = ggml_vec_dot_q4_0_q8_0`, `vec_dot_type = GGML_TYPE_Q8_0`
+(the K-quants: `Q8_K`), so every activation row is first rounded to 8 bits; the "CPU f32" arm on a quantized file
+is that approximation. The HRX route keeps the activations in f16 and accumulates in f32. The dequantized file has
+F32 weights, so its CPU run rounds nothing.
+
+How it is run (`test/hrx_golden_tiebreak.py`):
+
+    llama-quantize --allow-requantize <row>.gguf <row>-as-F32.gguf F32 4
+    python3 test/hrx_golden_tiebreak.py exact POSITIONS.json --server <the route's llama-server> --gguf <row>-as-F32.gguf
+    python3 test/hrx_golden_tiebreak.py check POSITIONS.json
+
+`POSITIONS.json` lists the failing positions of the first check: the shared prefix (prompt ids plus the tokens
+before the divergence), the route's and the base's token, and the top log-probs of the route and of the base at
+that prefix. `exact` starts the same `llama-server` on the CPU (`--device none -ngl 0 -t 4`, under the thermal
+wrapper) on the F32 file and records its top log-probs at each prefix. `check` reads "within the threshold" with
+the golden's own near-tie measure: the route's token is at most 1.0 nat below the exact arm's top token, in the
+exact arm's distribution. It prints the three distributions per position, exits 0 on PASS and 1 on FAIL, and
+exits 2 without a verdict when there is no failing position or when a listed position passes the first check.
+The F32 file is the parameter count x 4 bytes; it is made for the run and removed after it.
+
+First use, the finding that led to the rule (Qwen3-1.7B-Q4_0, prompt "Write a bash one-liner to count lines in
+...", generated position 43; [engine#3741 comment 7835456771](https://github.com/1bit-MONSTER/engine/issues/3741#issuecomment-7835456771)).
+The script's report, with the route's log-probs from the installed package (engine `e4957ae2666e`, llama.cpp
+`e73d0230d8db`) and the CPU base from the row's first-check run:
+
+    row Qwen3-1.7B-HRX: exact-F32 tie-break, threshold 1.0 nat, exact file Qwen3-1.7B-Q4_0-as-F32.gguf
+    position 43, prompt 'Write a bash one-liner to count lines in': route token 16448, base token 28
+      HRX       : 16448 -0.971 | 28 -1.176 | 659 -1.366 | 198 -4.069 | 1131 -4.482
+      cpu-f32   : 28 -0.339 | 16448 -2.005 | 659 -2.270 | 198 -4.138 | 1131 -4.683
+      exact F32 : 16448 -0.972 | 28 -1.173 | 659 -1.365 | 198 -4.107 | 1131 -4.496
+      first check: FAIL (base gap 1.666 nat); exact gap: 0.000 nat -> PASS
+    verdict: PASS (1 failing position)
+
+This section records the rule and its first report; it is not the row's proof entry, which is added with the
+row's full proof.
+
 ## Entries and their proofs (2026-12-11)
 
 | row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
