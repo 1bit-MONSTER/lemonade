@@ -87,7 +87,7 @@ SOURCES: dict[str, dict[str, tuple[str, str]]] = {
         "cuda": ("lemonade-sdk/llama.cpp", "llamacpp-lemonade"),
         "rocm-nightly": ("lemonade-sdk/llamacpp-rocm", "llamacpp-nightly"),
     },
-    "llamacpp-hrx": {"*": ("ROCm/ggml-staging-automation", "small")},
+    "llamacpp-hrx": {"*": ("1bit-MONSTER/llama.cpp", "small")},
     "whispercpp": {"*": ("lemonade-sdk/whisper.cpp-rocm", "whispercpp")},
     "sd-cpp": {"*": ("lemonade-sdk/stable-diffusion.cpp", "sdcpp")},
     "ryzenai-llm": {"*": ("lemonade-sdk/ryzenai-server", "npu")},
