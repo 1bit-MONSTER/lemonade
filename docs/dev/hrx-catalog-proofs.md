@@ -1017,6 +1017,49 @@ on the slightly worse side for HRX on this file (the base-row file #145: HRX 0.0
 The proof exercises the text path (load, two chat answers, decode, dual-reference golden, distribution
 check); the row's `vision` path (mmproj) is not claimed by this entry.
 
+## Ornith-1.5-35B-A3B-GGUF entry (2026-12-18)
+
+This upstream vision row (`llamacpp-hrx` assigned by #116, listed PENDING since; carries
+`mmproj-Ornith-1.5-35B-BF16.gguf` and the `vision` label; labels `chat`, `coding`, `reasoning`,
+`tool-calling`, `vision`) was proven by a direct `lemond` proof on the installed DL=ON package of
+2026-12-17: `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system aa5d8466f50f built
+2026-12-17T11:24:24Z)`, llama-server `0.8.0-dev commit 0d405c5`, under one `box-hold gpu` ticket
+(2026-12-18T05:31Z). The strict placement observer (in the run's `lemond.log`) reports `placement:
+4149 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch
+node(s) not counted (GET_ROWS x 1)`. The proof ran with private lemond `2026.53.0~2091.f2806740`; the
+catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Ornith-1.5-35B-A3B-GGUF | `ornith-ai/Ornith-1.5-35B-A3B-GGUF@12393612fd4f730ff5aadc23e9b8f9648aa49ceb : Ornith-1.5-35B-Q4_K_M.gguf` | `42739874cc2ccfdb8523b23fbe52e29b2a7555c8176737ca9ca0b5d59859d41f` (mmproj `mmproj-Ornith-1.5-35B-BF16.gguf` `1921a36a85aee56cd2abd27f46701802c9d85a33474792e600df6c3b282a135d`) | 117.0 s | 169 → 27,235 (20,707 + mmproj 861) | Paris / 391 | 71.9, 68.8, 66.6 | PASS 4, 0.866 |
+
+`dmesg` amdgpu fault/timeout/reset lines: unchanged (**3 → 3**). Model file 21,713,463,040 B
+(20,707 MiB) plus mmproj 902,822,240 B (861 MiB); GPU growth at ready is 27,066 MiB. `lemond` read the
+GGUF's embedded MTP head and passed `--spec-type draft-mtp` to the route child (the catalogue row has no
+`mtp` label; `--no-mtp` / `ONEBIT_NO_MTP=1` turns drafting off); the b1404 reference ran without it.
+
+**Condition 1: golden, 64 greedy tokens per prompt.** Against b1404 the golden is PASS 20/20: 4 full
+matches and 16 first divergences inside the near-tie bar (max gap 0.866 nat); FAIL 0. Because b1404 alone
+passes every prompt, the CPU-f32 second reference of the dual-reference rule is not invoked.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device none
+-ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 7.4846 ± 0.43770).
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.03195 ± 0.00162 | 0.01173 | 0.3150 | 1.558 | 93.33 ± 0.55 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.03306 ± 0.00153 | 0.01203 | 0.3611 | 0.994 | 91.91 ± 0.60 % |
+
+HRX mean KLD is 0.031949 ± 0.001618 vs b1404 0.033061 ± 0.001531 (delta -0.001112, combined SE 0.002228
+= 0.50 SE); same top-1 is 93.33 ± 0.55 % vs 91.91 ± 0.60 % (delta +1.421 %, combined SE 0.818 % = 1.74 SE).
+HRX is better on the mean KLD and same top-1 (both within one combined SE, and no worse than b1404);
+median is slightly lower for HRX (0.01173 vs 0.01203), while the 99 % tail and maximum are higher (0.3150 vs
+0.3611; 1.558 vs 0.994). Condition 2 PASS.
+
+The proof exercises the text path (load, two chat answers, decode, golden, distribution check); the row's
+`vision` path (mmproj) is not claimed by this entry.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
