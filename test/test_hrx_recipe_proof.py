@@ -66,7 +66,6 @@ LEGACY = [
     "Llama-3.2-3B-Instruct-HRX",
     "Meta-Llama-3.1-8B-Instruct-HRX",
     "Mistral-Small-3.2-24B-Instruct-2506-HRX",
-    "Qwen3-0.6B-HRX",
     "Qwen3-1.7B-HRX",
     "Qwen3-30B-A3B-Instruct-2507-HRX",
     "Qwen3-4B-HRX",
