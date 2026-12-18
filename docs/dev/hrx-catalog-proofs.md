@@ -1131,3 +1131,15 @@ The proof exercises the text path (load, two chat answers, decode, golden, distr
   (`HSA_STATUS_ERROR_MEMORY_FAULT`, compute queue reset); that is the pin's defect, and the 1bit route does
   not run that binary.
 - **`suggested: false`.** No row is advertised as a pick without a measured quality ladder.
+
+## Qwen3-0.6B-HRX proof entry (2026-12-18, engine#3741)
+
+Legacy `llamacpp-hrx` row proven in the orchestrator's legacy order (Qwen3.5-35B-A3B skipped — no file on disk; Qwen3-1.7B-HRX not proven, see its diagnosis). One direct `lemond` proof in one `box-hold gpu` ticket (strict).
+
+**Package identity:** installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system aa5d8466f50f built 2026-12-17T11:24:24Z)`, private lemond `2026.53.0~2091.f2806740` (binaries via `pkg-noloom` → /opt package). Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server` (invoked through the pkg symlink farm) `--device HRX0 --ctx-size 4096 --jinja --metrics --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. File already on box (hardlinked from `/data/lemonade` cache; no download).
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3-0.6B-HRX | `unsloth/Qwen3-0.6B-GGUF@50968a4468ef4233ed78cd7c3de230dd1d61a56b : Qwen3-0.6B-Q4_0.gguf` | `33bcc57074ec7b6eada5a90651ee546ec0c2b271002c22baf9f1b2dd1e8f75cb` | 1.3 s | 169 → 1,125 (file 382,156,480 B) | Paris / `17 * 23 = 391.` | 323.4 / 344.0 / 351.9 | PASS 15 full, max gap 0.640, 0 bad |
+
+`dmesg` amdgpu fault/timeout/reset lines unchanged (3 → 3). Golden: 15/20 prompts full 64-token match against b1404, remaining 5 near-ties ≤0.640 nat, no full mismatch (10 of the 15 matches on the route's own top-1 path).
