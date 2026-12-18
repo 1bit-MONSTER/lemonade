@@ -18,8 +18,8 @@
 Scope, stated so the gate is not read as wider than it is:
   - PROVEN rows are the ones with a proof entry in `docs/dev/hrx-catalog-proofs.md` (checked in full by
     `test_hrx_catalogue_rows.py`).
-  - LEGACY are the 11 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
-    (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Eighteen of the
+  - LEGACY are the 8 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
+    (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Twenty-one of the
     original 29 have since gained proof entries in the proofs page and left this list.
   - PENDING are the 9 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
     proof entry each; they are NOT covered by the proof gate yet. `K2-Horizon-MoVA-36B-A4B-GGUF`,
@@ -29,15 +29,14 @@ Scope, stated so the gate is not read as wider than it is:
     2026-12-16 20:18Z, engine `a6c9f5e5`, llama.cpp `ba31314c12fb`; `Qwen3-Coder-Next-GGUF`, `gpt-oss-120b-GGUF`, `Muse-Glimmer-30B-GGUF`, `Flint-GGUF`, `Gemma-4-31B-it-GGUF`, `Qwen3.6-35B-A3B-GGUF`, `Qwen3.6-35B-A3B-MTP-GGUF` and `Ornith-1.5-35B-A3B-GGUF` on the DL=ON
     package of 2026-12-17, engine `1b02c13a`, llama.cpp `0d405c59`; `Qwen3.6-27B-GGUF` and `Gemma-4-12B-it-GGUF` at `0d405c59` too);
     all carry entries in the proofs page (dropped from PENDING).
-    `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` fails a strict
-    load (`SSM_SCAN` x 23 off HRX, `ggml_abort` exit 134) and is moved back to `llamacpp` in REVERTED.
     `Gemma-4-12B-it-MTP-GGUF` fails its load (its MTP head is a separate draft GGUF, which the
     `llamacpp-hrx` launch does not pass) and is moved back to `llamacpp` in REVERTED.
     `Inkling-2-Mini-GGUF` fails a strict load (`CONT` F16 4-D x 48 and `SOFT_MAX` with an F16 mask x 48
     off HRX, `why=no-matcher`) and is moved back to `llamacpp` in REVERTED.
   - The rows #116 switched to `llamacpp-hrx` that fail a direct `lemond` load/golden (engine#3741
     comment 7783942682) are reverted to `llamacpp` in #117 and listed in REVERTED; they return one at a
-    time, each with its own proof entry in the proofs page. `Qwen3.5-9B-GGUF` passed its re-proof and is
+    time, each with its own proof entry in the proofs page. `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` passed its re-proof after fork #677 supplied the
+    `SSM_SCAN` kernel and engine #4625 pinned it, and is returned to `llamacpp-hrx` with its proof entry. `Qwen3.5-9B-GGUF` passed its re-proof and is
     returned to `llamacpp-hrx` in #119; `Qwen2.5-VL-7B-Instruct-GGUF` passed its re-proof on the 20:18Z
     package (the strict-placement `ggml_abort` is gone) and is returned to `llamacpp-hrx` with its
     proof entry (#121); `Qwen3.5-4B-GGUF` (exit 5 at its proof: `1bit serve` redirected the file to its Loom
@@ -90,7 +89,6 @@ PENDING = [
 REVERTED = [
     "Gemma-4-12B-it-MTP-GGUF",
     "Qwen3-VL-8B-Instruct-GGUF",
-    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
     "Inkling-2-Mini-GGUF",
 ]
 
