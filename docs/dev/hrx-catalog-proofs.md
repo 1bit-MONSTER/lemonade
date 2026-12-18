@@ -1635,3 +1635,38 @@ SE). **PASS** under the 2-combined-SE bar.
 **Scope:** the proof exercises load, two chat answers, MTP-drafted decode, the dual-reference golden and
 the distribution check. The b1404 reference ran undrafted; greedy drafting is lossless, so the 64-token
 goldens compare like for like. The row's `vision` path is not claimed by this entry.
+
+## Qwen3-1.7B-HRX proof entry (2026-12-18, engine#3741)
+
+Legacy `llamacpp-hrx` row proven under the exact-F32 tie-break for quantized-weight rows (engine#3741 ruling of 2026-12-18 05:45, `docs/dev/hrx-catalog-proofs.md` section "Quantized-weight rows: the exact-F32 tie-break"). One direct `lemond` proof in one `box-hold gpu` ticket (strict), text path; the first golden check FAILED against b1404 on prompt 15, and the tie-break PASSED at the failing position with all three columns printed below.
+
+**Package identity:** rowticket on installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine 1b02c13a3792 llama.cpp 0d405c598414 hrx-system aa5d8466f50f built 2026-12-17T11:24:24Z)`, private lemond `2026.53.0~2091.f2806740`; tie-break route top on the new installed package `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)` (the same route log-probs, cl-qkern finding and #158 first report). Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server` `--device HRX0 --ctx-size 4096 --jinja --metrics --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1`. The strict placement observer (in `/data/dev/cl-3741/lem/lemond.log`) reports `placement: 989 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. `1bit serve: memory: need 1.92 GiB (Qwen3-1.7B-Q4_0.gguf: weights 0.98 + KV/state 0.44 + compute 0.50) at ctx 4096`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3-1.7B-HRX | `unsloth/Qwen3-1.7B-GGUF@d7f544eead698dbd1f15126ef60b45a1e1933222 : Qwen3-1.7B-Q4_0.gguf` | `c876f159707a4e4f70e045106c69db15bfc935a4981706fd4f65c6e7ea1e81c5` | 1.1 s | 169 → 1,802 (1,056,782,912 B, 1,008 MiB) | Paris. / `17 * 23 = 391` | 149.9 / 153.6 / 150.4 | FAIL 11 full, max gap 1.307, 1 bad (tie-break PASS below) |
+
+`dmesg` amdgpu fault/timeout/reset lines unchanged (3 → 3). First check FAIL: 11/20 prompts full 64-token match against b1404; 8 near-ties ≤0.345 nat; prompt 15 (`Write a bash one-liner to count lines in all .py files.`) diverges at generated position 43 — route token `16448` (` .`+newline) where b1404 emits `28` (`=`), gap 1.307 nat > 1.0.
+
+**Exact-F32 tie-break (the first check failed).** The same Q4_0 file dequantized to F32 (`llama-quantize --allow-requantize <row Q4_0> <F32> F32 4` under `~/lb/thermal-run.sh`; F32 file 6,888,251,968 B, sha256 `5c729442be1fad7165e5ede26218be97e4450b3031ac8cb6a29e1c25770855ee`) run on the CPU is the exact value of the quantized model. `test/hrx_golden_tiebreak.py exact POSITIONS.json --server <package llama-server> --gguf <F32>` (CPU-only, `--device none -ngl 0 -t 4`, outside tickets under `~/lb/thermal-run.sh`) filled the exact column; `test/hrx_golden_tiebreak.py check POSITIONS.json` exits 0 and prints all three distributions per failing position:
+
+```
+row Qwen3-1.7B-HRX: exact-F32 tie-break, threshold 1.0 nat, exact file Qwen3-1.7B-Q4_0-f32.gguf
+position 43, prompt 'Write a bash one-liner to count lines in': route token 16448, base token 28
+  HRX       : 16448 -0.971 | 28 -1.176 | 659 -1.366 | 198 -4.069 | 1131 -4.482
+  cpu-f32   : 28 -0.339 | 16448 -2.005 | 659 -2.270 | 198 -4.138 | 1131 -4.683
+  exact F32 : 16448 -0.972 | 28 -1.173 | 659 -1.365 | 198 -4.107 | 1131 -4.496
+  first check: FAIL (base gap 1.666 nat); exact gap: 0.000 nat -> PASS
+verdict: PASS (1 failing position)
+```
+
+HRX agrees with the exact F32 value to 0.001–0.04 nat on all five tokens at position 43; the route token is the exact top token (gap 0.000 nat ≤ 1.0), and the CPU base is 1.666 nat below the route token at the same prefix. Evidence `/data/dev/st-wholebox/q17b-diag/tiebreak/{POSITIONS.json,check.log,exact.log,route_top.json}`, `/data/dev/st-wholebox/q17b-diag/cpu15.json`, `/data/dev/cl-qkern/q/out-q17n/truth.json`. Rule and first report: `docs/dev/hrx-catalog-proofs.md` section "Quantized-weight rows: the exact-F32 tie-break".
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of wiki.test.raw (sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`); the base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 19.1265 ± 1.57844; base sha256 `1b6f3c35f5863851285e6f14f1b55e84ed16f1e151700123cad6a48bbb10c241`). Arms ran in one `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.003363 ± 0.000213 | 0.001883 | 0.020761 | 0.372077 | 97.451 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.003874 ± 0.000364 | 0.002049 | 0.022871 | 0.655075 | 97.206 % |
+
+HRX mean KLD is 0.003363 ± 0.000213 vs b1404 0.003874 ± 0.000364 (delta −0.000511, combined SE 0.000422 = −1.21 SE); same top-1 is 97.451 ± 0.349 % vs 97.206 ± 0.365 % (delta +0.245 %, combined SE 0.505 % = +0.49 SE). Median is 0.001883 vs 0.002049, 99 % tail 0.020761 vs 0.022871, maximum 0.372077 vs 0.655075 (all lower for HRX). Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1): **PASS** — HRX mean KLD is lower (better) by 1.21 SE and same-top-1 is higher by 0.49 SE.
