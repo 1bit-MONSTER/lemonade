@@ -628,6 +628,42 @@ completed all 12 requests in about 2.7 s each. The stall is recorded here and wa
 
 **Scope:** the `vision` path is not claimed.
 
+## llama-perplexity KL base file: Mean PPL(base) exact from fork llama.cpp c5a5e723 (2026-12-18)
+
+**From fork commit `c5a5e72350edd10e1013f5a35e6e0e17c832e5f5`** (llama.cpp #695, on `1bit/hrx-vulkan-patched`),
+`llama-perplexity --kl-divergence` reads back a `Mean PPL(base)` equal to the base run's own `Final estimate`.
+Before it, the base `.kld` file stored each row's log-probs in a 16-nat window below the row max, and a scored
+token whose logit fell below the window was stored at the floor. Its base NLL then read low, `Mean PPL(base)` read
+low, and `PPL(Q)/PPL(base)` read high. This happens in the normal regime too, not only at nll ≈ 10: Qwen3-1.7B
+Q4_K_M reads 20.17 against a true 20.82, a phantom +3.2 %.
+
+**Exact only when the base file was written by a binary at or after `c5a5e723`.** The fix is on the write path. A
+base file written before it keeps the low PPL(base) whichever binary reads it. The file format is unchanged, so
+nothing in a file says which side wrote it: record the writing binary's commit with the file.
+
+**Mean KLD, the KLD percentiles, Δp and same-top-1 posted before `c5a5e723` are unaffected.** Control (CPU,
+`-DGGML_HRX=OFF`, `-t 4`, Qwen3-1.7B Q4_K_M, `wiki.test.raw`, `-c 512 --chunks 20 -b 512`): two base files written
+by `c5a5e723^1` and by `c5a5e723`, both read by the `c5a5e723` binary:
+
+| arm, base file written by | Mean PPL(Q) | Mean PPL(base) | PPL(Q)/PPL(base) | Mean KLD | Same top-1 |
+|---|---|---|---|---|---|
+| Q4_K_M vs itself, before | 20.815279 | 20.172795 | 1.031849 ± 0.006993 | -0.000000 | 100.000 % |
+| Q4_K_M vs itself, after | 20.815279 | 20.815265 | 1.000001 ± 0.000000 | -0.000000 | 100.000 % |
+| Q3_K_M (requantized) vs Q4_K_M, before | 27.818826 | 20.172795 | 1.379027 ± 0.030061 | 0.501464 ± 0.012450 | 71.882 ± 0.630 % |
+| Q3_K_M vs Q4_K_M, after | 27.818826 | 20.815265 | 1.336463 ± 0.029457 | 0.501464 ± 0.012450 | 71.882 ± 0.630 % |
+
+The base run's own `Final estimate` is 20.8153 from both binaries. Across all 20 chunks, PPL(Q), mean KLD, Δp RMS
+and same-top-1 are identical between the before and after files at the printed precision; only the
+`ln(PPL(Q)/PPL(base))` column moves. The pre-fix binary reading the pre-fix file gives the same KLD and same-top-1
+as well (0.501464, 71.882 %). The two base files are the same size and differ in 448,881 of 1,549,828,980 bytes.
+
+**Rules from here:**
+- Compare `PPL(Q)/PPL(base)` and `Mean ln(PPL(Q)/PPL(base))` only between runs whose base files were both written
+  at or after `c5a5e723`, or both before. Never compare a ratio across that commit.
+- A PPL headline taken from a base run's own `Final estimate` was never affected: that is the PPL figure the proof
+  entries in this page report.
+- KLD and same-top-1 numbers from before `c5a5e723` stand as posted, and stay comparable with later ones.
+
 ## Golden prompts and BOS: corrected numbers (2026-12-17)
 
 Before 2026-12-17 16:50Z, the golden harness behind the entries in this page tokenized the rendered prompts with
@@ -1316,7 +1352,8 @@ regime:
   format, not a file mismatch: the base log-probs are stored as uint16 inside a 16-nat window below the
   max (`min_logit = max(min_logit, max_logit - 16)`, `tools/perplexity/perplexity.cpp:90`); at a mean
   nll ≈ 10 nats a large share of tokens clamp at the window and the PPL read back from the file reads
-  low. In the normal regime (nll ≈ 2–3 nats) nothing clips, which is why the other rows' numbers agree.
+  low. (Corrected 2026-12-18: this also happens in the normal regime, about 3 % on Qwen3-1.7B, and is fixed for base
+  files written from fork llama.cpp `c5a5e723`; see the KL base file section. KLD and same-top-1 were not affected.)
 - On this base HRX is no worse than b1404 within SE on both headline numbers (mean KLD delta +0.001532 =
   0.04 SE; same top-1 delta +0.245 % = 0.19 SE; median and 99 % lower for HRX, max higher 22.17 vs
   17.86), but the base is not a sane distribution, so that does not evidence Condition 2: **Condition 2
