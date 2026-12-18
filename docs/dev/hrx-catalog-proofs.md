@@ -1016,6 +1016,44 @@ on the slightly worse side for HRX on this file (the base-row file #145: HRX 0.0
 
 The proof exercises the text path (load, two chat answers, decode, dual-reference golden, distribution
 check); the row's `vision` path (mmproj) is not claimed by this entry.
+## Bonsai-8B-HRX legacy row given its proof entry (2026-12-18)
+
+This pre-#116 `llamacpp-hrx` row (`LEGACY` in `test/test_hrx_recipe_proof.py`) was proven without a
+download: the file was already on the box under `/data/dev/cl-3741/hf` at the repo's current `main`
+(sha256 = Hugging Face's LFS etag), with st-media's CPU and GPU artifacts in
+`~/briefs/3741-legacy-cpu/` and `~/briefs/3741-legacy-gpu/`. The GPU ticket ran the private lemond on
+the engine HRX `llama-server` build `hrx18` (llama.cpp `ba31314c`, `GGML_HRX_STRICT=1`) and also the
+installed package's HRX child (`0d405c59`): both produce identical 64-token greedy paths. The golden
+comparison is against llama.cpp ROCm `b1404`; the two token-61 divergences are settled by the
+same-prefix top-20 prefill view (b1404 GPU, HRX package, HRX `hrx18`, CPU).
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Bonsai-8B-HRX | `prism-ml/Bonsai-8B-gguf@48516770dd04643643e9f9019a2a349cf26c5dbd : Bonsai-8B-Q1_0.gguf` | `284a335aa3fb2ced3b1b01fcb40b08aa783e3b70832767f0dd2e3fdfa134bd54` | 1.2 s | 169 → 2,012 (1,105) | Paris / 391 | 68.3, 71.0, 66.6 | PASS with prefill view: 16/20 full, 2 near-tie + 2 prefill-view near-tie, max gap 0.044 nat |
+
+**Golden and the prefill view.** The ticket's `rowgolden` reported 16/20 full matches, 2 near-ties
+(gaps 0.006 and 0.014 nat), and 2 prompts that first diverge at token 61 with the route token outside
+b1404's top-5 (`gap: None`): prompt 10 `What is the difference between a process and a thread?` (ref 13,
+route 323) and prompt 18 `What is a mixture-of-experts language model?` (ref 15279, route 25111). At the
+shared 61-token prefix the prefill view shows:
+
+- prompt 10: HRX top-20 top1 = 323 `-1.305`, ref 13 `-1.319`; b1404 GPU top1 = 11 `-1.310`, route 323
+  `-1.328` (rank 2, **0.0181 nat** below the top), ref 13 `-1.335`; CPU top1 = 323 `-1.279`. The
+  relative three-arm rule passes (`hrx_gap_to_nearest = 0` <= `refs_gap = 0.0181`). b1404 GPU itself is
+  not repeatable on this Q1_0 prompt: this run picked token 11 at 61 where the original golden run picked
+  13, while the route token remains in b1404's top-3.
+- prompt 18: HRX top-20 top1 = 25111 `-1.154`, ref 15279 `-1.197`; b1404 GPU top1 = 25111 `-1.150` (HRX
+  top equals b1404 top), ref `-1.194`; CPU top1 = 25111 `-1.144`; ref-vs-route gap **0.0433 nat**.
+
+Both token-61 divergences are near-ties (≤0.044 nat), inside the 1.0-nat bar; no kernel gap.
+
+**CPU check.** The template/token counts match the golden (prompt 11/19 = 23/22 tokens, Qwen3 ChatML
+with an empty `<think></think>`). At the shared b1404-CPU token-61 prefix, ref-vs-route gaps are
+0.018 / 0.039 nat and the package CPU top1 is the route token on both prompts.
+
+**Numbers.** Model file 1,158,654,496 B (1,105 MiB); GPU growth at ready is 1,843 MiB (169 → 2,012).
+`dmesg` amdgpu fault/timeout/reset lines are unchanged (3 → 3). Golden PASS 16/20 full with the two
+near-ties and two prefill-view near-ties above, `FAIL 0`.
 
 ## What these rows do not claim
 
