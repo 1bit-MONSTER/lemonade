@@ -869,6 +869,34 @@ llama.cpp HRX-server route; the catalogue `checkpoint` is the row proven below.
 two chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry. Decode is
 11.3 tok/s: a dense 31B model, a speed fact not a defect.
 
+## Jan-v1-4B-HRX legacy row given its proof entry (2026-12-18)
+
+This pre-#116 `llamacpp-hrx` row (`LEGACY` in `test/test_hrx_recipe_proof.py`) was proven without a
+download: the file was already on the box under `/data/dev/cl-3741/hf` at the repo's current `main`
+(sha256 = Hugging Face's LFS etag), along with st-media's CPU and GPU artifacts in
+`~/briefs/3741-legacy-cpu/` and `~/briefs/3741-legacy-gpu/`. The GPU proof ran through a private
+`lemond` (`/data/dev/cl-3741/pkg-emb/bin/lemond`) and the engine HRX `llama-server` build `hrx18`
+(llama.cpp `ba31314c`) under `GGML_HRX_STRICT=1`; golden compares the route against llama.cpp ROCm
+`b1404`. CPU checks used the installed package llama-server and `b1404`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Jan-v1-4B-HRX | `janhq/Jan-v1-4B-GGUF@a567ac3bab9d26fc0ddce96c2c21439b1ea7d115 : Jan-v1-4B-Q4_K_M.gguf` | `5c083ee3b4b4b099e26299a34b6b9c4a90839aaade6ef35554197ce35dcfd83a` | 4.1 s | 169 → 3,337 (2,382) | 1024-token `Paris` / `391` (64-token content empty; answer in `reasoning_content`) | 77.8, 78.2, 78.2 | PASS 12/20 full, max gap 0.24 |
+
+**Always-reasoning template.** The chat template has a `<think>` block but no `enable_thinking` switch:
+`/apply-template` returns the same prompt with `chat_template_kwargs {"enable_thinking": false}`, a
+top-level `enable_thinking: false`, or no kwargs. With the proof's 64-token budget the route returns
+`content == ""`, `finish_reason == "length"`, with the answers in `reasoning_content` (capital/arithmetic/ocean
+reasoning lengths 300/256/521; the installed package llama-server on CPU does the same). With a 1024-token
+budget the lemond route returns content `Paris` stop (reasoning 959 chars) and arithmetic content ending
+`$\boxed{391}$` stop (reasoning 1523 chars); the direct child with 1024 tokens returns content `391` stop.
+The golden's capital and `What is 17 * 23?` prompts match b1404 token for token.
+
+**Numbers.** Model file 2,497,281,632 B (2,382 MiB); GPU growth at ready is 3,168 MiB (169 → 3,337).
+`dmesg` amdgpu fault/timeout/reset lines are unchanged (3 → 3). Golden: PASS 12/20 full match, max gap
+0.24 nat, `FAIL 0`. No kernel gap and no template bug: this is the model's always-on reasoning plus the
+token budget, not an HRX divergence.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
