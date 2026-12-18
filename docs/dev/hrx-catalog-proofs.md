@@ -1031,6 +1031,13 @@ same-prefix top-20 prefill view (b1404 GPU, HRX package, HRX `hrx18`, CPU).
 |---|---|---|---|---|---|---|---|
 | Bonsai-8B-HRX | `prism-ml/Bonsai-8B-gguf@48516770dd04643643e9f9019a2a349cf26c5dbd : Bonsai-8B-Q1_0.gguf` | `284a335aa3fb2ced3b1b01fcb40b08aa783e3b70832767f0dd2e3fdfa134bd54` | 1.2 s | 169 → 2,012 (1,105) | Paris / 391 | 68.3, 71.0, 66.6 | PASS with prefill view: 16/20 full, 2 near-tie + 2 prefill-view near-tie, max gap 0.044 nat |
 
+**Dual-reference condition 1.** Against b1404 alone `rowgolden` reports `verdict: FAIL` / `bad: 2`
+(16 full matches, 2 near-ties at 0.006 / 0.014 nat, and the two token-61 divergences with `gap: None`).
+Against the second reference — the same engine llama-server on the CPU in f32 (`--device none -ngl 0
+-t 4`) — the CPU f32 top-1 is the route token on both prompts (323 for prompt 10, 25111 for prompt 18),
+so all 20 prompts pass at least one reference. Followed counts: **18 both / 2 cpu-f32 / 0 b1404 / 0
+neither**; condition 3 is not invoked. Condition 1 PASS under the dual-reference rule.
+
 **Golden and the prefill view.** The ticket's `rowgolden` reported 16/20 full matches, 2 near-ties
 (gaps 0.006 and 0.014 nat), and 2 prompts that first diverge at token 61 with the route token outside
 b1404's top-5 (`gap: None`): prompt 10 `What is the difference between a process and a thread?` (ref 13,
@@ -1050,6 +1057,20 @@ Both token-61 divergences are near-ties (≤0.044 nat), inside the 1.0-nat bar; 
 **CPU check.** The template/token counts match the golden (prompt 11/19 = 23/22 tokens, Qwen3 ChatML
 with an empty `<think></think>`). At the shared b1404-CPU token-61 prefix, ref-vs-route gaps are
 0.018 / 0.039 nat and the package CPU top1 is the route token on both prompts.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+wiki.test.raw. The base was recorded by the package `llama-perplexity` on the CPU (`--device none -ngl 0
+-t 4`, under `~/lb/thermal-run.sh`; PPL 13.9581 ± 0.98064). Arms in one `box-hold gpu` ticket: the
+package `llama-perplexity` on HRX0 strict and the llama.cpp ROCm `b1404` control (`-ngl 99`).
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.000155 ± 0.000005 | 0.000095 | 0.001098 | 0.004006 | 99.412 ± 0.169 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.000213 ± 0.000007 | 0.000131 | 0.001184 | 0.005689 | 99.069 ± 0.213 % |
+
+HRX mean KLD is 0.000155 ± 0.000005 vs b1404 0.000213 ± 0.000007 (delta -0.000058, combined SE
+0.000009); same top-1 is 99.412 ± 0.169 % vs 99.069 ± 0.213 % (delta +0.343 %, combined SE 0.272 %).
+HRX is no worse than b1404 on either number. Condition 2 PASS.
 
 **Numbers.** Model file 1,158,654,496 B (1,105 MiB); GPU growth at ready is 1,843 MiB (169 → 2,012).
 `dmesg` amdgpu fault/timeout/reset lines are unchanged (3 → 3). Golden PASS 16/20 full with the two
