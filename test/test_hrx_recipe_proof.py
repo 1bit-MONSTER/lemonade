@@ -21,11 +21,11 @@ Scope, stated so the gate is not read as wider than it is:
   - LEGACY are the 13 rows that already carried `llamacpp-hrx` before the engine#3741 recipe assignment
     (#116, 6ea497a4) and have no proof entry; they are frozen here, not proven by this test. Sixteen of the
     original 29 have since gained proof entries in the proofs page and left this list.
-  - PENDING are the 14 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
+  - PENDING are the 12 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
     proof entry each; they are NOT covered by the proof gate yet. `K2-Horizon-MoVA-36B-A4B-GGUF`,
     `Nemotron-3-Nano-30B-A3B-GGUF`, `Qwen3.6-27B-MTP-GGUF`, `Qwen3.6-27B-GGUF`, `Qwen3-Next-80B-A3B-Instruct-GGUF`,
-    `Qwen3-Coder-Next-GGUF` and `gpt-oss-120b-GGUF` passed their proofs (`Qwen3-Next-80B-A3B-Instruct-GGUF` on the package of
-    2026-12-16 20:18Z, engine `a6c9f5e5`, llama.cpp `ba31314c12fb`; `Qwen3-Coder-Next-GGUF`, `gpt-oss-120b-GGUF`, `Muse-Glimmer-30B-GGUF` and `Flint-GGUF` on the DL=ON
+    `Qwen3-Coder-Next-GGUF`, `gpt-oss-120b-GGUF` and `Gemma-4-31B-it-GGUF` passed their proofs (`Qwen3-Next-80B-A3B-Instruct-GGUF` on the package of
+    2026-12-16 20:18Z, engine `a6c9f5e5`, llama.cpp `ba31314c12fb`; `Qwen3-Coder-Next-GGUF`, `gpt-oss-120b-GGUF`, `Muse-Glimmer-30B-GGUF`, `Flint-GGUF` and `Gemma-4-31B-it-GGUF` on the DL=ON
     package of 2026-12-17, engine `1b02c13a`, llama.cpp `0d405c59`; `Qwen3.6-27B-GGUF` and `Gemma-4-12B-it-GGUF` at `0d405c59` too);
     all carry entries in the proofs page (dropped from PENDING).
     `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` fails a strict
@@ -82,7 +82,6 @@ PENDING = [
     "Cogito-v2-llama-109B-MoE-GGUF",
     "GLM-4.5-Air-UD-Q4K-XL-GGUF",
     "Gemma-4-26B-A4B-it-GGUF",
-    "Gemma-4-31B-it-GGUF",
     "Gemma-4-31B-it-MTP-GGUF",
     "Llama-4-Scout-17B-16E-Instruct-GGUF",
     "Ornith-1.5-35B-A3B-GGUF",
