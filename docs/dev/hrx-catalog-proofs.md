@@ -1325,6 +1325,50 @@ regime:
 The proof exercises the text path (load, two chat answers, decode, golden); the row's `vision` path
 (mmproj) is not claimed by this entry.
 
+## Qwen3.5-0.8B-HRX legacy row given its proof entry (2026-12-18)
+
+This pre-#116 `llamacpp-hrx` row (`LEGACY` in `test/test_hrx_recipe_proof.py`; labels `chat`,
+`tool-calling`; no `mmproj` and no `vision` label — the text path only, as the other Qwen3.5 HRX twins)
+was proven by a direct `lemond` proof on the installed DL=ON package of 2026-12-17: `1bit 0.0.1 (engine
+e4957ae2666e llama.cpp e73d0230d8db hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, llama-server
+`1.1.1-dev commit e73d0230d`, under one `box-hold gpu` ticket (2026-12-18T09:32:27–09:33:00Z). The strict
+placement observer (in the run's `lemond.log`) reports `placement: 1576 nodes, 1 off HRX (GET_ROWS x 1),
+1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)` at
+load (1215 nodes on the shorter answer graph). The proof ran with private lemond
+`2026.53.0~2091.f2806740`; the row's `checkpoint` is the file proven below. The file was already on the
+box; `lemond` pull was a 1 s hash-verified cache hit with no download (sha256 matches the HF LFS oid).
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-0.8B-HRX | `unsloth/Qwen3.5-0.8B-GGUF@6ab461498e2023f6e3c1baea90a8f0fe38ab64d0 : Qwen3.5-0.8B-UD-Q4_K_XL.gguf` | `3177ebd67afe4438374da19e690bc1b98756f7e0fea9240e1be404336156a7b5` | 1.2 s | 169 → 936 (533) | Paris / 391 | 238.2, 239.1, 248.8 | PASS 14, 0.335 |
+
+`dmesg` amdgpu fault/timeout/reset lines: unchanged (**3 → 3**). Model file 558,772,480 B (533 MiB); GPU
+growth at ready is 767 MiB. The route child is the package's own HRX llama-server
+(`/opt/1bit-package/1bit/hrx/llama/bin/llama-server ... --device HRX0 -ngl 99`). The GGUF carries no MTP
+head; lemond did not pass `--spec-type draft-mtp`.
+
+**Condition 1: golden, 64 greedy tokens per prompt.** Against b1404 the golden is PASS 20/20: 14 full
+matches and 6 first divergences inside the near-tie bar (max gap 0.335 nat); FAIL 0. Because b1404 alone
+passes every prompt, the CPU-f32 second reference of the dual-reference rule is not invoked.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device none
+-ngl 0 -t 4` under `~/lb/thermal-run.sh`; the `llama-perplexity` binary is identical to the installed one,
+sha256 `45bd5e47204040f4f44047c63e9069fd01e5b8359e4410f7c3664024a3cbfdad`; PPL 18.5830 ± 1.26083).
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.002318 ± 0.000059 | 0.001850 | 0.011167 | 0.050627 | 97.353 ± 0.356 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.002748 ± 0.000071 | 0.002216 | 0.013118 | 0.082268 | 96.912 ± 0.383 % |
+
+HRX mean KLD is 0.002318 ± 0.000059 vs b1404 0.002748 ± 0.000071 (delta -0.000430, combined SE 0.000092
+= -4.66 SE); same top-1 is 97.353 ± 0.356 % vs 96.912 ± 0.383 % (delta +0.441 %, combined SE 0.523 % =
++0.84 SE). HRX is better than the reference arm on mean KLD, and its median, 99 % tail and maximum are
+lower too; on same top-1 it is within one combined SE of b1404 and not worse. Condition 2 PASS.
+
+The proof exercises the text path (load, two chat answers, decode, golden, distribution check); the
+repository's `mmproj` files are not used and the row carries no `vision` label.
+
 ## What these rows do not claim
 
 - **Text only.** The `llamacpp` siblings carry an `mmproj` (vision; Omni also audio). These rows carry none
