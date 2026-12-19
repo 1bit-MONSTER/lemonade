@@ -98,8 +98,8 @@
         }
       },
       "1bit-MONSTER/llama.cpp": {
-        "1bit-hrx-206d4601": {
-          "llama-1bit-hrx-206d4601-bin-manylinux-hrx-x64.tar.gz": "sha256:2f8041f055f49cece111928ad6d6a627d3c1febfdbcded5680d06313138042d8"
+        "1bit-hrx-f8c98e95": {
+          "llama-1bit-hrx-f8c98e95-bin-manylinux-hrx-x64.tar.gz": "sha256:72b03757ad658824dc7c2e30cf338d78e65e898dd3b6c82b8949ea2f81f2504a"
         }
       }
     },
@@ -114,10 +114,10 @@
       "comment": "Generated; do not edit by hand. SHA-256 of every file backend_source=modelscope can download: checksums.modelscope.github.<owner/repo>.<tag>.<asset> from GitHub's published digests, checksums.modelscope.therock.<version>.<tarball> hashed from stable.repo.amd.com. A ModelScope download without an entry here (or in checksums.github) is refused; GitHub downloads ignore this section.",
       "github": {
         "1bit-MONSTER/llama.cpp": {
-          "1bit-hrx-206d4601": {
-            "1bit-hrx-206d4601.sha256sums": "sha256:6d28967dd90479adb6109f5e9e1f4e71572f0198c505e3ef7bca6319b6056252",
-            "1bit-hrx-206d4601.tar.sha256": "sha256:85f9d26e09c301241feee304e51d6b287086b1a079bbccb56d9ee1426e3ea7fb",
-            "llama-1bit-hrx-206d4601-bin-manylinux-hrx-x64.tar.gz": "sha256:2f8041f055f49cece111928ad6d6a627d3c1febfdbcded5680d06313138042d8"
+          "1bit-hrx-f8c98e95": {
+            "1bit-hrx-f8c98e95.sha256sums": "sha256:6ef161a63fbb27940186f7e4a7abf94966af89aab1cc21635849960dbaee6df5",
+            "1bit-hrx-f8c98e95.tar.sha256": "sha256:4261e0154fa0afa1e81d9b2cba4674f95c07e5c64fc022df4b709fd5d648e17b",
+            "llama-1bit-hrx-f8c98e95-bin-manylinux-hrx-x64.tar.gz": "sha256:72b03757ad658824dc7c2e30cf338d78e65e898dd3b6c82b8949ea2f81f2504a"
           }
         },
         "Niko1221/Strata": {
@@ -566,7 +566,7 @@
     "halobox": "rocm-10.0-strix-llama@sha256:ef4519cd4d51a7f3c1e284434df0f9b5bbac009a03cfb82b33d69c60b42ff454"
   },
   "llamacpp-hrx": {
-    "hrx": "1bit-hrx-206d4601"
+    "hrx": "1bit-hrx-f8c98e95"
   },
   "whispercpp": {
     "cpu": "v1.8.4",
