@@ -1,12 +1,12 @@
 /**
  * HRX reuses llama-server's protocol but supports only its local-GGUF chat,
  * embeddings, reranking and SystemOne decision-model startup branches, including
- * embedded MTP heads and a model's own mmproj. HF loading, separate draft
- * checkpoints, prompt-router rule heads,
- * and generic GPU-runtime setup stay omitted because the qualified bundle owns
- * those choices. The test-visible launch builders remain local until both HRX
- * and llama.cpp can share a startup seam without either recipe's policy leaking
- * into the other.
+ * embedded MTP heads, a model's own mmproj, and a separate MTP draft checkpoint
+ * (Gemma-4's MTP head ships as its own `mtp-*.gguf`). HF loading, prompt-router
+ * rule heads, and generic GPU-runtime setup stay omitted because the qualified
+ * bundle owns those choices. The test-visible launch builders remain local until
+ * both HRX and llama.cpp can share a startup seam without either recipe's policy
+ * leaking into the other.
  */
 
 #include "lemon/backends/hrx/hrx_server.h"
@@ -44,6 +44,7 @@ namespace hrx {
 
 std::vector<std::string> build_server_argv(const std::string& gguf_path,
                                            const std::string& mmproj_path,
+                                           const std::string& draft_path,
                                            int ctx_size,
                                            int port,
                                            const std::string& hrx_args,
@@ -65,6 +66,13 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
     // advertises vision (llamacpp, rocmfpx and gufo pass it the same way).
     if (!mmproj_path.empty()) {
         argv.insert(argv.end(), {"--mmproj", mmproj_path});
+    }
+
+    // A separate MTP draft checkpoint (Gemma-4's `mtp-*.gguf`): the mtp label
+    // already adds --spec-type draft-mtp; without this flag llama-server asks
+    // the target GGUF for MTP layers and fails `failed to create MTP context`.
+    if (!draft_path.empty()) {
+        argv.insert(argv.end(), {"--model-draft", draft_path});
     }
 
     if (embeddings) {
@@ -155,6 +163,7 @@ void HrxServer::load(const std::string& model_name,
             "GGUF file not found for checkpoint: " + model_info.checkpoint());
     }
     const std::string mmproj_path = model_info.resolved_path("mmproj");
+    const std::string draft_path = model_info.resolved_path("draft");
 
     const bool embeddings = model_info.type == ModelType::EMBEDDING;
     const bool reranking = model_info.type == ModelType::RERANKING;
@@ -179,8 +188,8 @@ void HrxServer::load(const std::string& model_name,
     const std::string executable =
         BackendUtils::get_backend_binary_path(*hrx::spec(), "hrx");
     const std::vector<std::string> argv = hrx::build_server_argv(
-        gguf_path, mmproj_path, ctx_size, backend_port, hrx_args, embeddings, single_batch,
-        reranking);
+        gguf_path, mmproj_path, draft_path, ctx_size, backend_port, hrx_args, embeddings,
+        single_batch, reranking);
     const std::vector<std::pair<std::string, std::string>> environment =
         hrx::build_server_environment();
 

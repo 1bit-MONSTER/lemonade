@@ -59,7 +59,7 @@ void check_launch_contract() {
         "--parallel", "1",
     };
     const auto argv = hrx::build_server_argv(
-        "/models/qualified.gguf", "", 32768, 14123,
+        "/models/qualified.gguf", "", "", 32768, 14123,
         "--threads 7 --load-mode none");
     check("HRX builds the complete managed argv with a benign custom tail",
           argv == expected_argv);
@@ -74,7 +74,7 @@ void check_launch_contract() {
         "--parallel", "1",
     };
     check("HRX pins --parallel 1 when no custom args are given",
-          hrx::build_server_argv("/models/qualified.gguf", "", 32768, 14123, "") ==
+          hrx::build_server_argv("/models/qualified.gguf", "", "", 32768, 14123, "") ==
               expected_default_argv);
 
     const std::vector<std::string> expected_override_argv = {
@@ -87,7 +87,7 @@ void check_launch_contract() {
         "-np", "2",
     };
     check("HRX lets a custom -np override the --parallel default",
-          hrx::build_server_argv("/models/qualified.gguf", "", 32768, 14123,
+          hrx::build_server_argv("/models/qualified.gguf", "", "", 32768, 14123,
                                  "-np 2") == expected_override_argv);
 
     const std::vector<std::string> expected_vision_argv = {
@@ -102,13 +102,30 @@ void check_launch_contract() {
     };
     check("HRX passes the model's mmproj so a vision model can serve images",
           hrx::build_server_argv("/models/qualified.gguf",
-                                 "/models/qualified-mmproj.gguf", 32768, 14123,
+                                 "/models/qualified-mmproj.gguf", "", 32768, 14123,
                                  "") == expected_vision_argv);
     check("HRX omits --mmproj for a text-only model",
           lemon::utils::custom_args_has_flag(
-              hrx::build_server_argv("/models/qualified.gguf", "", 32768, 14123,
+              hrx::build_server_argv("/models/qualified.gguf", "", "", 32768, 14123,
                                      ""),
               "--mmproj") == false);
+
+    const std::vector<std::string> expected_draft_argv = {
+        "-m", "/models/qualified.gguf",
+        "--ctx-size", "32768",
+        "--device", "HRX0",
+        "--port", "14123",
+        "--jinja",
+        "--metrics",
+        "--mmproj", "/models/qualified-mmproj.gguf",
+        "--model-draft", "/models/qualified-mtp.gguf",
+        "--parallel", "1",
+    };
+    check("HRX passes a separate MTP draft checkpoint so Gemma-4 MTP rows can load",
+          hrx::build_server_argv("/models/qualified.gguf",
+                                 "/models/qualified-mmproj.gguf",
+                                 "/models/qualified-mtp.gguf", 32768, 14123,
+                                 "") == expected_draft_argv);
 
     const std::vector<std::string> expected_embeddings_argv = {
         "-m", "/models/embedder.gguf",
@@ -121,7 +138,7 @@ void check_launch_contract() {
         "--parallel", "1",
     };
     check("HRX starts an embedding model with --embeddings",
-          hrx::build_server_argv("/models/embedder.gguf", "", 8192, 14123, "",
+          hrx::build_server_argv("/models/embedder.gguf", "", "", 8192, 14123, "",
                                  true) == expected_embeddings_argv);
     check("HRX serves embeddings through its capability mask",
           (hrx::capabilities() & lemon::CAP_EMBEDDINGS) != 0);
@@ -142,11 +159,11 @@ void check_launch_contract() {
         "--parallel", "1",
     };
     check("HRX starts a reranker with --reranking",
-          hrx::build_server_argv("/models/reranker.gguf", "", 4096, 14123, "", false,
+          hrx::build_server_argv("/models/reranker.gguf", "", "", 4096, 14123, "", false,
                                  std::nullopt, true) == expected_reranking_argv);
     check("HRX omits --reranking for a chat model",
           lemon::utils::custom_args_has_flag(
-              hrx::build_server_argv("/models/qualified.gguf", "", 4096, 14123, ""),
+              hrx::build_server_argv("/models/qualified.gguf", "", "", 4096, 14123, ""),
               "--reranking") == false);
     check("HRX descriptor lists the embeddings mode",
           std::find(hrx::descriptor.supported_modes.begin(),
@@ -166,12 +183,12 @@ void check_launch_contract() {
         "--parallel", "1",
     };
     check("HRX starts an encoder decision model in one physical batch",
-          hrx::build_server_argv("/models/decider.gguf", "", 4096, 14123, "", false,
+          hrx::build_server_argv("/models/decider.gguf", "", "", 4096, 14123, "", false,
                                  lemon::backends::llamacpp::plan_single_batch(4096, {})) ==
               expected_encoder_argv);
     const std::vector<std::string> user_batch = {"-b", "2048"};
     const auto user_batch_argv = hrx::build_server_argv(
-        "/models/decider.gguf", "", 4096, 14123, "-b 2048", false,
+        "/models/decider.gguf", "", "", 4096, 14123, "-b 2048", false,
         lemon::backends::llamacpp::plan_single_batch(4096, user_batch));
     const auto ub = std::find(user_batch_argv.begin(), user_batch_argv.end(), "-ub");
     check("HRX keeps a user -b and sizes -ub to it",
@@ -205,29 +222,30 @@ void check_launch_contract() {
 
 void check_admission_contract() {
     const std::set<std::string> expected_reserved_flags = {
-        "-c", "-dev", "-dr", "-hf", "-hff", "-hfr", "-m", "-mm", "-mu",
+        "-c", "-dev", "-dr", "-hf", "-hff", "-hfr", "-m", "-md", "-mm", "-mu",
         "--ctx-size", "--device", "--docker-repo", "--hf-file",
         "--hf-repo", "--jinja", "--metrics", "--mmproj", "--model",
-        "--model-url", "--no-jinja", "--port", "--rerank", "--reranking",
+        "--model-draft", "--model-url", "--no-jinja", "--port", "--rerank",
+        "--reranking", "--spec-draft-model",
     };
     check("HRX reserves exactly its managed flags and aliases",
           hrx::reserved_custom_arg_flags() == expected_reserved_flags);
 
     const bool spaced_flag_rejected = throws_exception([] {
         (void)hrx::build_server_argv(
-            "/models/qualified.gguf", "", 4096, 14123, "-m replacement.gguf");
+            "/models/qualified.gguf", "", "", 4096, 14123, "-m replacement.gguf");
     });
     check("HRX rejects a space-form managed argument", spaced_flag_rejected);
     const bool rerank_flag_rejected = throws_exception([] {
         (void)hrx::build_server_argv(
-            "/models/qualified.gguf", "", 4096, 14123, "--reranking");
+            "/models/qualified.gguf", "", "", 4096, 14123, "--reranking");
     });
     check("HRX rejects a user --reranking (the model's mode decides it)",
           rerank_flag_rejected);
 
     const bool equals_flag_rejected = throws_exception([] {
         (void)hrx::build_server_argv(
-            "/models/qualified.gguf", "", 4096, 14123, "--port=1");
+            "/models/qualified.gguf", "", "", 4096, 14123, "--port=1");
     });
     check("HRX rejects an equals-form managed argument", equals_flag_rejected);
 }
@@ -258,7 +276,7 @@ void check_mtp_contract() {
     lemon::RecipeOptions options("llamacpp-hrx", lemon::json::object());
     hrx::ops()->resolve_runtime_options(info, options);
     const auto args = hrx::build_server_argv(
-        "/models/qualified.gguf", "", 4096, 14123,
+        "/models/qualified.gguf", "", "", 4096, 14123,
         options.get_option("hrx_args"));
     check("MTP capability automatically reaches the HRX launch command",
           lemon::utils::custom_args_has_flag(args, "--spec-type"));

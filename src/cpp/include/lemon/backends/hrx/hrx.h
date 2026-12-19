@@ -18,6 +18,7 @@ inline const std::set<std::string>& reserved_custom_arg_flags() {
         "-hff",
         "-hfr",
         "-m",
+        "-md",
         "-mm",
         "-mu",
         "--ctx-size",
@@ -29,11 +30,13 @@ inline const std::set<std::string>& reserved_custom_arg_flags() {
         "--metrics",
         "--mmproj",
         "--model",
+        "--model-draft",
         "--model-url",
         "--no-jinja",
         "--port",
         "--rerank",
         "--reranking",
+        "--spec-draft-model",
     };
     return kReservedCustomArgFlags;
 }
