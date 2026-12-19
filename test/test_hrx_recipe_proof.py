@@ -21,7 +21,7 @@ Scope, stated so the gate is not read as wider than it is:
   - LEGACY is empty: all 29 rows that already carried `llamacpp-hrx` before the engine#3741 recipe
     assignment (#116, 6ea497a4) have since gained proof entries in the proofs page and left this list;
     the list is frozen here, not proven by this test.
-  - PENDING are the 7 rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
+  - PENDING are the rows #116 switched to `llamacpp-hrx` that stay on it pending a direct `lemond`
     proof entry each; they are NOT covered by the proof gate yet. `K2-Horizon-MoVA-36B-A4B-GGUF`,
     `Nemotron-3-Nano-30B-A3B-GGUF`, `Qwen3.6-27B-MTP-GGUF`, `Qwen3.6-27B-GGUF`, `Qwen3-Next-80B-A3B-Instruct-GGUF`,
     `Qwen3-Coder-Next-GGUF`, `gpt-oss-120b-GGUF`, `Gemma-4-31B-it-GGUF`, `Qwen3.6-35B-A3B-GGUF`,
@@ -34,6 +34,13 @@ Scope, stated so the gate is not read as wider than it is:
     `llamacpp-hrx` launch does not pass) and is moved back to `llamacpp` in REVERTED.
     `Inkling-2-Mini-GGUF` fails a strict load (`CONT` F16 4-D x 48 and `SOFT_MAX` with an F16 mask x 48
     off HRX, `why=no-matcher`) and is moved back to `llamacpp` in REVERTED.
+  - PARKED rows are measured HRX refusals closed for this release (`refused (parked)`): back on upstream
+    `llamacpp`, no proof entry, measured reason recorded on the catalogue row (`hrx_status`/`hrx_reason`) and
+    in the proofs page. They no longer count as PENDING and do not block engine#3741:
+      * `gpt-oss-120b-mxfp-GGUF` — golden 1/20 FAIL at 1.117 nat; exact-F32 arm needs 435 GiB
+        (467,316,626,688 B from 116,829,156,672 params) vs 124 GiB RAM / 150 GiB disk floor.
+      * `Gemma-4-31B-it-MTP-GGUF` — launch-refused: main GGUF has no MTP tensors (833 tensors, blocks
+        0-59) and the `llamacpp-hrx` server omits separate draft checkpoints.
   - The rows #116 switched to `llamacpp-hrx` that fail a direct `lemond` load/golden (engine#3741
     comment 7783942682) are reverted to `llamacpp` in #117 and listed in REVERTED; they return one at a
     time, each with its own proof entry in the proofs page. `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` passed its re-proof after fork #677 supplied the
@@ -69,12 +76,17 @@ LEGACY = []
 # Rows #116 switched to `llamacpp-hrx` that stay on it pending their own proof entry (not gated).
 PENDING = [
     "Cogito-v2-llama-109B-MoE-GGUF",
-    "Gemma-4-31B-it-MTP-GGUF",
     "Llama-4-Scout-17B-16E-Instruct-GGUF",
     "Qwen3.5-122B-A10B-GGUF",
     "Qwen3.5-122B-A10B-MTP-GGUF",
-    "gpt-oss-120b-mxfp-GGUF",
 ]
+
+# Measured HRX refusals closed for this release and parked (engine#3741 owner decision 2026-12-19): back on
+# `llamacpp` with the measured reason on the catalogue row; status "refused (parked)". Not pending, not gated.
+PARKED = {
+    "gpt-oss-120b-mxfp-GGUF": "golden 1/20 FAIL at 1.117 nat; exact-F32 arm needs 435 GiB (467,316,626,688 B from 116,829,156,672 params) vs 124 GiB RAM / 150 GiB disk floor",
+    "Gemma-4-31B-it-MTP-GGUF": "launch-refused: main GGUF has no MTP tensors (833 tensors, blocks 0-59) and the llamacpp-hrx server omits separate draft checkpoints (mtp-gemma-4-31B-it.gguf)",
+}
 
 # Rows reverted by this PR: no proof entry, so they must not carry the recipe.
 REVERTED = [
@@ -112,12 +124,18 @@ def main():
             check(row + " proof entry names a llamacpp-hrx row", d[row].get("recipe") == "llamacpp-hrx")
     for row in LEGACY + PENDING:
         check(row + " is still llamacpp-hrx (or moved to the proofs page)", d.get(row, {}).get("recipe") == "llamacpp-hrx" or row in proven)
+    for row, reason in PARKED.items():
+        check(row + " is llamacpp (refused parked, no HRX recipe)", d.get(row, {}).get("recipe") == "llamacpp")
+        check(row + " is not in the proofs page", row not in proven)
+        check(row + " catalogue status is refused (parked)", d.get(row, {}).get("hrx_status") == "refused (parked)")
+        check(row + " catalogue carries the measured reason", d.get(row, {}).get("hrx_reason") == reason)
 
     for f in failures:
         print("FAIL:", f)
     hrx = sum(1 for v in d.values() if v.get("recipe") == "llamacpp-hrx")
-    print("%d checks failed, %d rows (%d proven, %d legacy, %d pending, %d reverted, %d gated)" % (
-        len(failures), hrx, len(proven & set(d)), len(LEGACY), len(PENDING), len(REVERTED), hrx - len(LEGACY) - len(PENDING)))
+    print("%d checks failed, %d rows (%d proven, %d legacy, %d pending, %d reverted, %d refused (parked), %d gated)" % (
+        len(failures), hrx, len(proven & set(d)), len(LEGACY), len(PENDING), len(REVERTED), len(PARKED),
+        hrx - len(LEGACY) - len(PENDING)))
     return 1 if failures else 0
 
 

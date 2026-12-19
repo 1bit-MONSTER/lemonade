@@ -890,7 +890,8 @@ This is three load attempts in one ticket, with no amdgpu fault. The row's draft
 checkpoints … stay omitted". So the server looks for MTP layers inside the main GGUF. Gemma-4 ships its MTP head
 as a separate file, so this is a launch-shape refusal, not a kernel gap. The row is moved back to `llamacpp` (its
 upstream recipe) and listed in REVERTED. The plain `Gemma-4-12B-it-GGUF` row above is proven.
-`Gemma-4-31B-it-MTP-GGUF` has the same separate-draft shape and stays PENDING until it is measured.
+`Gemma-4-31B-it-MTP-GGUF` has the same separate-draft shape; measured on 2026-12-19 without a pull (main GGUF
+833 tensors, blocks 0-59, no `mtp`/`nextn`/`draft` tensors), it is refused and parked below.
 
 
 `Inkling-2-Mini-GGUF` (also switched to `llamacpp-hrx` by #116 and listed `PENDING`) fails its direct
@@ -904,6 +905,19 @@ image), and `common.softmax_mask_sink_rows_f32` (engine#3709) requires an F32 ma
 is F16; non-strict placement runs the 96 nodes on the CPU. The row is moved back to `llamacpp` and listed
 in REVERTED until those two HRX paths exist (log `lemonproof/lemond-Inkling-2-Mini-GGUF.log`; BACKLOG line
 for cl-qkern/cl-3741).
+
+## Rows refused on HRX and parked (2026-12-19, engine#3741)
+
+Two remaining PENDING rows were closed as measured refusals and parked under the engine#3741 owner decision of
+2026-12-19. Both are back on upstream `llamacpp` (no `llamacpp-hrx` recipe), carry catalogue status
+`refused (parked)` and the measured reason on the catalogue row (`hrx_status`/`hrx_reason`), have no proof
+entry, and no longer count as PENDING against engine#3741; they return in a later release only with a new
+measurement or route change.
+
+| row | catalogue status | measured reason |
+|---|---|---|
+| `gpt-oss-120b-mxfp-GGUF` | refused (parked) | golden 1/20 FAIL at 1.117 nat (HRX vs b1404); the exact-F32 tie-break arm needs 435 GiB (116,829,156,672 params -> 467,316,626,688 B), above this box's 124 GiB RAM and the 150 GiB disk floor, so it cannot be run here. |
+| `Gemma-4-31B-it-MTP-GGUF` | refused (parked) | launch-refused: the main GGUF (833 tensors, blocks 0-59) has no MTP tensors (`mtp`/`nextn`/`draft`) and the `llamacpp-hrx` server omits separate draft checkpoints (`mtp-gemma-4-31B-it.gguf`), so the MTP context cannot be created; measured without a pull. |
 
 ## Qwen3-Next-80B-A3B-Instruct-GGUF entry (2026-12-17)
 
