@@ -1092,7 +1092,9 @@
       "draft": "unsloth/gemma-4-31B-it-GGUF:mtp-gemma-4-31B-it.gguf",
       "mmproj": "unsloth/gemma-4-31B-it-GGUF:mmproj-F16.gguf"
     },
-    "recipe": "llamacpp-hrx",
+    "recipe": "llamacpp",
+    "hrx_status": "refused (parked)",
+    "hrx_reason": "launch-refused: main GGUF has no MTP tensors (833 tensors, blocks 0-59) and the llamacpp-hrx server omits separate draft checkpoints (mtp-gemma-4-31B-it.gguf)",
     "suggested": true,
     "labels": [
       "chat",
@@ -1907,7 +1909,9 @@
   },
   "gpt-oss-120b-mxfp-GGUF": {
     "checkpoint": "ggml-org/gpt-oss-120b-GGUF:gpt-oss-120b-MXFP4.gguf",
-    "recipe": "llamacpp-hrx",
+    "recipe": "llamacpp",
+    "hrx_status": "refused (parked)",
+    "hrx_reason": "golden 1/20 FAIL at 1.117 nat; exact-F32 arm needs 435 GiB (467,316,626,688 B from 116,829,156,672 params) vs 124 GiB RAM / 150 GiB disk floor",
     "suggested": true,
     "labels": [
       "chat",
