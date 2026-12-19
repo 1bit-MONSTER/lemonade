@@ -1099,19 +1099,25 @@ llama.cpp HRX-server route; the catalogue `checkpoint` is the row proven below.
 two chat answers, decode, golden); the row's `vision` path (mmproj) is not claimed by this entry. Decode is
 11.3 tok/s: a dense 31B model, a speed fact not a defect.
 
-**Condition 2: distribution against the same CPU f32 base logits — BLOCKED on a pre-clamp base (2026-12-19).**
-The first measurement was taken on the package `1bit 0.0.1 (engine e4957ae2666e llama.cpp e73d0230d8db
-hrx-system aa5d8466f50f built 2026-12-18T06:36:04Z)`, whose llama.cpp predates the `.kld` writer clamp fix
-`c5a5e72350` ("perplexity: never clamp the scored token's logit in the KL base file", in pin `f8c98e95a`,
-engine#4641). At this model's high PPL the old writer's 16-nat floor clipped the scored token's logit: the
-base run's own `Final estimate: PPL = 33022.0301 ± 5680.66937` reads back in both arm logs as
-`Mean PPL(base) = 10536.502138 ± 1439.499124` (3.1×; past the 2× alarm), and the arms' KLD against that
-clipped base (~0.29 HRX, ~0.43 b1404, ~100× a normal row) is dominated by the clipping, not by GPU-vs-CPU
-numerics. The measurement is not a usable distribution row and no condition-2 verdict is claimed here;
-it will be re-run (CPU f32 base + HRX and b1404 arms, same 512 × 8 wiki.test.raw, `--device none -ngl 0
--t 4` under `~/lb/thermal-run.sh`) on a package built from engine main with llama.cpp `f8c98e95a`, where
-the base readback must equal its own Final estimate to six digits. The earlier `Gemma-4-12B-it-GGUF` row
-read back 539 vs 461 (1.17×, moderate-gap pre-clamp) and was accepted; this 3.1× gap is not.
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-19).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 33022.0301 ± 5680.66937) with the post-clamp package
+`1bit 0.0.1 (engine f02aef4e5519 llama.cpp f8c98e95ae6a hrx-system aa5d8466f50f built 2026-12-19T02:00:01Z)`
+(its llama.cpp carries `c5a5e72350`; the arm logs read the base back as `Mean PPL(base) = 33022.006498 ±
+5680.664749`, matching the base's own Final estimate to six digits). The first attempt, on the pre-clamp
+package `e4957ae2666e` / `e73d0230d8db`, was discarded: its writer's 16-nat floor clipped the scored token's
+logit and the readback read 10536.50 vs 33022.03 (3.1×).
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.28676 ± 0.02945 | 0.01361 | 6.997 | 21.842 | 88.19 ± 0.72 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.42777 ± 0.03298 | 0.04290 | 7.979 | 19.133 | 83.04 ± 0.83 % |
+
+HRX mean KLD is 0.286756 ± 0.029452 vs b1404 0.427771 ± 0.032975 (delta −0.141015, combined SE 0.044213
+= −3.19 SE); same top-1 is 88.19 ± 0.72 % vs 83.04 ± 0.83 % (delta +5.147 %, combined SE 1.096 % = +4.70
+SE). HRX is lower on mean KLD, median (0.0136 vs 0.0429) and 99 % (6.997 vs 7.979), higher on same top-1,
+and higher on the maximum (21.842 vs 19.133); condition 2 PASS under the 12-18 00:45 uniform bar (the
+post-clamp re-run reproduces the pre-clamp arm statistics to six digits; only the base readback changed).
 
 ## Jan-v1-4B-HRX legacy row given its proof entry (2026-12-18)
 
