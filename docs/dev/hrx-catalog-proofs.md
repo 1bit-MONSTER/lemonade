@@ -393,6 +393,21 @@ model file (weights, KV/state and compute workspace). The proof exercises load, 
 the 20-prompt golden against b1404; the other 10 golden prompts are near-tie swaps (max gap 0.48 nat), none
 a full mismatch (`FAIL 0`).
 
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-19).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 9.5211 ± 0.56876) on the post-clamp package `1bit 0.0.1 (engine f02aef4e5519 llama.cpp f8c98e95ae6a hrx-system aa5d8466f50f built 2026-12-19T02:00:01Z)`;
+the arm logs read the base back as `Mean PPL(base) = 9.521129 ± 0.568762`, the base's own Final estimate
+at the four decimals it prints.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.010581 ± 0.001395 | 0.003769 | 0.090278 | 2.114934 | 95.539 ± 0.457 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.009552 ± 0.000633 | 0.004314 | 0.082505 | 0.665230 | 95.147 ± 0.476 % |
+
+HRX mean KLD is 0.010581 ± 0.001395 vs b1404 0.009552 ± 0.000633 (delta +0.001029, combined SE 0.001532
+= +0.67 SE); same top-1 is 95.539 ± 0.457 % vs 95.147 ± 0.476 % (delta +0.392 %, combined SE
+0.660 % = +0.59 SE). HRX is slightly higher on mean KLD (+0.001029) and on 99 % (0.090278 vs 0.082505), lower on the median (0.003769 vs 0.004314), higher on the maximum (2.114934 vs 0.665230), and higher on same top-1 (+0.392 %); both deltas are inside the 2-combined-SE bar; condition 2 PASS under the 12-18 00:45 uniform bar.
+
 ## Pre-#116 rows given their proof entries (2026-12-17)
 
 These seven `-HRX` rows have carried `llamacpp-hrx` since before #116 with no proof entry (LEGACY in
@@ -463,6 +478,21 @@ main `13962f900` on the llama.cpp HRX-server route; the catalogue `checkpoint` i
 from the usual 169 MiB idle it would be 21,825 MiB. No host-side tensor is involved. The proof exercises
 load, two chat answers, decode and the 20-prompt golden against b1404; the other 8 golden prompts are
 near-tie swaps (max gap 0.67 nat), none a full mismatch (`FAIL 0`).
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-19).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 8.5307 ± 0.50929) on the post-clamp package `1bit 0.0.1 (engine f02aef4e5519 llama.cpp f8c98e95ae6a hrx-system aa5d8466f50f built 2026-12-19T02:00:01Z)`;
+the arm logs read the base back as `Mean PPL(base) = 8.530712 ± 0.509293`, the base's own Final estimate
+at the four decimals it prints.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.030413 ± 0.002569 | 0.005388 | 0.433417 | 3.516306 | 94.167 ± 0.519 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.069646 ± 0.005967 | 0.005844 | 1.282455 | 5.122165 | 92.402 ± 0.587 % |
+
+HRX mean KLD is 0.030413 ± 0.002569 vs b1404 0.069646 ± 0.005967 (delta -0.039233, combined SE 0.006497
+= -6.04 SE); same top-1 is 94.167 ± 0.519 % vs 92.402 ± 0.587 % (delta +1.765 %, combined SE
+0.784 % = +2.25 SE). HRX is lower on mean KLD, median (0.005388 vs 0.005844), 99 % (0.433417 vs 1.282455) and maximum (3.516306 vs 5.122165), higher on same top-1 (+1.765 %); condition 2 PASS under the 12-18 00:45 uniform bar.
 
 ## Qwen3.6-27B-MTP-GGUF entry (2026-12-17)
 
@@ -1000,6 +1030,21 @@ catalogue `checkpoint` is the row proven below.
 `dmesg` amdgpu fault/timeout/reset lines: 0. GPU growth at ready is 45,884 MiB, 75 MiB over the 45,809 MiB
 model file. The proof exercises load, two chat answers, decode and the 20-prompt golden against b1404; the
 other 6 golden prompts are near-tie swaps (max gap 0.553 nat), none a full mismatch (`FAIL 0`).
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-19).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 5.1913 ± 0.31350) on the post-clamp package `1bit 0.0.1 (engine f02aef4e5519 llama.cpp f8c98e95ae6a hrx-system aa5d8466f50f built 2026-12-19T02:00:01Z)`;
+the arm logs read the base back as `Mean PPL(base) = 5.191323 ± 0.313503`, the base's own Final estimate
+at the four decimals it prints.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.023165 ± 0.001235 | 0.003472 | 0.250843 | 1.257890 | 94.657 ± 0.498 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.025333 ± 0.001422 | 0.003356 | 0.285320 | 1.312196 | 94.510 ± 0.504 % |
+
+HRX mean KLD is 0.023165 ± 0.001235 vs b1404 0.025333 ± 0.001422 (delta -0.002168, combined SE 0.001883
+= -1.15 SE); same top-1 is 94.657 ± 0.498 % vs 94.510 ± 0.504 % (delta +0.147 %, combined SE
+0.709 % = +0.21 SE). HRX is lower on mean KLD, 99 % (0.250843 vs 0.285320) and maximum (1.257890 vs 1.312196), slightly higher on the median (0.003472 vs 0.003356), and higher on same top-1 (+0.147 %); condition 2 PASS under the 12-18 00:45 uniform bar.
 
 ## gpt-oss-120b-GGUF entry (2026-12-17)
 
