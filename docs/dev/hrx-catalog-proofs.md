@@ -1068,6 +1068,24 @@ predicted tokens, reasoning 169 / 181 chars). The proof exercises the text path,
 decode and the 20-prompt golden against b1404; the `vision` path and the separate `dflash` draft are not
 claimed by this entry.
 
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-19).** Windows: 512 tokens × 8
+chunks of wiki.test.raw; the base was recorded by the package `llama-perplexity` on the CPU (`--device
+none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL 6.6503 ± 0.36948) on the post-clamp package `1bit 0.0.1
+(engine f02aef4e5519 llama.cpp f8c98e95ae6a hrx-system aa5d8466f50f built 2026-12-19T02:00:01Z)`;
+the arm logs read the base back as `Mean PPL(base) = 6.650305 ± 0.369478`, matching the base's own Final
+estimate to six digits. The main GGUF alone was used (the `mmproj` and the draft are not part of a text
+perplexity run).
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.00236 ± 0.00018 | 0.00078 | 0.03023 | 0.18139 | 98.33 ± 0.28 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.00264 ± 0.00021 | 0.00089 | 0.03133 | 0.19905 | 98.04 ± 0.31 % |
+
+HRX mean KLD is 0.002360 ± 0.000176 vs b1404 0.002644 ± 0.000207 (delta −0.000284, combined SE 0.000272
+= −1.05 SE); same top-1 is 98.33 ± 0.28 % vs 98.04 ± 0.31 % (delta +0.294 %, combined SE 0.418 % = +0.70
+SE). HRX is lower on mean KLD, median (0.0008 vs 0.0009) and 99 % (0.0302 vs 0.0313), higher on same top-1,
+and lower on the maximum (0.181 vs 0.199); condition 2 PASS under the 12-18 00:45 uniform bar.
+
 ## Flint-GGUF entry (2026-12-17)
 
 This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
