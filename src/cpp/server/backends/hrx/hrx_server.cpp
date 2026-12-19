@@ -51,7 +51,8 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
                                            bool embeddings,
                                            const std::optional<llamacpp::SingleBatchPlan>&
                                                single_batch,
-                                           bool reranking) {
+                                           bool reranking,
+                                           bool mtp) {
     std::vector<std::string> argv = {
         "-m", gguf_path,
         "--ctx-size", std::to_string(ctx_size),
@@ -71,7 +72,11 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
     // A separate MTP draft checkpoint (Gemma-4's `mtp-*.gguf`): the mtp label
     // already adds --spec-type draft-mtp; without this flag llama-server asks
     // the target GGUF for MTP layers and fails `failed to create MTP context`.
-    if (!draft_path.empty()) {
+    // Only the MTP label forwards a separate draft: a shipped proven row such as
+    // Muse-Glimmer-30B-GGUF (label `dflash`, draft `dflash-kquant.gguf`) was
+    // proven without drafting, and passing its draft would enable speculative
+    // decoding there for the first time without a row.
+    if (!draft_path.empty() && mtp) {
         argv.insert(argv.end(), {"--model-draft", draft_path});
     }
 
@@ -164,6 +169,8 @@ void HrxServer::load(const std::string& model_name,
     }
     const std::string mmproj_path = model_info.resolved_path("mmproj");
     const std::string draft_path = model_info.resolved_path("draft");
+    const bool uses_mtp =
+        std::find(model_info.labels.begin(), model_info.labels.end(), "mtp") != model_info.labels.end();
 
     const bool embeddings = model_info.type == ModelType::EMBEDDING;
     const bool reranking = model_info.type == ModelType::RERANKING;
@@ -189,7 +196,7 @@ void HrxServer::load(const std::string& model_name,
         BackendUtils::get_backend_binary_path(*hrx::spec(), "hrx");
     const std::vector<std::string> argv = hrx::build_server_argv(
         gguf_path, mmproj_path, draft_path, ctx_size, backend_port, hrx_args, embeddings,
-        single_batch, reranking);
+        single_batch, reranking, uses_mtp);
     const std::vector<std::pair<std::string, std::string>> environment =
         hrx::build_server_environment();
 

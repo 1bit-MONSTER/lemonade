@@ -125,7 +125,11 @@ void check_launch_contract() {
           hrx::build_server_argv("/models/qualified.gguf",
                                  "/models/qualified-mmproj.gguf",
                                  "/models/qualified-mtp.gguf", 32768, 14123,
-                                 "") == expected_draft_argv);
+                                 "", false, std::nullopt, false, true) == expected_draft_argv);
+    const auto dflash_draft_argv = hrx::build_server_argv(
+        "/models/qualified.gguf", "", "/models/dflash-kquant.gguf", 32768, 14123, "");
+    check("HRX leaves a non-MTP (dflash) draft checkpoint out of the launch",
+          lemon::utils::custom_args_has_flag(dflash_draft_argv, "--model-draft") == false);
 
     const std::vector<std::string> expected_embeddings_argv = {
         "-m", "/models/embedder.gguf",

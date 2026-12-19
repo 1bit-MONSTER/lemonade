@@ -35,7 +35,8 @@ std::vector<std::string> build_server_argv(const std::string& gguf_path,
                                            bool embeddings = false,
                                            const std::optional<llamacpp::SingleBatchPlan>&
                                                single_batch = std::nullopt,
-                                           bool reranking = false);
+                                           bool reranking = false,
+                                           bool mtp = false);
 std::vector<std::pair<std::string, std::string>> build_server_environment();
 
 std::unique_ptr<WrappedServer> create(const BackendContext& ctx);
