@@ -99,7 +99,7 @@
       },
       "1bit-MONSTER/llama.cpp": {
         "1bit-hrx-f8c98e95": {
-          "llama-1bit-hrx-f8c98e95-bin-manylinux-hrx-x64.tar.gz": "sha256:067c6a08ba9d0b5aa4ee5fab6997c60e4a633bf00fce09ecade87a8cea853f58"
+          "llama-1bit-hrx-f8c98e95-bin-manylinux-hrx-x64.tar.gz": "sha256:72b03757ad658824dc7c2e30cf338d78e65e898dd3b6c82b8949ea2f81f2504a"
         }
       }
     },
@@ -115,9 +115,9 @@
       "github": {
         "1bit-MONSTER/llama.cpp": {
           "1bit-hrx-f8c98e95": {
-            "1bit-hrx-f8c98e95.sha256sums": "sha256:e7abff5285b620a05b264182c738a2c002451559ce121290351e806577235f25",
-            "1bit-hrx-f8c98e95.tar.sha256": "sha256:8f47607bcbc648913c9c9f55e579fdaf617886136e654c92b2fbeaa9c072d559",
-            "llama-1bit-hrx-f8c98e95-bin-manylinux-hrx-x64.tar.gz": "sha256:067c6a08ba9d0b5aa4ee5fab6997c60e4a633bf00fce09ecade87a8cea853f58"
+            "1bit-hrx-f8c98e95.sha256sums": "sha256:6ef161a63fbb27940186f7e4a7abf94966af89aab1cc21635849960dbaee6df5",
+            "1bit-hrx-f8c98e95.tar.sha256": "sha256:4261e0154fa0afa1e81d9b2cba4674f95c07e5c64fc022df4b709fd5d648e17b",
+            "llama-1bit-hrx-f8c98e95-bin-manylinux-hrx-x64.tar.gz": "sha256:72b03757ad658824dc7c2e30cf338d78e65e898dd3b6c82b8949ea2f81f2504a"
           }
         },
         "Niko1221/Strata": {
