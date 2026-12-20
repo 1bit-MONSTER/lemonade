@@ -2102,7 +2102,7 @@ proven below.
 
 | row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
 |---|---|---|---|---|---|---|---|
-| Qwen3.5-122B-A10B-GGUF | `unsloth/Qwen3.5-122B-A10B-GGUF@51eab4d59d53f573fb9206cb3ce613f1d0aa392b : UD-Q4_K_XL/Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf` | `467c9bd92ea518539cf75bf5a5fbfbd35e9a0b40d766ccaa67bf120e12041df3` | 360.9 s | 169 → 73,393 (73,462 + mmproj 867) | Paris / 391 | 21.7, 23.1, 23.3 | PASS 15, 0.174 |
+| Qwen3.5-122B-A10B-GGUF | `unsloth/Qwen3.5-122B-A10B-GGUF@51eab4d59d53f573fb9206cb3ce613f1d0aa392b : UD-Q4_K_XL/Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf` | `467c9bd92ea518539cf75bf5a5fbfbd35e9a0b40d766ccaa67bf120e12041df3` | 360.9 s | 169 → 73,393 (shards 73,462, mmproj 867; see note) | Paris / 391 | 21.7, 23.1, 23.3 | PASS 15, 0.174 |
 
 The model is three shards: `...-00001-of-00003.gguf` 10,943,552 B sha256
 `467c9bd92ea518539cf75bf5a5fbfbd35e9a0b40d766ccaa67bf120e12041df3`, `...-00002-of-00003.gguf`
@@ -2110,9 +2110,14 @@ The model is three shards: `...-00001-of-00003.gguf` 10,943,552 B sha256
 `...-00003-of-00003.gguf` 27,378,273,056 B sha256
 `13300e0f059e6fa21aa0fabde2a554f9deea366c0e54f268045769b214b28c97`; the `mmproj-F16.gguf` is
 908,724,960 B sha256 `691af71bd41d437ce4a1d989f589c4b492237d702b33819ed8f897f9fae6e725`; total
-77,938,720,992 B (74,329 MiB), all hashes match the HF LFS oids (verified by the streamed pull and again by
-`lemond`'s pull: pull http 200 in 169.2 s, files already present and hash verified). Load http 200 in
-360.9 s. `dmesg` amdgpu fault/timeout/reset lines: 0. GPU memory at ready 73,393 MiB (baseline 169 MiB; the
-three shards alone are 73,462 MiB). Two chat answers: `Paris` and `391`; decode 21.7 / 23.1 / 23.3 tok/s.
+77,938,720,992 B (74,328.16 MiB, i.e. 74,328 MiB), all hashes match the HF LFS oids (verified by the streamed
+pull and again by `lemond`'s pull: pull http 200 in 169.2 s, files already present and hash verified). Load
+http 200 in 360.9 s; `1bit serve: memory: need 72.48 GiB (Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf:
+weights 71.74 + KV/state 0.24 + compute 0.50) at ctx 4096, free 112.94 GiB (GTT 120.0 of 120.0 GiB free,
+MemAvailable 112.9 GiB)`. `dmesg` amdgpu fault/timeout/reset lines: 0. GPU memory at ready 73,393 MiB over a
+169 MiB baseline (growth 73,224 MiB): the three shards alone are 73,462 MiB, and the projector (867 MiB) is
+not GPU-resident for the text route (no vision graph is claimed here), while the one by-design off-HRX
+`GET_ROWS` reads its weight from the loader's host mapping; the measured figure sits accordingly below
+shards + mmproj. Two chat answers: `Paris` and `391`; decode 21.7 / 23.1 / 23.3 tok/s.
 Golden against b1404: **PASS** — 15/20 prompts full 64-token match, 5 near-ties (max gap 0.174 nat), FAIL 0.
 The `Qwen3.5-122B-A10B-MTP-GGUF` sibling stays PENDING (not pulled or proven here).
