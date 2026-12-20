@@ -1737,12 +1737,10 @@
   },
   "Cogito-v2-llama-109B-MoE-GGUF": {
     "checkpoint": "unsloth/cogito-v2-preview-llama-109B-MoE-GGUF:Q4_K_M",
-    "mmproj": "mmproj-F16.gguf",
     "recipe": "llamacpp-hrx",
     "suggested": false,
     "labels": [
-      "chat",
-      "vision"
+      "chat"
     ],
     "size": 65.4
   },
@@ -5491,12 +5489,10 @@
   },
   "Cogito-v2-llama-109B-MoE-1bit": {
     "checkpoint": "unsloth/cogito-v2-preview-llama-109B-MoE-GGUF:Q4_K_M",
-    "mmproj": "mmproj-F16.gguf",
     "recipe": "onebit",
     "suggested": false,
     "labels": [
-      "chat",
-      "vision"
+      "chat"
     ],
     "size": 65.4
   },
