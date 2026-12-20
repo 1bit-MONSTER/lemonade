@@ -2121,7 +2121,7 @@ load line appears in `lemond-Qwen3.5-122B-A10B-GGUF.log`), while the one by-desi
 its weight from the loader's host mapping; the measured figure sits accordingly below shards + mmproj. Two
 chat answers: `Paris` and `391`; decode 21.7 / 23.1 / 23.3 tok/s. Golden against b1404: **PASS** — 15/20
 prompts full 64-token match, 5 near-ties (max gap 0.174 nat), FAIL 0. The `Qwen3.5-122B-A10B-MTP-GGUF`
-sibling stays PENDING (not pulled or proven here).
+sibling passed on the next installed package and has its own proof entry below.
 
 **Condition 2: distribution against the same CPU f32 base logits (2026-12-20).** Windows: 512 tokens × 8
 chunks of wiki.test.raw (`-c 512 --chunks 8 -b 512 -ub 512`); the base was recorded by the package
@@ -2235,3 +2235,60 @@ HRX mean KLD is 0.002433 ± 0.000293 vs b1404 0.002627 ± 0.000293 (delta −0.0
 +0.87 SE). HRX is lower on mean KLD, median, 99 % and higher on same top-1; condition 2 PASS under the
 12-18 00:45 uniform bar (not worse by >2 combined SE on mean KLD and same top-1). Artifacts:
 `~/briefs/3741-rows/Inkling-2-Mini-GGUF/`.
+## Qwen3.5-122B-A10B-MTP-GGUF proof entry (2026-12-20, engine#3741)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the installed package of 2026-12-20: `1bit 0.0.1 (engine abb4f8dc6a0f llama.cpp 0cff47d097ca
+hrx-system aa5d8466f50f built 2026-12-20T11:34:38Z)`, which carries fork #727/#735/#736/#737/#740/#741.
+The row is a vision/MTP row (labels `chat`, `vision`, `tool-calling`, `mtp`; catalogue `mmproj`
+`mmproj-F16.gguf`); `lemond` pulled and hash-verified the three `UD-Q4_K_XL` shards and the projector. The
+GGUF carries its own MTP head in block 48: `lemonade-hrx` started the child with
+`--spec-type draft-mtp` (log line `carries its own MTP head: drafting with it (--spec-type draft-mtp; --no-mtp
+or ONEBIT_NO_MTP=1 turns it off)`), so the proof includes MTP drafting. The proof exercises the text path
+(load, two chat answers, decode and the 20-prompt golden against b1404); the `vision` path is not claimed
+by this entry. Strict placement (`proof-row-0cff.log`, private lemond) reports `placement: 4977 nodes, 1
+off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1 inactive-branch node(s) not counted
+(GET_ROWS x 1)`; the mmproj graph warns `uses unsupported operators by the backend` and the row's text
+route is unaffected. The catalogue `checkpoint` is the row proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-122B-A10B-MTP-GGUF | `unsloth/Qwen3.5-122B-A10B-MTP-GGUF@907becb33103ab66b23da06a2dc74a5fca0583bd : UD-Q4_K_XL/Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf` | `2faef922e80dcb9558c5a358510244a7c0bb96868b974a359dac87ce52a84316` | 33.8 s | 169 → 81,879 (shards 75,003, mmproj 867) | Paris / 391 | 24.2, 23.7, 23.6 | PASS 12, 0.164 |
+
+The model is three shards: `...-00001-of-00003.gguf` 10,943,808 B sha256
+`2faef922e80dcb9558c5a358510244a7c0bb96868b974a359dac87ce52a84316`, `...-00002-of-00003.gguf`
+49,667,346,080 B sha256 `874d464b62303257a152c15a3c813f65c56957eb6cf19f8ed596668235a53164`,
+`...-00003-of-00003.gguf` 28,968,190,016 B sha256
+`1e37527ef0e3edbbbe605956752e1be4f4bdbe4ae104701146bb33afed14244a`; the `mmproj-F16.gguf` is
+908,724,832 B sha256 `de4405930dc6f288546e274ee41945f651fa3673b2ad9044c25fcffc5bb1c56d`; total
+79,555,204,736 B (75,869.76 MiB, i.e. 75,870 MiB), all hashes match the HF LFS oids (verified after the
+download and again by `lemond`'s pull: pull http 200 in 55 s, files already present and hash verified).
+Load http 200 in 33.8 s (package 0cff47d0); `1bit serve: memory: need 73.98 GiB (Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf:
+weights 73.25 + KV/state 0.24 + compute 0.50) at ctx 4096, free 111.67 GiB (GTT 120.0 of 120.0 GiB free,
+MemAvailable 111.7 GiB)`. `dmesg` amdgpu fault/timeout/reset lines 3 → 3 (no new). GPU memory at ready
+81,879 MiB over a 169 MiB baseline (growth 81,710 MiB): the three shards are 75,003 MiB and the projector
+is 867 MiB; the larger measured footprint includes the MTP draft head/context and is not further divided.
+Two chat answers: `Paris` and `391`; decode 24.2 / 23.7 / 23.6 tok/s. Golden against b1404: **PASS** —
+12/20 prompts full 64-token match, 8 near-ties (max gap 0.164 nat), FAIL 0, prompt tokens identical; the
+route drafted with its embedded MTP head and the b1404 reference ran without drafting.
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-20).** Windows: 512 tokens × 8
+chunks of wiki.test.raw (`-c 512 --chunks 8 -b 512 -ub 512`); the base was recorded on the installed
+package at the time `1bit 0.0.1 (engine 0f52fc4c42fe llama.cpp f8c98e95ae6a hrx-system aa5d8466f50f
+built 2026-12-19T18:12:12Z)` (CPU path unchanged through `0cff47d0`), `llama-perplexity --device none
+-ngl 0 -t 4` under `~/lb/thermal-run.sh`; `Final estimate: PPL = 3.5045 ± 0.16239`, `.kld` 1,013,178,324 B
+sha256 `23e6a3b2cfedbada56e778b99dc1d598d3ae286b3bbe0cc623fbb2b2b8bf14a0`. The arms ran in one
+`box-hold gpu` ticket 2026-12-20 13:51:30–13:53:47Z on package `0cff47d0`: HRX arm `--device HRX0 -ngl 99`
+under `GGML_HRX_STRICT=1` (strict placement above; 1 of 4977 nodes on the CPU, GET_ROWS x 1), b1404 `-ngl 99`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.006008 ± 0.000333 | 0.001308 | 0.070280 | 0.338580 | 97.500 ± 0.346 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.006221 ± 0.000351 | 0.001420 | 0.064153 | 0.343646 | 97.402 ± 0.352 % |
+
+HRX mean KLD is 0.006008 ± 0.000333 vs b1404 0.006221 ± 0.000351 (delta −0.000213, combined SE 0.000484
+= −0.44 SE); same top-1 is 97.500 ± 0.346 % vs 97.402 ± 0.352 % (delta +0.098 %, combined SE 0.494 % =
++0.20 SE). HRX is lower on mean KLD, median and maximum, and 0.098 % higher on same top-1 (99 % is
+slightly higher, 0.070280 vs 0.064153); condition 2 PASS under the 12-18 00:45 uniform bar (not worse by
+>2 combined SE on mean KLD and same top-1). Artifacts:
+`~/briefs/3741-rows/Qwen3.5-122B-A10B-MTP-GGUF/`.
