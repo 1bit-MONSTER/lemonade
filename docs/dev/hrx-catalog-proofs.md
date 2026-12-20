@@ -2116,8 +2116,30 @@ http 200 in 360.9 s; `1bit serve: memory: need 72.48 GiB (Qwen3.5-122B-A10B-UD-Q
 weights 71.74 + KV/state 0.24 + compute 0.50) at ctx 4096, free 112.94 GiB (GTT 120.0 of 120.0 GiB free,
 MemAvailable 112.9 GiB)`. `dmesg` amdgpu fault/timeout/reset lines: 0. GPU memory at ready 73,393 MiB over a
 169 MiB baseline (growth 73,224 MiB): the three shards alone are 73,462 MiB, and the projector (867 MiB) is
-not GPU-resident for the text route (no vision graph is claimed here), while the one by-design off-HRX
-`GET_ROWS` reads its weight from the loader's host mapping; the measured figure sits accordingly below
-shards + mmproj. Two chat answers: `Paris` and `391`; decode 21.7 / 23.1 / 23.3 tok/s.
-Golden against b1404: **PASS** — 15/20 prompts full 64-token match, 5 near-ties (max gap 0.174 nat), FAIL 0.
-The `Qwen3.5-122B-A10B-MTP-GGUF` sibling stays PENDING (not pulled or proven here).
+not GPU-resident for the text route (an inference from that figure and the text-only graph; no clip/mmproj
+load line appears in `lemond-Qwen3.5-122B-A10B-GGUF.log`), while the one by-design off-HRX `GET_ROWS` reads
+its weight from the loader's host mapping; the measured figure sits accordingly below shards + mmproj. Two
+chat answers: `Paris` and `391`; decode 21.7 / 23.1 / 23.3 tok/s. Golden against b1404: **PASS** — 15/20
+prompts full 64-token match, 5 near-ties (max gap 0.174 nat), FAIL 0. The `Qwen3.5-122B-A10B-MTP-GGUF`
+sibling stays PENDING (not pulled or proven here).
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-20).** Windows: 512 tokens × 8
+chunks of wiki.test.raw (`-c 512 --chunks 8 -b 512 -ub 512`); the base was recorded by the package
+`llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; `Final estimate: PPL
+= 3.5056 ± 0.16255`, `.kld` 1,013,178,324 B) on the post-clamp package `1bit 0.0.1 (engine 0f52fc4c42fe
+llama.cpp f8c98e95ae6a hrx-system aa5d8466f50f built 2026-12-19T18:12:12Z)` (llama.cpp `f8c98e95` with the
+base-file clamp fix); the arm logs read the base back as `Mean PPL(base) = 3.505635 ± 0.162550`, matching the
+base's own Final estimate at the four decimals it prints. The arms ran in one `box-hold gpu` ticket
+2026-12-20 08:27:27–08:35:49Z: HRX arm `--device HRX0 -ngl 99` under `GGML_HRX_STRICT=1` (placement `1 of
+4870 nodes on the CPU (GET_ROWS x 1)`, the proof's by-design node), b1404 `-ngl 99`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.006236 ± 0.000362 | 0.001268 | 0.072781 | 0.283440 | 97.402 ± 0.352 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.006977 ± 0.000512 | 0.001492 | 0.074674 | 0.811735 | 97.451 ± 0.349 % |
+
+HRX mean KLD is 0.006236 ± 0.000362 vs b1404 0.006977 ± 0.000512 (delta −0.000741, combined SE 0.000627
+= −1.18 SE); same top-1 is 97.402 ± 0.352 % vs 97.451 ± 0.349 % (delta −0.049 %, combined SE 0.496 % = −0.10
+SE). HRX is lower on mean KLD, median (0.001268 vs 0.001492), 99 % (0.072781 vs 0.074674) and maximum
+(0.283440 vs 0.811735), and 0.049 % lower on same top-1, inside the standard error; condition 2 PASS under
+the 12-18 00:45 uniform bar.
