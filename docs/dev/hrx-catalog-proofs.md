@@ -2143,3 +2143,48 @@ HRX mean KLD is 0.006236 ± 0.000362 vs b1404 0.006977 ± 0.000512 (delta −0.0
 SE). HRX is lower on mean KLD, median (0.001268 vs 0.001492), 99 % (0.072781 vs 0.074674) and maximum
 (0.283440 vs 0.811735), and 0.049 % lower on same top-1, inside the standard error; condition 2 PASS under
 the 12-18 00:45 uniform bar.
+
+## Cogito-v2-llama-109B-MoE-GGUF proof entry (2026-12-20, engine#3741)
+
+This row was unblocked by **lemonade#178** (merged `81b5ba7d5029b19855ce648652691bccfb794a3e`, 2026-12-20):
+`unsloth/cogito-v2-preview-llama-109B-MoE-GGUF@08e6eda7f1b8fdb5f4f9ca565893e85b6a7f9325` ships
+`mmproj-{BF16,F16,F32}.gguf` as 1,536 B metadata-only GGUFs (GGUF v3, `tensor_count=0`; F16 sha256
+`6475981c7c8a381ea11d68c55f8e57c8ca1d0ab0dce6ddff5330b15f75375f4c`), while the model card is text generation.
+The row drops `mmproj` and the `vision` label; the text path is the one proven here (no vision path claimed).
+
+**Package identity:** installed `/opt/1bit-package/1bit` `1bit 0.0.1 (engine 0f52fc4c42fe llama.cpp f8c98e95ae6a hrx-system aa5d8466f50f built 2026-12-19T18:12:12Z)`; private lemond `2026.51.5+1bit.e69983516326` (Lemonade `e6998351` with the #178 row resource). Route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server -m <gguf> --ctx-size 4096 --device HRX0 --jinja --metrics --parallel 1 -ngl 99 --cache-reuse 256` under `GGML_HRX_STRICT=1` (no `--mmproj`). Strict placement in the run's `lemond.log`: `placement: 2325 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 74 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`. `1bit serve: memory: need 62.12 GiB (cogito-v2-preview-llama-109B-MoE-Q4_K_M-00001-of-00002.gguf: weights 60.87 + KV/state 0.75 + compute 0.50) at ctx 4096`.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Cogito-v2-llama-109B-MoE-GGUF | `unsloth/cogito-v2-preview-llama-109B-MoE-GGUF@08e6eda7f1b8fdb5f4f9ca565893e85b6a7f9325 : Q4_K_M/cogito-v2-preview-llama-109B-MoE-Q4_K_M-00001-of-00002.gguf` | `f5d9e02715b8c85f6cc9d3848d93c22f9bef6acbb0c132597006c2206b86c37c` | 58.5 s | 169 → 62,971 (60.87 GiB model) | Paris / 391 | 16.7 / 15.1 / 15.1 | PASS 17, 0.226 |
+
+The model is two shards: `Q4_K_M/cogito-v2-preview-llama-109B-MoE-Q4_K_M-00001-of-00002.gguf`
+49,841,892,192 B sha256 `f5d9e02715b8c85f6cc9d3848d93c22f9bef6acbb0c132597006c2206b86c37c` and
+`...-00002-of-00002.gguf` 15,511,520,608 B sha256 `aaf2d3ca257c4c7b44254797d8b92abb10b203ac2ebd283b6a4a7f57a819b72c`;
+total 65,353,412,800 B (60.87 GiB), both hashes match the HF LFS oids. Pulled 02:46:42–02:57:47Z at `/data` 249 GiB
+free, 185 GiB after; model deleted after the row post (DISK-LOG). `dmesg` amdgpu fault/timeout/reset lines unchanged
+(**3 → 3**).
+
+**Condition 1: golden, 64 greedy tokens per prompt.** Against b1404: **PASS**; 17/20 prompts full match, 3
+near-ties ≤0.226 nat, FAIL 0 (`full_match 17`, `bad 0`, `max_gap 0.226`). The CPU-f32 second reference was not run
+because b1404 passed.
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens × 8 chunks of
+`wiki.test.raw` (sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`); base recorded by the
+package `llama-perplexity` on the CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`; PPL
+**8.6488 ± 0.56610**; base sha256 `747ade34376f0a634fce65ebe8513c86bfb09804fb90ae8727934e462b30db94`). Arms ran in the
+same `box-hold gpu` ticket against that read-only base.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 | PPL(Q) |
+|---|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.011635 ± 0.001928 | 0.003703 | 0.098739 | 2.359315 | 94.951 ± 0.485 % | 8.551081 ± 0.557007 |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.012463 ± 0.002042 | 0.003833 | 0.121858 | 2.540266 | 94.804 ± 0.492 % | 8.542597 ± 0.555265 |
+
+HRX mean KLD is 0.011635 ± 0.001928 vs b1404 0.012463 ± 0.002042 (delta **−0.000828**, combined SE
+0.002808 = **−0.295 SE**); same top-1 is 94.951 ± 0.485 % vs 94.804 ± 0.492 % (delta **+0.147 %**, combined SE
+0.691 % = **+0.213 SE**). Median and 99 % tail are lower for HRX; maximum KLD is lower for HRX (2.359315 vs
+2.540266). Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD or same-top-1):
+**PASS** — both headline deltas are inside 2 SE.
+
+This entry exercises the text path (load, two chat answers, decode, golden, distribution check); the model is
+text-only in the catalogue after #178 and its vision path is not claimed.

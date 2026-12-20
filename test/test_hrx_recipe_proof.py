@@ -76,7 +76,6 @@ LEGACY = []
 
 # Rows #116 switched to `llamacpp-hrx` that stay on it pending their own proof entry (not gated).
 PENDING = [
-    "Cogito-v2-llama-109B-MoE-GGUF",
     "Llama-4-Scout-17B-16E-Instruct-GGUF",
     "Qwen3.5-122B-A10B-MTP-GGUF",
 ]
