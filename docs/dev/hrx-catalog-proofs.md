@@ -2211,7 +2211,7 @@ catalogue row but not claimed by this entry.
 Main file 17,629,760,736 B sha256 `e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3`,
 `mmproj-F16.gguf` 639,348,160 B sha256 `3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f`;
 load http 200 in 6.0 s; `1bit serve: memory: need 17.71 GiB (Inkling-2-Mini-UD-Q4_K_XL.gguf: weights
-16.42 + KV/state 0.18 + compute 1.11) at ctx 4096`, free 97.5 GiB at the time; GPU at ready 19,516 MiB
+16.42 + KV/state 0.18 + compute 1.11) at ctx 4096`, free 113.52 GiB at the time (log 2026-12-20 09:54:46 local = 13:54:46Z); GPU at ready 19,516 MiB
 over 169 MiB baseline; `dmesg` amdgpu fault/timeout/reset lines 3 → 3 (no new). Two chat answers `Paris`
 and `391`; decode 21.1 / 21.3 / 21.3 tok/s (route is the engine llama-server, `route_is_engine: true`).
 Dual-reference golden (20 prompts, 64 greedy tokens, top-5 log-probs; b1404 and the same-package CPU f32
