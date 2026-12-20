@@ -33,8 +33,11 @@ Scope, stated so the gate is not read as wider than it is:
     all carry entries in the proofs page (dropped from PENDING).
     `Gemma-4-12B-it-MTP-GGUF` fails its load (its MTP head is a separate draft GGUF, which the
     `llamacpp-hrx` launch does not pass) and is moved back to `llamacpp` in REVERTED.
-    `Inkling-2-Mini-GGUF` fails a strict load (`CONT` F16 4-D x 48 and `SOFT_MAX` with an F16 mask x 48
-    off HRX, `why=no-matcher`) and is moved back to `llamacpp` in REVERTED.
+    `Inkling-2-Mini-GGUF` failed a strict load (`CONT` F16 4-D x 48 and `SOFT_MAX` with an F16 mask x 48
+    off HRX, `why=no-matcher`) and was moved back to `llamacpp` in REVERTED; after fork #727 (NVFP4
+    4-input `MUL_MAT_ID`, per-head mask softmax, conv snapshot, graph-program-cache kind guard) it passed
+    its proof on the installed package of 2026-12-20, engine `abb4f8dc`, llama.cpp `0cff47d0`, and is
+    returned to `llamacpp-hrx` with its proof entry.
   - PARKED rows are measured HRX refusals closed for this release (`refused (parked)`): back on upstream
     `llamacpp`, no proof entry, measured reason recorded on the catalogue row (`hrx_status`/`hrx_reason`) and
     in the proofs page. They no longer count as PENDING and do not block engine#3741:
@@ -90,7 +93,6 @@ PARKED = {
 # Rows reverted by this PR: no proof entry, so they must not carry the recipe.
 REVERTED = [
     "Gemma-4-12B-it-MTP-GGUF",
-    "Inkling-2-Mini-GGUF",
 ]
 
 

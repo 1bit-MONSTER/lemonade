@@ -1673,7 +1673,7 @@
   "Inkling-2-Mini-GGUF": {
     "checkpoint": "unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf",
     "mmproj": "mmproj-F16.gguf",
-    "recipe": "llamacpp",
+    "recipe": "llamacpp-hrx",
     "suggested": true,
     "labels": [
       "chat",

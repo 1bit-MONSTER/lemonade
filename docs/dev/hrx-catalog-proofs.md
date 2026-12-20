@@ -2188,3 +2188,50 @@ HRX mean KLD is 0.011635 ± 0.001928 vs b1404 0.012463 ± 0.002042 (delta **−0
 
 This entry exercises the text path (load, two chat answers, decode, golden, distribution check); the model is
 text-only in the catalogue after #178 and its vision path is not claimed.
+
+## Inkling-2-Mini-GGUF proof entry (2026-12-20, engine#3741)
+
+This row (catalogue `llamacpp-hrx`, `unsloth/Inkling-2-Mini-GGUF:Inkling-2-Mini-UD-Q4_K_XL.gguf`,
+`mmproj-F16.gguf`, labels `chat`, `vision`, `tool-calling`, `reasoning`) was moved back to `llamacpp` in
+REVERTED after its strict load and KLD regression; it is restored to `llamacpp-hrx` here after fork **#727**
+(`9515f68955`: NVFP4 4-input `MUL_MAT_ID` f32 accumulation with per-expert F32 scale, exact refusal of
+unhandled scaled nodes, per-head mask+sink softmax, Inkling conv-state snapshot, graph-program-cache
+External/Transient kind guard) and **#737/#740/#741** in the next pin. The proof ran on the installed
+package **`1bit 0.0.1 (engine abb4f8dc6a0f llama.cpp 0cff47d097ca hrx-system aa5d8466f50f built
+2026-12-20T11:34:38Z)`** under one `box-hold gpu` ticket 2026-12-20 13:53:49–14:00:50Z. Strict placement
+(`proof-pkg-0cff.log`, private lemond) reports `placement: 11092 nodes, 1 off HRX (GET_ROWS x 1), 1 by
+design, 0 unexplained, 2 graph splits, 0 inactive-branch node(s) not counted`; no `unsupported HRX node`
+or refusal appears. The proof exercises the text path; the `vision` projector is pulled and loaded by the
+catalogue row but not claimed by this entry.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 + CPU f32 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Inkling-2-Mini-GGUF | `unsloth/Inkling-2-Mini-GGUF@8078d149286eec7193795413b9e0643da6d11fa1 : Inkling-2-Mini-UD-Q4_K_XL.gguf` | `e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3` | 6.0 s | 169 → 19,516 (16,424 main + 610 mmproj) | Paris / 391 | 21.1, 21.3, 21.3 | PASS 10, 0.300 (both 20) |
+
+Main file 17,629,760,736 B sha256 `e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3`,
+`mmproj-F16.gguf` 639,348,160 B sha256 `3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f`;
+load http 200 in 6.0 s; `1bit serve: memory: need 17.71 GiB (Inkling-2-Mini-UD-Q4_K_XL.gguf: weights
+16.42 + KV/state 0.18 + compute 1.11) at ctx 4096`, free 113.52 GiB at the time (log 2026-12-20 09:54:46 local = 13:54:46Z); GPU at ready 19,516 MiB
+over 169 MiB baseline; `dmesg` amdgpu fault/timeout/reset lines 3 → 3 (no new). Two chat answers `Paris`
+and `391`; decode 21.1 / 21.3 / 21.3 tok/s (route is the engine llama-server, `route_is_engine: true`).
+Dual-reference golden (20 prompts, 64 greedy tokens, top-5 log-probs; b1404 and the same-package CPU f32
+`--device none`, one model at a time): **PASS** — 10/20 full matches, 10 near-ties, max gap 0.300 nat,
+FAIL 0, followed **both 20**; prompts tokenized identically (`runs/golden2-result.json`).
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-20).** Windows: 512 tokens × 8
+chunks of wiki.test.raw (`-c 512 --chunks 8 -b 512 -ub 512`); base `.kld` 816,269,364 B sha256
+`dd3a28757884e2cc0f25821fbc6e5f6648786506e08abbbd2b2d126757b2bad0` (`Final estimate: PPL = 7.6979 ±
+0.43294`, recorded on the same CPU path unchanged by #727). Arms ran on package `0cff47d0` in the same
+ticket: HRX arm `--device HRX0 -ngl 99` under `GGML_HRX_STRICT=1` (strict placement above, dispatch
+`common.mul_mat_id.scaled_nvfp4.f32_f32_wmma`), b1404 `-ngl 99`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.002433 ± 0.000293 | 0.000838 | 0.019833 | 0.414013 | 98.088 ± 0.303 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.002627 ± 0.000293 | 0.000916 | 0.021089 | 0.394989 | 97.696 ± 0.332 % |
+
+HRX mean KLD is 0.002433 ± 0.000293 vs b1404 0.002627 ± 0.000293 (delta −0.000194, combined SE 0.000414
+= −0.47 SE); same top-1 is 98.088 ± 0.303 % vs 97.696 ± 0.332 % (delta +0.392 %, combined SE 0.449 % =
++0.87 SE). HRX is lower on mean KLD, median, 99 % and higher on same top-1; condition 2 PASS under the
+12-18 00:45 uniform bar (not worse by >2 combined SE on mean KLD and same top-1). Artifacts:
+`~/briefs/3741-rows/Inkling-2-Mini-GGUF/`.
