@@ -2085,3 +2085,34 @@ HRX mean KLD is 0.010078 ± 0.000784 vs b1404 0.009954 ± 0.000869 (delta +0.000
 = **+0.27 SE**). Under the 2-combined-SE bar (PASS when HRX is not worse than b1404 by >2 SE on mean KLD
 or same-top-1): **PASS**. Maximum KLD is lower for HRX (0.827569 vs 1.186111); median and 99 % tail are
 slightly higher. Artifacts: `~/briefs/3741-rows/GLM-4.5-Air-UD-Q4K-XL-GGUF/`.
+
+## Qwen3.5-122B-A10B-GGUF proof entry (2026-12-20, engine#3741)
+
+This upstream row (`llamacpp-hrx` assigned by #116, listed PENDING since) was proven by a direct `lemond`
+proof on the installed package of 2026-12-20: `1bit 0.0.1 (engine 0f52fc4c42fe llama.cpp f8c98e95ae6a
+hrx-system aa5d8466f50f built 2026-12-19T18:12:12Z)`, under one `box-hold gpu` ticket 2026-12-20
+03:48:09–04:08:31Z. The row is a vision row (labels `chat`, `vision`, `tool-calling`; catalogue `mmproj`
+`mmproj-F16.gguf`); `lemond` pulled and hash-verified the three `UD-Q4_K_XL` shards and the projector. The
+proof exercises the text path (load, two chat answers, decode and the 20-prompt golden against b1404); the
+`vision` path is not claimed by this entry. Strict placement (in `lemond-Qwen3.5-122B-A10B-GGUF.log`)
+reports `placement: 4870 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 2 graph splits, 1
+inactive-branch node(s) not counted (GET_ROWS x 1)`. The proof ran with private lemond
+`2026.50.7+1bit.6af7ff9d8ed1` (md5 d57fed465d3f7cd95b6e5aea04e17f63); the catalogue `checkpoint` is the row
+proven below.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-122B-A10B-GGUF | `unsloth/Qwen3.5-122B-A10B-GGUF@51eab4d59d53f573fb9206cb3ce613f1d0aa392b : UD-Q4_K_XL/Qwen3.5-122B-A10B-UD-Q4_K_XL-00001-of-00003.gguf` | `467c9bd92ea518539cf75bf5a5fbfbd35e9a0b40d766ccaa67bf120e12041df3` | 360.9 s | 169 → 73,393 (73,462 + mmproj 867) | Paris / 391 | 21.7, 23.1, 23.3 | PASS 15, 0.174 |
+
+The model is three shards: `...-00001-of-00003.gguf` 10,943,552 B sha256
+`467c9bd92ea518539cf75bf5a5fbfbd35e9a0b40d766ccaa67bf120e12041df3`, `...-00002-of-00003.gguf`
+49,640,779,424 B sha256 `ecdbd42d43b0df9fa0ef9a584e09e95a43966ef03a122aba0b87a99d44d9ad98`,
+`...-00003-of-00003.gguf` 27,378,273,056 B sha256
+`13300e0f059e6fa21aa0fabde2a554f9deea366c0e54f268045769b214b28c97`; the `mmproj-F16.gguf` is
+908,724,960 B sha256 `691af71bd41d437ce4a1d989f589c4b492237d702b33819ed8f897f9fae6e725`; total
+77,938,720,992 B (74,329 MiB), all hashes match the HF LFS oids (verified by the streamed pull and again by
+`lemond`'s pull: pull http 200 in 169.2 s, files already present and hash verified). Load http 200 in
+360.9 s. `dmesg` amdgpu fault/timeout/reset lines: 0. GPU memory at ready 73,393 MiB (baseline 169 MiB; the
+three shards alone are 73,462 MiB). Two chat answers: `Paris` and `391`; decode 21.7 / 23.1 / 23.3 tok/s.
+Golden against b1404: **PASS** — 15/20 prompts full 64-token match, 5 near-ties (max gap 0.174 nat), FAIL 0.
+The `Qwen3.5-122B-A10B-MTP-GGUF` sibling stays PENDING (not pulled or proven here).
