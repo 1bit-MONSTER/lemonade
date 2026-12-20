@@ -933,7 +933,8 @@ This is three load attempts in one ticket, with no amdgpu fault. The row's draft
 `mtp` row but, by design, no separate draft checkpoint: see `hrx_server.cpp`, "HF loading, separate draft
 checkpoints … stay omitted". So the server looks for MTP layers inside the main GGUF. Gemma-4 ships its MTP head
 as a separate file, so this is a launch-shape refusal, not a kernel gap. The row is moved back to `llamacpp` (its
-upstream recipe) and listed in REVERTED. The plain `Gemma-4-12B-it-GGUF` row above is proven.
+upstream recipe) and listed in REVERTED. (Returned to `llamacpp-hrx` on 2026-12-20 after Lemonade #173 passes the
+separate MTP draft checkpoint to llama-server; proof entry below.) The plain `Gemma-4-12B-it-GGUF` row above is proven.
 `Gemma-4-31B-it-MTP-GGUF` has the same separate-draft shape; measured on 2026-12-19 without a pull (main GGUF
 833 tensors, blocks 0-59, no `mtp`/`nextn`/`draft` tensors), it is refused and parked below.
 
@@ -2292,3 +2293,53 @@ HRX mean KLD is 0.006008 ± 0.000333 vs b1404 0.006221 ± 0.000351 (delta −0.0
 slightly higher, 0.070280 vs 0.064153); condition 2 PASS under the 12-18 00:45 uniform bar (not worse by
 >2 combined SE on mean KLD and same top-1). Artifacts:
 `~/briefs/3741-rows/Qwen3.5-122B-A10B-MTP-GGUF/`.
+
+
+## Gemma-4-12B-it-MTP-GGUF proof entry (2026-12-20, engine#3741)
+
+This row (`llamacpp-hrx`, `unsloth/gemma-4-12b-it-GGUF` checkpoints `main` Q4_K_M, `draft`
+`mtp-gemma-4-12b-it.gguf`, `mmproj` `mmproj-F16.gguf`; labels `chat`, `tool-calling`, `llamacpp`, `vision`,
+`mtp`) was moved back to `llamacpp` in REVERTED after its first proof failed at load: the separate MTP draft GGUF
+was not passed to llama-server. Lemonade **#173** (`e69983516326`, "pass a model's separate MTP draft checkpoint
+to llama-server") resolves the draft path for `mtp` rows. It is restored to `llamacpp-hrx` here after a direct
+`lemond` proof on the installed package
+`1bit 0.0.1 (engine abb4f8dc6a0f llama.cpp 0cff47d097ca hrx-system aa5d8466f50f built 2026-12-20T11:34:38Z)`
+under one `box-hold gpu` ticket 2026-12-20 18:25:48-18:29:16Z, using private `lemond` **2026.51.5+1bit.e69983516326**
+(Lemonade `e6998351`; port 13406; `GGML_HRX_STRICT=1`).
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden vs b1404 (full match / 20, max gap nat) |
+|---|---|---|---|---|---|---|---|
+| Gemma-4-12B-it-MTP-GGUF | `unsloth/gemma-4-12b-it-GGUF@fc034cfff751157913579611efad8462ac1be606 : gemma-4-12b-it-Q4_K_M.gguf` | `0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42` | 3.8 s | 169 -> 8,681 (6,792 main + 167 mmproj) | Paris / 391 | 39.0, 37.7, 37.6 | PASS 12, 0.347 |
+
+Files (all sha256 match the HF LFS oids): main `gemma-4-12b-it-Q4_K_M.gguf` 7,121,861,440 B sha256
+`0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42`; draft `mtp-gemma-4-12b-it.gguf`
+465,109,248 B sha256 `145db9094bc0f85f1701e255a2ed216dcc9800fc8bc8631ad00905b456bd451b`; mmproj-F16.gguf
+175,115,840 B sha256 `91f086971e56d7a7d8d39e271873fccdb49541bd259d6e02c401a4f1cb7a219e`; total 7,762,086,528 B.
+Load http 200 in 3.8 s; route is the engine llama-server (`route_is_engine: true`) with
+`--mmproj .../mmproj-F16.gguf --model-draft .../mtp-gemma-4-12b-it.gguf --spec-type draft-mtp`;
+`1bit serve: memory: need 8.36 GiB (gemma-4-12b-it-Q4_K_M.gguf: weights 6.63 + KV/state 1.23 + compute 0.50) at
+ctx 4096, free 107.65 GiB (GTT 120.0 of 120.0 GiB free, MemAvailable 107.6 GiB)`. Strict placement:
+`placement: 1973 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0 unexplained, 18 graph splits, 1 inactive-branch
+node(s) not counted (GET_ROWS x 1)`. GPU at ready 8,681 MiB over a 169 MiB baseline. `dmesg` amdgpu
+fault/timeout/reset lines 3 -> 3 (no new). Answers `Paris` and `391`; decode 39.0 / 37.7 / 37.6 tok/s; MTP
+drafting active (log: `common_speculative_init_result: loading draft model .../mtp-gemma-4-12b-it.gguf`, draft
+acceptance 0.36-1.00 across prompts). Golden (20 prompts, 64 greedy tokens; b1404 reference): **PASS** —
+12/20 full matches, 8 near-ties, max gap 0.347 nat, FAIL 0; the CPU f32 second reference was not needed because
+b1404 passed. The proof exercises the text path; the catalogue `mmproj` is pulled and loaded by the row, but
+vision is not claimed by this entry.
+
+**Condition 2: distribution against the same CPU f32 base logits (2026-12-20).** Windows: 512 tokens x 8 chunks
+of wiki.test.raw (`-c 512 --chunks 8 -b 512 -ub 512`); base `.kld` 1,069,580,244 B sha256
+`28d26b71f63d99a5ec3f513cd9e9c733e32998cfa000190e007f54540418f610` (`Final estimate: PPL = 539.4608 +/- 66.13444`),
+recorded on the CPU path. Arms ran in the same ticket on package `abb4f8dc`: HRX arm `--device HRX0 -ngl 99`
+under `GGML_HRX_STRICT=1`, b1404 `-ngl 99`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.249278 +/- 0.019979 | 0.051024 | 4.696171 | 13.345998 | 81.667 +/- 0.857 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.278237 +/- 0.020593 | 0.059746 | 3.877595 | 13.821611 | 80.637 +/- 0.875 % |
+
+HRX mean KLD is 0.249278 +/- 0.019979 vs b1404 0.278237 +/- 0.020593 (delta -0.028959, combined SE 0.028689 =
+-1.01 SE); same top-1 is 81.667 +/- 0.857 % vs 80.637 +/- 0.875 % (delta +1.030 %, combined SE 1.225 % =
++0.84 SE). HRX is lower on mean KLD, median and maximum; condition 2 PASS under the 2-combined-SE bar (not worse
+by >2 combined SE on mean KLD and same top-1). Artifacts: `~/briefs/3741-rows/Gemma-4-12B-it-MTP-GGUF/`.
