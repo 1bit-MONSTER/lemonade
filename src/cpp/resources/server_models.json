@@ -5770,5 +5770,16 @@
       "tool-calling"
     ],
     "size": 5.78
+  },
+  "Nemotron-Labs-Cascade-3-30B-A3B-GGUF": {
+    "checkpoint": "1bit-MONSTER/Nemotron-Labs-Cascade-3-30B-A3B-GGUF:Nemotron-Labs-Cascade-3-30B-A3B-Q8_0-mix.gguf",
+    "recipe": "llamacpp-hrx",
+    "suggested": true,
+    "labels": [
+      "chat",
+      "reasoning",
+      "tool-calling"
+    ],
+    "size": 37.7
   }
 }

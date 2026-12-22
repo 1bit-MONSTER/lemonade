@@ -2343,3 +2343,27 @@ HRX mean KLD is 0.249278 +/- 0.019979 vs b1404 0.278237 +/- 0.020593 (delta -0.0
 -1.01 SE); same top-1 is 81.667 +/- 0.857 % vs 80.637 +/- 0.875 % (delta +1.030 %, combined SE 1.225 % =
 +0.84 SE). HRX is lower on mean KLD, median and maximum; condition 2 PASS under the 2-combined-SE bar (not worse
 by >2 combined SE on mean KLD and same top-1). Artifacts: `~/briefs/3741-rows/Gemma-4-12B-it-MTP-GGUF/`.
+
+## Nemotron-Labs-Cascade-3-30B-A3B-GGUF proof entry (2026-12-22)
+
+New catalogue row (no upstream sibling; `suggested: true`; labels `chat`, `reasoning`, `tool-calling`;
+`size` 37.7 GB). The published file is `Q8_0-mix`, the passing recipe from the day-0 model's quant
+ladder (`nvidia/Nemotron-Labs-Cascade-3-30B-A3B`): 46 MoE expert matrices Q8_0; `ssm_in`/`ssm_out`
+F32; attention `attn_q/k/v/output` F32; shared-expert `ffn_up/down_shexp` BF16; `output.weight` and
+`token_embd.weight` BF16; norms/router/A_log/D/dt/conv1d F32 (9.55 bits/weight, +4.12 GB over plain
+Q8_0). Plain Q8_0/Q6_K/Q5_K_M/Q4_K_M measure 91.4/88.6/86.1/82.5 % same-top-1 against the
+Method-B F32-activation reference and are not published.
+
+| row | file (repo@revision : file) | sha256 | size | proof |
+|---|---|---|---|---|
+| Nemotron-Labs-Cascade-3-30B-A3B-GGUF | `1bit-MONSTER/Nemotron-Labs-Cascade-3-30B-A3B-GGUF@4eb1261d7139d792513c51ec06cf9fc1a726d6a9 : Nemotron-Labs-Cascade-3-30B-A3B-Q8_0-mix.gguf` | `665a6a2abf4a250c775d40ffd1e1e7b8b69ecf17e075b955813bc016020b2c20` | 37,703,909,280 B (35.11 GiB) | engine-main CPU serve + Method-B gate |
+
+The repository is private at the time of writing (the owner makes it public); no direct `lemond` pull
+proof has been run on it yet — the proof recorded is the engine path: `1bit serve` (engine main
+`c8a2b47e07fc`, llama.cpp `ecca4a7ff648`, CPU) loads the file in process (memory need 35.64 GiB at
+context 4096), `/health` ok, and the known-answer prompt "What is the capital of France? Reply with
+only the city name." (temperature 0, `enable_thinking: false`) answers `Paris` (2 tokens). Accuracy on
+the same file, wikitext-2 40×512 = 10,200 scored tokens against the F32-activation BF16 reference
+(PPL 8.7877 ± 0.23701): same-top-1 96.118 ± 0.191 % (±1 SE), two-sided 95 % interval 95.74–96.49 %,
+Mean KLD 0.008967 ± 0.000231. The earlier S2 `serve_e2e` HRX strict + non-strict PASS was on the plain
+Q8_0 build of this model; HRX serve of the Q8_0-mix file has not been run yet.
