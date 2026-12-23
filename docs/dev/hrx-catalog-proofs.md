@@ -2399,3 +2399,46 @@ HRX mean KLD is 0.016473 +/- 0.001579 vs b1404 0.016944 +/- 0.001565 (delta -0.0
 0.002223 = -0.21 SE); same top-1 is 95.392 +/- 0.464 % vs 95.049 +/- 0.480 % (delta +0.343 %, combined SE
 0.668 % = +0.51 SE); HRX is lower on mean KLD and slightly higher on same top-1, inside the 2-combined-SE
 bar. Condition 2 PASS.
+
+**Go to source (owner standing rule 17:00 AST; full check `~/briefs/SOURCE-CHECK-LLAMA.md`, 2026-12-23).**
+Official Meta sources read: `meta-llama/llama-models@0e0b8c519242d5833d8c11bffc1232b77ad7f301`
+(`models/llama4/{prompt_format.md,chat_format.py,tokenizer.py,tokenizer.model,args.py,generation.py,MODEL_CARD.md}`,
+`models/llama4/tests/api/test_chat_format.py`) and the public `README.md` of HF
+`meta-llama/Llama-4-Scout-17B-16E-Instruct@92f3b1597a195b523d8d9e5700e57e4fbb8f20d3`. That HF repo is
+`gated: manual`: its `config.json` (2,182 B), `generation_config.json` (215 B), `chat_template.jinja`
+(7,346 B) and `tokenizer.json` returned 401/403 and were **not** read (no license accepted); only their
+tree sizes/oids were read. The unsloth GGUF is a convenience conversion, never the reference;
+`general.base_model.0.repo_url` points to the Meta repo.
+
+- **Prompt encoding MATCH 20/20 (reviewer point 2).** All 20 golden prompts render byte-identical to the
+  official `ChatFormat` plain user prompt (`<|begin_of_text|><|header_start|>user<|header_end|>\n\n … <|eot|><|header_start|>assistant<|header_end|>\n\n`)
+  and tokenize identically with official `tokenizer.model` (200,000 BPE ranks; `O200K_PATTERN`; counts
+  `22,22,20,18,19,20,17,22,20,24,21,20,24,19,22,25,19,18,20,20` match the proof rows; the sky prompt's 20
+  IDs equal `seq42`). Meta's `prompt_format.md` has text examples and `tests/api/test_chat_format.py` is a
+  mocked-tokenizer tool-call test (no standalone token-ID vectors). The GGUF embedded template is 7,364 B
+  sha256 `93c6a232af67e2b3bc9218179ec3fea5176ec88b2a4a4fb66e51feb2ef63c0bd` (not byte-compared with the gated
+  official jinja; plain user path matches official `ChatFormat`); tool/system/vision branches are not
+  exercised or claimed.
+- **Metadata check.** GGUF: `llama4`, 48 blocks, 5120 dim, 40 heads / 8 KV, head dim 128, 16 experts
+  top-1 (`expert_used_count=1`, interleave step 1), expert FFN 8192, context 10,485,760 (10M), norm eps
+  f32 `925353388` = 1e-5, RoPE dim 128, freq base 1,223,959,552, vocab 202,048 (200,000 base + 2,048
+  specials); special tokens 200000 `<|begin_of_text|>`, 200001 `<|end_of_text|>`, 200005 `<|header_start|>`,
+  200006 `<|header_end|>`, 200007 `<|eom|>`, 200008 `<|eot|>`, 140680 `assistant`, 1556 `user`, 368 `\n\n`.
+  16E, 10M context, vocab/specials, norm eps 1e-5 and MoE top-1/interleave match the public official
+  `MODEL_CARD.md` / `args.py` / `tokenizer.py`; official `params.json` / `config.json` are gated, so the
+  remaining scalar architecture fields are recorded from GGUF but not independently compared.
+- **Engine features on (reviewer point 3).** All three engines received the same prompt token IDs, greedy
+  (`temperature 0`, `cache_prompt=False`, `n_predict 64`, `n_probs 5`). Route: `--cache-reuse 256`, no
+  drafting/speculative decoding, `--parallel 1`, `--jinja --metrics --mmproj mmproj-F16.gguf`, `--device HRX0
+  -ngl 99 --ctx-size 4096`, `GGML_HRX_STRICT=1` (text path only). b1404 ROCm: `-cram 0` (host prompt cache off),
+  `--cache-reuse` not passed, no drafting (`LLAMA_SPEC` unset), `-np 1`, `-ngl 99 -c 4096`, no `--jinja`
+  (token IDs sent), no mmproj, threads 16. CPU f32 arm: no `--cache-reuse` (default off), `cache_prompt=False`,
+  no drafting, `--parallel 1 -t 4`, same package `llama-server --device none -ngl 0 --ctx-size 4096 --jinja`,
+  no mmproj.
+- **Stopping-token finding reported at once (not exercised by Scout text golden).** Official
+  `tokenizer.py` `stop_tokens = [<|end_of_text|> 200001, <|eom|> 200007, <|eot|> 200008]`; the GGUF carries
+  only `eos_token_id=200008`; installed llama.cpp `0cff47d097ca` EOG auto-detects `<|eot|>` 200008 and
+  `<|end_of_text|>` 200001 but not `<|eom|>` 200007 (it looks for `<|eom_id|>`). Normal text turns stop on
+  `<|eot|>` (all Scout golden answers stop there / reach 64 tokens); a tool/end-of-message turn ending
+  `<|eom|>` would not stop generation. Reported to the orchestrator 2026-12-23 02:52Z and logged in
+  `~/fleet/BACKLOG.md`; no new issue or fix PR opened without word.
