@@ -2343,3 +2343,59 @@ HRX mean KLD is 0.249278 +/- 0.019979 vs b1404 0.278237 +/- 0.020593 (delta -0.0
 -1.01 SE); same top-1 is 81.667 +/- 0.857 % vs 80.637 +/- 0.875 % (delta +1.030 %, combined SE 1.225 % =
 +0.84 SE). HRX is lower on mean KLD, median and maximum; condition 2 PASS under the 2-combined-SE bar (not worse
 by >2 combined SE on mean KLD and same top-1). Artifacts: `~/briefs/3741-rows/Gemma-4-12B-it-MTP-GGUF/`.
+
+## Llama-4-Scout-17B-16E-Instruct-GGUF proof entry (2026-12-23, engine#3741)
+
+**PROVEN WITH STATED (orchestrator ruling under the owner's delegation, 2026-12-23, engine#3741 comment 7981611578): golden compare 19/20 (not rounded); one prompt diverges at one token (27960 vs 62960 in both references) at a measured routing near-tie inside top-1 MoE, not a kernel or route defect.**
+
+This legacy `llamacpp-hrx` row was proven on the installed package `1bit 0.0.1 (engine abb4f8dc6a0f
+llama.cpp 0cff47d097ca hrx-system aa5d8466f50f built 2026-12-20T11:34:38Z)`, private lemond
+`2026.53.0~2091.f2806740`, route child `/opt/1bit-package/1bit/hrx/llama/bin/llama-server -m <gguf>
+--ctx-size 4096 --device HRX0 --port 8002 --jinja --metrics --mmproj mmproj-F16.gguf --parallel 1 -ngl 99
+--cache-reuse 256` under `GGML_HRX_STRICT=1`, in one `box-hold gpu` ticket 2026-12-23 00:20:48–00:33:49Z
+(strict load, warm-up, two chat answers, decode, dual-reference golden, KLD arms). The proof exercises the
+text path; the catalogue `mmproj` is loaded by the row, but vision is not claimed by this entry.
+
+| row | file (repo@revision : file) | sha256 | load | GPU mem at ready (MiB, file MiB) | answers | decode tok/s (3 runs) | golden (followed: both / b1404 / CPU f32 / neither) |
+|---|---|---|---|---|---|---|---|
+| Llama-4-Scout-17B-16E-Instruct-GGUF | `unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF@72a6853f56a66dc13a3a4b6bdc9cf7ee4c364b47 : Q4_K_S/Llama-4-Scout-17B-16E-Instruct-Q4_K_S-00001-of-00002.gguf` | `c46d39493d363f38d2e0308fff0f179b5b8eeae13d1a88bfc454299d95ff416e` | 99.3 s | 169 -> 61,031 (60,272 total) | Paris. / 391 | 16.9, 16.9, 16.2 | **PROVEN WITH STATED 19/20** (15 full matches, 4 near-ties; 1 measured routing near-tie at token 42); followed 19 both / 0 / 0 / 1 neither |
+
+Files (all sha256 match the HF LFS oids at that revision): main shard1
+`Q4_K_S/Llama-4-Scout-17B-16E-Instruct-Q4_K_S-00001-of-00002.gguf` 49,900,892,160 B sha256
+`c46d39493d363f38d2e0308fff0f179b5b8eeae13d1a88bfc454299d95ff416e`; shard2
+`Q4_K_S/Llama-4-Scout-17B-16E-Instruct-Q4_K_S-00002-of-00002.gguf` 11,552,079,552 B sha256
+`1bf74e1c43973736866d5a24c1ebfb75a192e8b984c5076d0f89e4fa070c27b7`; `mmproj-F16.gguf` 1,746,780,928 B
+sha256 `70240ddf9daa0a91570a0975c0480044cb6b84bea427feb52bc0226df682fdeb`; total 63,199,752,640 B
+(60,272 MiB). Load HTTP 200 in 99.3 s; `route_is_engine: true`; GPU memory 169 -> 61,031 MiB; two chat
+answers `Paris.` and `391`; decode 16.9 / 16.9 / 16.2 tok/s; `dmesg` amdgpu fault/timeout/reset lines
+3 -> 3 unchanged. Strict placement: `placement: 2325 nodes, 1 off HRX (GET_ROWS x 1), 1 by design, 0
+unexplained, 74 graph splits, 1 inactive-branch node(s) not counted (GET_ROWS x 1)`.
+
+**Condition 1: golden, 64 greedy tokens per prompt, dual reference (b1404 ROCm + same-package CPU f32).**
+**19/20 stated, not rounded:** 15/20 full 64-token matches and 4/20 first divergences inside the 1.0-nat
+near-tie bar against both references (followed both 19 / b1404 0 / cpu-f32 0 / neither 1). The one
+divergence is `Why is the sky blue? Keep it short.`, generated token index 42: route token `27960`
+(`scattering`), both references token `62960` (`scattered`), gap vs b1404 1.686 nat / vs CPU f32 1.650 nat.
+The owner/orchestrator ruling records this as a routing near-tie inside the top-1 MoE, not a kernel or
+route defect: the final-projection kernel is exact on the real input (within 0.0025 nats std / 0.018 max
+of the float64 product over all 202,048 rows); the CPU server is self-consistent (two runs bit-identical)
+and agrees with both references; on the HRX route the first different expert choice is at layer 23, where
+CPU router margin 0.0108 (probability gap 0.0012) is smaller than the route-vs-CPU router-logit difference
+(0.007–0.046 per layer); later flips at layers 25 and 45; the same mechanism was reproduced CPU
+against CPU (prefill 20 vs 16+4 flips an expert at a 0.0041 margin and moves the output about 3 nats).
+
+**Condition 2: distribution against the same CPU f32 base logits.** Windows: 512 tokens x 8 chunks of
+`wiki.test.raw`; base recorded on CPU (`--device none -ngl 0 -t 4` under `~/lb/thermal-run.sh`) with
+package llama.cpp `e73d0230d8db` (CPU ops unchanged to `0cff47d097ca`; `.kld` 824,388,564 B sha256
+`bb27922707a6c04b327341a04516a5e3f4baa67b39fbbce75b732c6915064914`; `Final estimate: PPL = 10.0845 +/-
+0.72168`). HRX arm `--device HRX0 -ngl 99` under `GGML_HRX_STRICT=1`; b1404 arm `-ngl 99`.
+
+| arm vs CPU f32 | mean KLD | median | 99 % | max | same top-1 |
+|---|---|---|---|---|---|
+| HRX (package, HRX0, strict) | 0.016473 +/- 0.001579 | 0.005410 | 0.190996 | 1.839017 | 95.392 +/- 0.464 % |
+| llama.cpp ROCm b1404 (`-ngl 99`) | 0.016944 +/- 0.001565 | 0.005561 | 0.189897 | 1.832063 | 95.049 +/- 0.480 % |
+
+HRX mean KLD is 0.016473 +/- 0.001579 vs b1404 0.016944 +/- 0.001565 (delta -0.000471, combined SE
+0.002223 = -0.21 SE); same top-1 is 95.392 +/- 0.464 % vs 95.049 +/- 0.480 % (delta +0.343 %, combined SE
+0.668 % = +0.51 SE); HRX is lower on mean KLD and slightly higher on same top-1, inside the 2-combined-SE
+bar. Condition 2 PASS.

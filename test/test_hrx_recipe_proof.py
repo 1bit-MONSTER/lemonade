@@ -82,9 +82,7 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 LEGACY = []
 
 # Rows #116 switched to `llamacpp-hrx` that stay on it pending their own proof entry (not gated).
-PENDING = [
-    "Llama-4-Scout-17B-16E-Instruct-GGUF",
-]
+PENDING = []
 
 # Measured HRX refusals closed for this release and parked (engine#3741 owner decision 2026-12-19): back on
 # `llamacpp` with the measured reason on the catalogue row; status "refused (parked)". Not pending, not gated.
