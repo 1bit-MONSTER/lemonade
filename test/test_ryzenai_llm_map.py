@@ -24,6 +24,7 @@ waived with a stated reason. This test holds the page to the catalogue:
   - the summary counts equal the statuses in the entry table.
 Run: python3 test/test_ryzenai_llm_map.py (no device, no network).
 """
+
 import collections
 import json
 import os
@@ -37,7 +38,9 @@ STATUSES = ("shipped", "waived, GPU route", "waived, no route", "waived, follow-
 
 
 def section(text, heading):
-    m = re.search(r"^## " + re.escape(heading) + r"\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    m = re.search(
+        r"^## " + re.escape(heading) + r"\n(.*?)(?=^## |\Z)", text, re.M | re.S
+    )
     return m.group(1) if m else ""
 
 
@@ -70,14 +73,23 @@ def main():
         seen[name] += 1
         status_count[status] += 1
         row = d.get(name, {})
-        check(name + " is a ryzenai-llm catalogue entry", row.get("recipe") == "ryzenai-llm")
+        check(
+            name + " is a ryzenai-llm catalogue entry",
+            row.get("recipe") == "ryzenai-llm",
+        )
         check(name + " checkpoint matches the catalogue", row.get("checkpoint") == ckpt)
         check(name + " status is one of " + ", ".join(STATUSES), status in STATUSES)
         for other, recipe in re.findall(r"`([^`]+)` \(([a-z0-9-]+)[,)]", route):
-            check("%s route %s exists with recipe %s" % (name, other, recipe), d.get(other, {}).get("recipe") == recipe)
+            check(
+                "%s route %s exists with recipe %s" % (name, other, recipe),
+                d.get(other, {}).get("recipe") == recipe,
+            )
         if status == "shipped":
             m = re.match(r"`([^`]+)` \(onebit, NPU\)$", route)
-            check(name + " shipped route is one onebit NPU row", bool(m) and "NPU" in m.group(1))
+            check(
+                name + " shipped route is one onebit NPU row",
+                bool(m) and "NPU" in m.group(1),
+            )
         if status == "waived, GPU route":
             check(name + " GPU-route waiver names a route", "`" in route)
 
@@ -85,15 +97,28 @@ def main():
         if v.get("recipe") == "ryzenai-llm":
             check(name + " appears in the page exactly once", seen[name] == 1)
 
-    summary = {cells[0]: cells[1] for cells in table_rows(section(page, "Summary")) if len(cells) >= 2}
+    summary = {
+        cells[0]: cells[1]
+        for cells in table_rows(section(page, "Summary"))
+        if len(cells) >= 2
+    }
     for status in STATUSES:
-        check("summary count for '%s' matches the table" % status, summary.get(status) == str(status_count[status]))
+        check(
+            "summary count for '%s' matches the table" % status,
+            summary.get(status) == str(status_count[status]),
+        )
 
     for f in failures:
         print("FAIL:", f)
     total = sum(1 for v in d.values() if v.get("recipe") == "ryzenai-llm")
-    print("%d checks failed; %d ryzenai-llm entries; %s" % (
-        len(failures), total, ", ".join("%s %d" % (s, status_count[s]) for s in STATUSES)))
+    print(
+        "%d checks failed; %d ryzenai-llm entries; %s"
+        % (
+            len(failures),
+            total,
+            ", ".join("%s %d" % (s, status_count[s]) for s in STATUSES),
+        )
+    )
     return 1 if failures else 0
 
 
