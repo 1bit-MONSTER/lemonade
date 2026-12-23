@@ -82,9 +82,7 @@ PROOFS = os.path.join(HERE, "..", "docs", "dev", "hrx-catalog-proofs.md")
 LEGACY = []
 
 # Rows #116 switched to `llamacpp-hrx` that stay on it pending their own proof entry (not gated).
-PENDING = [
-    "Llama-4-Scout-17B-16E-Instruct-GGUF",
-]
+PENDING = []
 
 # Measured HRX refusals closed for this release and parked (engine#3741 owner decision 2026-12-19): back on
 # `llamacpp` with the measured reason on the catalogue row; status "refused (parked)". Not pending, not gated.
@@ -131,6 +129,15 @@ def main():
         check(row + " is not in the proofs page", row not in proven)
         check(row + " catalogue status is refused (parked)", d.get(row, {}).get("hrx_status") == "refused (parked)")
         check(row + " catalogue carries the measured reason", d.get(row, {}).get("hrx_reason") == reason)
+
+    # Hold the Scout PROVEN WITH STATED ruling in place (engine#3741 7981611578): the entry must carry
+    # the stated 19/20 (not rounded to 20/20) and the routing near-tie note.
+    scout = re.search(r"^## Llama-4-Scout-17B-16E-Instruct-GGUF proof entry.*?(?=^## |\Z)", proofs, re.M | re.S)
+    scout_text = scout.group(0) if scout else ""
+    check("Llama-4-Scout entry carries the stated 19/20",
+          "PROVEN WITH STATED 19/20" in scout_text and "19/20 stated, not rounded" in scout_text
+          and "20/20:" not in scout_text and "20/20 stated" not in scout_text)
+    check("Llama-4-Scout entry carries the routing near-tie note", "near-tie" in scout_text)
 
     for f in failures:
         print("FAIL:", f)
