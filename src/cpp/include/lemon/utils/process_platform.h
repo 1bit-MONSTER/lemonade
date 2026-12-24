@@ -19,7 +19,8 @@ public:
         const std::string& working_dir,
         bool inherit_output,
         bool filter_health_logs,
-        const std::vector<std::pair<std::string, std::string>>& env_vars) = 0;
+        const std::vector<std::pair<std::string, std::string>>& env_vars,
+        const ProcessLineClassifier& classify_line) = 0;
 
     // cleanup_wait_ms is the wait after the child exits, before the next child may start:
     // -1 keeps the platform default (on Linux, LEMONADE_GPU_CLEANUP_WAIT_MS or 2 s), and a
