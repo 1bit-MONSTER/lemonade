@@ -148,9 +148,9 @@ public:
     };
 
     friend class EvictionEngine;
-    // Test-only access to routing-helper reconciliation internals (inject stub
-    // servers, seed the needed set, drive prune). Defined in the test binary.
+    // Test-only access to router internals (inject stub servers, drive prune/unload).
     friend struct RoutingHelperTestHook;
+    friend struct LoomRouterTestHook;
     Router(RuntimeConfig* config,
 
            ModelManager* model_manager,
@@ -226,7 +226,17 @@ public:
     void reconcile_routing_helpers(const std::set<std::string>& needed_helper_models,
                                    uint64_t generation);
 
+    static bool should_reload_for_option_change(const WrappedServer& existing,
+                                                const RecipeOptions& requested_options,
+                                                const std::string& recipe);
+    static bool should_reload_for_option_change(const WrappedServer& existing,
+                                                json existing_opts,
+                                                const RecipeOptions& requested_options,
+                                                json requested_opts,
+                                                const std::string& recipe);
+
     void unload_model(const std::string& model_name = "");  // Empty = unload all
+    void unload_models_for_backend(const std::string& recipe, const std::string& backend);
 
     std::string get_loaded_model() const;
     std::string get_loaded_recipe() const;
@@ -379,7 +389,10 @@ private:
     // client alive while the exclusive section is the blocker, and polling `cancel` so a caller that stopped waiting
     // stops blocking here. Returns false when the tick says the client is gone or `cancel` is set.
     bool wait_for_load_slot(std::unique_lock<std::mutex>& lock, const HoldWaitTick& on_hold_wait,
-                            std::atomic<bool>* cancel = nullptr);
+                            std::atomic<bool>* cancel = nullptr,
+                            WrappedServer** reusable = nullptr,
+                            const std::string* reusable_model = nullptr,
+                            ResidencyClass reusable_residency = ResidencyClass::Standard);
 
     std::unique_ptr<GlobalVramMonitor> vram_monitor_;
     std::unique_ptr<EvictionEngine> eviction_engine_;
