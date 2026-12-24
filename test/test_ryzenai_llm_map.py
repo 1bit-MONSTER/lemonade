@@ -34,7 +34,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 CATALOGUE = os.path.join(HERE, "..", "src", "cpp", "resources", "server_models.json")
 PAGE = os.path.join(HERE, "..", "docs", "dev", "ryzenai-llm-on-linux.md")
-STATUSES = ("shipped", "waived, GPU route", "waived, no route", "waived, follow-up")
+STATUSES = ("shipped", "waived, GPU route", "waived, no route")
 
 
 def section(text, heading):

@@ -31,9 +31,8 @@ are on that issue, comments 7970177336 and 7982105863). `test/test_ryzenai_llm_m
 | status | entries | meaning |
 |---|---|---|
 | shipped | 2 | an NPU pack on our own route (`onebit` recipe, NPU device) |
-| waived, GPU route | 14 | no NPU pack of ours; a GPU row on the appliance serves the same model |
+| waived, GPU route | 15 | no NPU pack of ours; a GPU row on the appliance serves the same model |
 | waived, no route | 25 | no NPU pack of ours and no GPU row for this model |
-| waived, follow-up | 1 | packable now: its shape is already in the engine's NPU release set; the row and its NPU proof are owed |
 
 **Waiver.** `ryzenai-llm` is AMD's Windows-only Ryzen AI SW runtime. These entries are not served on the Linux
 appliance. Where a GPU sibling row exists, that row serves the model. An NPU pack on our route needs its Q4NX
@@ -83,7 +82,7 @@ the next section shows.
 | `Qwen2.5-Coder-1.5B-Instruct-NPU` | `amd/Qwen2.5-Coder-1.5B-Instruct_rai_1.9.0_npu` | waived, GPU route | `Qwen2.5-Coder-1.5B-Instruct-1bit` (onebit) | none |
 | `Qwen2.5-Coder-7B-Instruct-NPU` | `amd/Qwen2.5-Coder-7B-Instruct_rai_1.9.0_npu` | waived, GPU route | `Qwen2.5-Coder-7B-Instruct-1bit` (onebit) | none |
 | `Qwen3-1.7B-NPU` | `amd/Qwen3-1.7B_rai_1.9.0_npu` | shipped | `Qwen3-1.7B-NPU-1bit` (onebit, NPU) | `FastFlowLM/Qwen3-1.7B-NPU2` |
-| `Qwen3-4B-Instruct-2507-NPU` | `amd/Qwen3-4B-Instruct-2507_rai_1.9.0_npu` | waived, follow-up | none yet; `Qwen3-4B-Instruct-2507-HRX` (llamacpp-hrx), `Qwen3-4B-Instruct-2507-1bit` (onebit) | `FastFlowLM/Qwen3-4B-Instruct-2507-NPU2` |
+| `Qwen3-4B-Instruct-2507-NPU` | `amd/Qwen3-4B-Instruct-2507_rai_1.9.0_npu` | waived, GPU route | `Qwen3-4B-Instruct-2507-HRX` (llamacpp-hrx); NPU measured after the release (below) | `FastFlowLM/Qwen3-4B-Instruct-2507-NPU2` |
 | `Qwen3-4B-NPU` | `amd/Qwen3-4B_rai_1.9.0_npu` | shipped | `Qwen3-4B-NPU-1bit` (onebit, NPU) | `FastFlowLM/Qwen3-4B-NPU2` |
 | `Qwen3-8B-NPU` | `amd/Qwen3-8B_rai_1.9.0_npu` | waived, GPU route | `Qwen3-8B-HRX` (llamacpp-hrx), `Qwen3-8B-1bit` (onebit) | `FastFlowLM/Qwen3-8B-NPU2` |
 | `Qwen3-VL-4B-Instruct-NPU` | `amd/Qwen3-VL-4B-Instruct_rai_1.9.0_npu` | waived, GPU route | `Qwen3-VL-4B-Instruct-HRX` (llamacpp-hrx) | `FastFlowLM/Qwen3-VL-4B-Instruct-NPU2` |
@@ -93,14 +92,17 @@ the next section shows.
 | `VideoChat-Flash-Qwen2.5-7B-NPU` | `amd/VideoChat-Flash-Qwen2_5-7B_InternVideo2-1B_rai_1.9.0_npu` | waived, no route | none | none |
 | `gpt-oss-20b-NPU` | `amd/gpt-oss-20b_rai_1.9.0_npu` | waived, GPU route | `gpt-oss-20b-HRX` (llamacpp-hrx) | `FastFlowLM/GPT-OSS-20B-NPU2` |
 
-## The follow-up row
+## Qwen3-4B-Instruct-2507: NPU after the release
 
-`Qwen3-4B-Instruct-2507-NPU`: `Qwen/Qwen3-4B-Instruct-2507`'s `config.json` gives hidden size 2560 and FFN
-size 9728, the same Q4NX shape as Qwen3-4B (`2560x9728x32x8`), which the engine's NPU release set already
-carries. Its official pack is `FastFlowLM/Qwen3-4B-Instruct-2507-NPU2` at revision `ac798e56` (6 files,
-3,303,712,785 bytes). What is owed: a `Qwen3-4B-Instruct-2507-NPU-1bit` row on the `onebit` recipe and its NPU
-proof (load, a short answer, a golden against the CPU reference, and the chat encoding checked against Qwen's
-template). Until then it is waived like the others.
+`Qwen3-4B-Instruct-2507-NPU` is waived for v2026.52 with a GPU route: `Qwen3-4B-Instruct-2507-HRX` serves the
+model from `unsloth/Qwen3-4B-Instruct-2507-GGUF` (`qwen3.rope.freq_base` 5,000,000, as the authors' config gives).
+Its shape (`2560x9728x32x8`) is already in the engine's NPU release set, but the only NPU pack,
+`FastFlowLM/Qwen3-4B-Instruct-2507-NPU2` at revision `ac798e56` (6 files, 3,303,712,785 bytes), carries the
+original Qwen3-4B `config.json`: `rope_theta` 1,000,000 and 40,960 positions, where
+`Qwen/Qwen3-4B-Instruct-2507` at revision `cdbee75f` gives 5,000,000 and 262,144. The engine's NPU route reads
+`rope_theta` from that file, so the pack would run at the wrong RoPE base. A release serves the NPU from Q4NX packs
+only (engine#3958), so the GGUF cannot stand in. The NPU row and its measurement come after the release
+(engine#3741).
 
 ## What the pack cards declare
 
