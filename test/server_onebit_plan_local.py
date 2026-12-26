@@ -45,7 +45,7 @@ HTTPServer(("127.0.0.1", int(port)), Handler).serve_forever()
 '''
 
 
-def run(daemon, root):
+def run(daemon, root, setting):
     engine = root / "engine"
     engine.write_text("#!/usr/bin/env python3\n" + STUB)
     engine.chmod(0o700)
@@ -63,7 +63,10 @@ def run(daemon, root):
     }}))
     env = dict(os.environ, HOME=str(root), XDG_CONFIG_HOME=str(config),
                XDG_CACHE_HOME=str(cache), LEMONADE_ONEBIT_BIN=str(engine),
-               LEMONADE_ONEBIT_ONE_HOP="1", HF_HUB_OFFLINE="1", HF_HOME=str(cache / "hf"))
+               HF_HUB_OFFLINE="1", HF_HOME=str(cache / "hf"))
+    env.pop("LEMONADE_ONEBIT_ONE_HOP", None)
+    if setting is not None:
+        env["LEMONADE_ONEBIT_ONE_HOP"] = setting
     env.pop("LEMONADE_ONEBIT_LOOM_ROUTES", None)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -83,7 +86,8 @@ def run(daemon, root):
                 time.sleep(0.25)
         else:
             raise TimeoutError("lemond startup")
-        for device, command in (("hrx", "worker"), ("cpu", "serve"), ("loom", "serve")):
+        hrx = "worker" if setting == "1" else "serve"
+        for device, command in (("hrx", hrx), ("cpu", "serve"), ("loom", "serve")):
             (root / "device").write_text(device)
             for marker in ("planned", "started"):
                 (root / marker).write_text("")
@@ -91,10 +95,12 @@ def run(daemon, root):
             client.post(url + "load", json=data, timeout=30).raise_for_status()
             assert (root / "planned").read_text() == device
             actual = (root / "started").read_text()
-            assert actual == command, (device, actual, command)
+            assert actual == command, (setting, device, actual, command)
+            loaded, = client.get(url + "health", timeout=5).json()["all_models_loaded"]
+            assert loaded["device"] == ("cpu" if device == "cpu" else "gpu"), loaded
             client.post(url + "unload", json=data, timeout=30).raise_for_status()
             assert not client.get(url + "health", timeout=5).json()["all_models_loaded"]
-            print("PASS", device, command, flush=True)
+            print("PASS", repr(setting), device, command, flush=True)
     finally:
         client.close()
         if proc.poll() is None:
@@ -110,5 +116,6 @@ def run(daemon, root):
 if __name__ == "__main__":
     if not __debug__ or len(sys.argv) != 2:
         sys.exit("Run without -O and pass the lemond executable")
-    with tempfile.TemporaryDirectory(prefix="onebit-plan-") as tmp:
-        run(Path(sys.argv[1]).resolve(strict=True), Path(tmp))
+    for setting in (None, "0", "true", "1"):
+        with tempfile.TemporaryDirectory(prefix="onebit-plan-") as tmp:
+            run(Path(sys.argv[1]).resolve(strict=True), Path(tmp), setting)

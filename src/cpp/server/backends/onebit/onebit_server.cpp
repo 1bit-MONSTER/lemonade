@@ -133,7 +133,7 @@ std::vector<std::string> split_args(const std::string& s) {
 // makes every check serve makes before a load (architecture, memory, recipes) and prints the
 // llama-server it would start, on the port Lemonade chose. Lemonade starts that server itself and
 // forwards to it directly, as for llamacpp: one HTTP hop and two processes instead of two and three.
-// $LEMONADE_ONEBIT_ONE_HOP=0 keeps `1bit serve` in the request path.
+// Only an explicit $LEMONADE_ONEBIT_ONE_HOP=1 allows direct launch.
 struct BackendPlan {
     enum class Kind { Direct, ServeOnly, Refused } kind = Kind::ServeOnly;
     bool cpu = false;
@@ -151,10 +151,10 @@ struct BackendPlan {
 
 bool one_hop_enabled() {
     const char* v = std::getenv("LEMONADE_ONEBIT_ONE_HOP");
-    return !v || std::string(v) != "0";
+    return v && std::string(v) == "1";
 }
 
-BackendPlan plan_backend(const std::string& bin, std::vector<std::string> serve_argv) {
+BackendPlan plan_backend(const std::string& bin, std::vector<std::string> serve_argv, bool allow_direct) {
     BackendPlan plan;
     serve_argv.push_back("--print-backend");
     std::string json_line;
@@ -193,7 +193,7 @@ BackendPlan plan_backend(const std::string& bin, std::vector<std::string> serve_
         // A Loom worker plan still needs the engine for alias translation,
         // card selection and recovery. Its argv is not a standalone llama-server.
         const auto device = j.value("device", "");
-        if (device == "cpu" || device == "loom") {
+        if (!allow_direct || device == "cpu" || device == "loom") {
             plan.cpu = device == "cpu";
             return plan;
         }
@@ -364,9 +364,12 @@ void OnebitServer::load(const std::string& model_name,
     const bool inherit_output = (log_level_ == "info") || is_debug();
     std::error_code ec;
     BackendPlan plan;
-    // Keep explicit CPU loads on the embedded engine even when an unrelated llama-server is on PATH.
-    if (device != "cpu" && one_hop_enabled() && std::filesystem::is_regular_file(model, ec) && !option_true(options.get_option("onebit_pm"))) {
-        plan = plan_backend(bin, argv);
+    // Auto still asks 1bit which device it selected, so CPU health stays accurate.
+    // A successful plan alone never opts the operator into bypassing the engine.
+    const bool allow_direct = one_hop_enabled();
+    if ((device == "auto" || (device != "cpu" && allow_direct)) &&
+        std::filesystem::is_regular_file(model, ec) && !option_true(options.get_option("onebit_pm"))) {
+        plan = plan_backend(bin, argv, allow_direct);
         if (plan.cpu) device_type_ = DEVICE_CPU;
     }
     if (plan.kind == BackendPlan::Kind::Refused) {

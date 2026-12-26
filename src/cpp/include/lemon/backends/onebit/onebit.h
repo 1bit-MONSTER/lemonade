@@ -7,8 +7,8 @@
 // llamacpp backends serve every other GPU. Lemonade downloads and resolves
 // GGUF checkpoints exactly as for llamacpp, launches `1bit serve` on the
 // selected backend, and forwards OpenAI requests to it. CPU and Loom loads keep the engine in the
-// request path. Other GGUF loads can use the executable returned by
-// `1bit serve ... --print-backend` directly (one hop; $LEMONADE_ONEBIT_ONE_HOP=0 turns it off; the
+// request path. Other GGUF loads can opt into using the executable returned by
+// `1bit serve ... --print-backend` directly (one hop; $LEMONADE_ONEBIT_ONE_HOP=1 enables it; the
 // engine's docs/serve.md, "One hop from Lemonade"). `1bit` is installed
 // separately (like flm); its path comes from $LEMONADE_ONEBIT_BIN (the service
 // environment), then `1bit` on PATH. It is never taken from a load request.

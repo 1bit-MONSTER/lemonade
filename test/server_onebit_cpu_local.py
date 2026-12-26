@@ -24,6 +24,7 @@ def main():
     parser.add_argument("engine", type=Path)
     parser.add_argument("model", type=Path)
     parser.add_argument("--mmproj", type=Path)
+    parser.add_argument("--one-hop", action="store_true", help="Request legacy direct launch for eligible plans")
     parser.add_argument("--device", choices=["auto", "cpu"], default="cpu")
     args = parser.parse_args()
     if not __debug__:
@@ -52,8 +53,10 @@ def run(args, root):
     }}))
     env = dict(os.environ, HOME=str(root), XDG_CACHE_HOME=str(cache),
                XDG_CONFIG_HOME=str(config), HF_HOME=str(cache / "hf"),
-               HF_HUB_OFFLINE="1", LEMONADE_ONEBIT_BIN=str(engine),
-               LEMONADE_ONEBIT_ONE_HOP="1")
+               HF_HUB_OFFLINE="1", LEMONADE_ONEBIT_BIN=str(engine))
+    env.pop("LEMONADE_ONEBIT_ONE_HOP", None)
+    if args.one_hop:
+        env["LEMONADE_ONEBIT_ONE_HOP"] = "1"
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
