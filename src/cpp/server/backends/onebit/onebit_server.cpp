@@ -190,8 +190,11 @@ BackendPlan plan_backend(const std::string& bin, std::vector<std::string> serve_
         if (argv.empty()) return plan;
         // CPU plans can name an external llama-server even with an embedded engine.
         // Keep the engine in charge of execution and its matching runtime libraries.
-        if (j.value("device", "") == "cpu") {
-            plan.cpu = true;
+        // A Loom worker plan still needs the engine for alias translation,
+        // card selection and recovery. Its argv is not a standalone llama-server.
+        const auto device = j.value("device", "");
+        if (device == "cpu" || device == "loom") {
+            plan.cpu = device == "cpu";
             return plan;
         }
         plan.executable = argv[0];
