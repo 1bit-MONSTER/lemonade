@@ -733,6 +733,7 @@
   },
   "clear_bin_if_lemonade_below": "9.4.0",
   "onebit": {
+    "cpu": "0.0.1",
     "hrx": "0.0.1",
     "npu": "0.0.1"
   }

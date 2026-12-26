@@ -46,6 +46,15 @@ void check(const std::string& what, bool ok) {
 int main() {
     check("npu option is exclusive",
           slot_policy_for_backend_option("npu") == SlotPolicy::ExclusiveNpu);
+    bool cpu_available = false;
+    for (const auto& entry : descriptor.support) {
+        if (entry.backend == "cpu" && entry.supported_os.count("linux")) cpu_available = true;
+    }
+    check("the onebit recipe exposes a Linux CPU route", cpu_available);
+    check("CPU GGUF loads do not claim the NPU",
+          slot_policy_for_model("cpu", false) == SlotPolicy::Standard);
+    check("an NPU pack still needs its exclusive slot when CPU was requested",
+          slot_policy_for_model("cpu", true) == SlotPolicy::ExclusiveNpu);
     check("hrx option shares the GPU",
           slot_policy_for_backend_option("hrx") == SlotPolicy::Standard);
     check("auto option does not claim the NPU",
@@ -70,7 +79,7 @@ int main() {
     check("a GGUF checkpoint asked for as npu claims the NPU",
           slot_policy_for_model("npu", false) == SlotPolicy::ExclusiveNpu);
 
-    // The recipe-level policy stays Standard on purpose: the descriptor is shared by both variants,
+    // The recipe-level policy stays Standard on purpose: the descriptor is shared by all devices,
     // so claiming the NPU there would evict NPU models on every HRX load.
     check("the descriptor itself stays recipe-level",
           descriptor.slot_policy == SlotPolicy::Standard);

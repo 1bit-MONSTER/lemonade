@@ -11,6 +11,7 @@
 #include "lemon/server_process.h"
 #include "lemon/utils/process_manager.h"
 #include "lemon/utils/path_utils.h"
+#include "lemon/system_info.h"
 #include <set>
 
 #include <lemon/utils/aixlog.hpp>
@@ -41,6 +42,20 @@ bool is_npu_model_dir(const std::string& path) { return onebit::is_npu_model_pat
 // model.q4nx is an NPU model directory, handed to `1bit serve` as the directory.
 class OnebitOps : public BackendOps {
 public:
+    // A host that can serve a CPU GGUF cannot necessarily load an NPU pack.
+    // Keep catalogue discovery consistent with the checkpoint restrictions in load().
+    std::optional<std::vector<std::string>> model_backends(const ModelInfo& info) const override {
+        const bool pack = is_npu_model_dir(info.resolved_path());
+        const auto& options = info.recipe_options;
+        const std::string selected = options.has_option("onebit_backend")
+            ? options.get_option("onebit_backend").get<std::string>() : "";
+        if (!pack && (selected.empty() || selected == "auto")) return std::nullopt;
+        const std::string required = pack ? "npu" : selected;
+        for (const auto& backend : SystemInfo::get_supported_backends("onebit").backends) {
+            if (backend == required) return std::vector<std::string>{required};
+        }
+        return std::vector<std::string>{};
+    }
     void populate_metadata(ModelInfo& info, const BackendOpsContext& ctx) const override {
         if (is_npu_model_dir(info.resolved_path())) return;  // no GGUF to read
         llamacpp::ops()->populate_metadata(info, ctx);
@@ -121,6 +136,7 @@ std::vector<std::string> split_args(const std::string& s) {
 // $LEMONADE_ONEBIT_ONE_HOP=0 keeps `1bit serve` in the request path.
 struct BackendPlan {
     enum class Kind { Direct, ServeOnly, Refused } kind = Kind::ServeOnly;
+    bool cpu = false;
     std::string executable;
     std::vector<std::string> args;
     std::vector<std::pair<std::string, std::string>> env;
@@ -172,6 +188,12 @@ BackendPlan plan_backend(const std::string& bin, std::vector<std::string> serve_
         const auto j = nlohmann::json::parse(json_line);
         const auto argv = j.at("argv").get<std::vector<std::string>>();
         if (argv.empty()) return plan;
+        // CPU plans can name an external llama-server even with an embedded engine.
+        // Keep the engine in charge of execution and its matching runtime libraries.
+        if (j.value("device", "") == "cpu") {
+            plan.cpu = true;
+            return plan;
+        }
         plan.executable = argv[0];
         plan.args.assign(argv.begin() + 1, argv.end());
         if (j.contains("env") && j["env"].is_object()) {
@@ -279,8 +301,8 @@ void OnebitServer::load(const std::string& model_name,
     // The engine runs on the device the option names, so that is the device this model is
     // reported on: health's `device` field and the router's NPU checks read get_device_type(),
     // which otherwise keeps the descriptor's default (hrx => gpu) for an NPU model.
-    // shortcut: `auto` still reports gpu - only `1bit serve` knows what it picked there.
-    device_type_ = device == "npu" ? DEVICE_NPU : DEVICE_GPU;
+    // Auto uses the default device until the engine returns a CPU plan.
+    device_type_ = device == "npu" ? DEVICE_NPU : (device == "cpu" ? DEVICE_CPU : DEVICE_GPU);
     const int backend_port = choose_port();
     const int ctx_size = options.get_option("ctx_size");
 
@@ -288,6 +310,13 @@ void OnebitServer::load(const std::string& model_name,
     // pass through unchanged.
     std::vector<std::string> argv = {"serve", "-m", model, "--port", std::to_string(backend_port),
                                      "--device", device, "--alias", model_name};
+    // A deployment may stage SHA-matched Loom cards ahead of the built-in route table.
+    // Accept the operator's path only from the service environment, never from onebit_args.
+    if (!npu_pack && (device == "auto" || device == "hrx")) {
+        if (const char* routes = std::getenv("LEMONADE_ONEBIT_LOOM_ROUTES"); routes && *routes) {
+            argv.insert(argv.end(), {"--loom-routes", routes});
+        }
+    }
     if (ctx_size > 0) {
         argv.push_back("--ctx-size");
         argv.push_back(std::to_string(ctx_size));
@@ -332,8 +361,10 @@ void OnebitServer::load(const std::string& model_name,
     const bool inherit_output = (log_level_ == "info") || is_debug();
     std::error_code ec;
     BackendPlan plan;
-    if (one_hop_enabled() && std::filesystem::is_regular_file(model, ec) && !option_true(options.get_option("onebit_pm"))) {
+    // Keep explicit CPU loads on the embedded engine even when an unrelated llama-server is on PATH.
+    if (device != "cpu" && one_hop_enabled() && std::filesystem::is_regular_file(model, ec) && !option_true(options.get_option("onebit_pm"))) {
         plan = plan_backend(bin, argv);
+        if (plan.cpu) device_type_ = DEVICE_CPU;
     }
     if (plan.kind == BackendPlan::Kind::Refused) {
         throw std::runtime_error("1bit serve refused '" + model_name + "' (exit " + std::to_string(plan.exit_code) +

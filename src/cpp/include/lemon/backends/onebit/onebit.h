@@ -3,13 +3,12 @@
 //
 // The engine is one binary, `1bit`, that serves one model behind an
 // OpenAI-compatible API on whichever device runs it: `1bit serve -m <model>
-// --port <p> --device <auto|hrx|npu>`. The engine is HRX + HIP kernels + the NPU only: no
-// Vulkan, ROCm, ZINC or CUDA build (its RFC #213 stage 3 and the core strip). Lemonade's own
+// --port <p> --device <auto|cpu|hrx|npu>`. Lemonade's own
 // llamacpp backends serve every other GPU. Lemonade downloads and resolves
 // GGUF checkpoints exactly as for llamacpp, launches `1bit serve` on the
-// selected backend, and forwards OpenAI requests to it. For a GGUF file it first
-// asks `1bit serve ... --print-backend` for the llama-server serve would run and
-// starts that directly (one hop; $LEMONADE_ONEBIT_ONE_HOP=0 turns it off; the
+// selected backend, and forwards OpenAI requests to it. CPU loads keep the engine in the
+// request path. Other GGUF loads can use the executable returned by
+// `1bit serve ... --print-backend` directly (one hop; $LEMONADE_ONEBIT_ONE_HOP=0 turns it off; the
 // engine's docs/serve.md, "One hop from Lemonade"). `1bit` is installed
 // separately (like flm); its path comes from $LEMONADE_ONEBIT_BIN (the service
 // environment), then `1bit` on PATH. It is never taken from a load request.
@@ -23,7 +22,7 @@ namespace onebit {
 
 inline const BackendDescriptor descriptor = {
     /*recipe*/          "onebit",
-    /*display_name*/    "1bit engine (NPU, HRX)",
+    /*display_name*/    "1bit engine (CPU, NPU, HRX)",
     /*binary*/          "1bit",
     /*config_section*/  "onebit",
     /*default_device*/  DEVICE_GPU,
@@ -33,7 +32,7 @@ inline const BackendDescriptor descriptor = {
     /*dynamic_models*/  false,
     /*options*/ {
         {"onebit_backend", "--onebit", "", "BACKEND",
-         "Device 1bit serve runs the model on: auto, hrx or npu", "1bit Options"},
+         "Device 1bit serve runs the model on: auto, cpu, hrx or npu", "1bit Options"},
         // engine#46-port (upstream v2026.46.2 breaking change 3): every option says whether a CLIENT should offer
         // a control for it. `onebit_args` is an allow-listed pass-through to `1bit serve` and `onebit_pm_experts` is
         // a file path inside our own package - neither is a preference a user picks, and showing them invites a
@@ -51,6 +50,7 @@ inline const BackendDescriptor descriptor = {
     /*support*/ {
         {"hrx", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"amd_gpu", {"gfx1151"}}}, "Strix Halo iGPU through AMD's HRX"},
         {"npu", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"amd_npu", {"XDNA2"}}}, "XDNA2 NPU (1bit NPU model directories)"},
+        {"cpu", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"cpu", {"x86_64"}}}, "Linux x86_64 CPU through 1bit serve"},
     },
     // `classification` is here because `OnebitServer` derives from `LlamaCppServer`, which
     // implements `IClassificationServer` (zero-shot labels answered through /v1/systemone). The
@@ -63,8 +63,10 @@ inline const BackendDescriptor descriptor = {
     // descriptor is built positionally, so every value below shifted one slot: the mode list landed in the
     // `about` map and the build stopped at "could not convert ... from brace-enclosed initializer list".
     // v2026.47.1's test_backend_contracts ("backend about") requires an entry for every backend in
-    // `support`, so each variant names the engine it runs (the 1bit engine, one binary for both).
+    // `support`, so each variant names the engine it runs (the 1bit engine, one binary for all devices).
     /*about*/ {
+        {"cpu", {"The 1bit engine serving GGUF models on a Linux x86_64 CPU.",
+                 "1bit-MONSTER", "1bit-MONSTER", "Apache-2.0", "https://github.com/1bit-MONSTER/engine"}},
         {"hrx", {"The 1bit engine on the Strix Halo iGPU through AMD's HRX runtime.",
                  "1bit-MONSTER", "1bit-MONSTER", "Apache-2.0", "https://github.com/1bit-MONSTER/engine"}},
         {"npu", {"The 1bit engine on the XDNA2 NPU, serving 1bit NPU model directories.",
