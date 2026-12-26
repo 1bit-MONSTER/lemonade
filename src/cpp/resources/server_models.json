@@ -1092,9 +1092,7 @@
       "draft": "unsloth/gemma-4-31B-it-GGUF:mtp-gemma-4-31B-it.gguf",
       "mmproj": "unsloth/gemma-4-31B-it-GGUF:mmproj-F16.gguf"
     },
-    "recipe": "llamacpp",
-    "hrx_status": "refused (parked)",
-    "hrx_reason": "launch-refused: main GGUF has no MTP tensors (833 tensors, blocks 0-59) and the llamacpp-hrx server omits separate draft checkpoints (mtp-gemma-4-31B-it.gguf)",
+    "recipe": "llamacpp-hrx",
     "suggested": true,
     "labels": [
       "chat",
