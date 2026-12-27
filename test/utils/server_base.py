@@ -81,7 +81,7 @@ def parse_args(additional_args=None, modality=None):
     else:
         valid_servers = sorted(get_all_wrapped_server_names())
 
-    parser = argparse.ArgumentParser(description="Test lemonade server", add_help=False)
+    parser = argparse.ArgumentParser(description="Test lemonade server")
     parser.add_argument(
         "--offline",
         action="store_true",
