@@ -34,12 +34,15 @@ namespace onebit {
 // on the side that decides to start the child at all, so a payload whose engine predates that queue,
 // or a refusal the engine reports instead of absorbing, still ends in a load instead of a 500.
 //
-// What this side CANNOT do is tell a refusal from a broken load. `WrappedServer::start_server()` throws
-// a fixed "<backend> failed to start" -- the child's own reason ("code 102", "No such device", a missing
-// kernel directory) is printed to the log and never reaches the exception -- so a caller here has no text
-// to classify, and this PR retries every start failure rather than pretending to filter. The costs that
-// buys are named at the loop in onebit_server.cpp; making a text predicate possible means carrying the
-// child's last lines out of ServerProcess, which is its own change.
+// Match only explicit kernel provisioning errors from engine app/serve.cpp and app/oga_pack.cpp.
+// A context refusal, an unknown failure or an optional fast lane declining still gets the normal budget.
+inline bool missing_npu_kernels(const std::string& line) {
+    return line.find("no NPU kernel (full ELF) directory resolves for it: set ONEBIT_NPU_KERNELS") != std::string::npos ||
+           (line.find("no NPU kernel (full ELF) directory for ") != std::string::npos &&
+            line.find(": set ONEBIT_NPU_KERNELS to a directory") != std::string::npos) ||
+           line.find("this build has no NPU kernel set for that shape: the container is model-generic") != std::string::npos;
+}
+
 struct NpuLoadBackoff {
     // The c29 board evidence (TOS3-C29 item 2): the release check reads code 102 for ~2 s after the
     // holder exits. 10 s is the budget the release cycle asked for — long enough for the partition,

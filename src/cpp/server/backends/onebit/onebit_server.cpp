@@ -8,6 +8,7 @@
 #include "lemon/backends/onebit/onebit_slot_policy.h"
 #include "lemon/backends/onebit/npu_load_backoff.h"
 #include "lemon/utils/http_client.h"
+#include "lemon/error_types.h"
 #include "lemon/server_process.h"
 #include "lemon/utils/process_manager.h"
 #include "lemon/utils/path_utils.h"
@@ -16,6 +17,7 @@
 
 #include <lemon/utils/aixlog.hpp>
 
+#include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
@@ -401,21 +403,30 @@ void OnebitServer::load(const std::string& model_name,
     // retry inside a 10 s budget before failing the load (TOS3-C29 item 2). The port is kept across attempts:
     // start_server() stops the failed child before it throws, so the listener is already gone.
     //
-    // Every start failure is retried, and two costs come with that, named here because a reader would
-    // otherwise find them the hard way:
-    //   * start_server() throws a fixed "<backend> failed to start": the child's reason (a refusal, a
-    //     missing kernel directory, a broken config) is in the log above and never in the exception, so
-    //     this loop cannot tell a refusal from a fault. A genuinely broken load therefore now costs the
-    //     full budget before reporting the same error it used to report in ~100 ms.
-    //   * the delays run inside Router::load_model, which holds load_mutex_ across the backend load. That
-    //     mutex gates every request's model lookup and the metrics/slots readers, so a load backing off for
-    //     10 s adds up to 10 s of entry latency to concurrent requests. That is the trade this PR makes on
-    //     purpose: a queued request beats the 500 the c29 take returned on the model switch.
+    // Output readers run on detached threads. Keep one flag per load, shared across retries so a
+    // delayed diagnostic survives a failed attempt. Never return arbitrary child output to clients.
+    std::shared_ptr<std::atomic<bool>> missing_kernels;
+    ProcessOutput output{inherit_output, true};
+    if (device_type_ == DEVICE_NPU) {
+        missing_kernels = std::make_shared<std::atomic<bool>>(false);
+        output.inherit = true;  // The process manager needs pipes even at quiet log levels.
+        output.classify_line = [missing_kernels, inherit_output](const std::string& line) {
+            if (onebit::missing_npu_kernels(line)) missing_kernels->store(true);
+            return inherit_output ? utils::classify_generic_line(line) : utils::ProcessLineLevel::Drop;
+        };
+    }
+    const auto check_kernels = [&]() {
+        if (missing_kernels && missing_kernels->load() && !load_cancelled()) {
+            throw ConfigurationException(
+                "Missing NPU kernels. Set ONEBIT_NPU_KERNELS to the matching full ELF directory.");
+        }
+    };
     onebit::NpuLoadBackoff npu_backoff;
     const auto load_t0 = std::chrono::steady_clock::now();
     for (int attempt = 1;; ++attempt) {
+        check_kernels();
         try {
-            auto process = std::make_unique<NativeProcess>(ProcessOutput{inherit_output, true});
+            auto process = std::make_unique<NativeProcess>(output);
             // Measured on HRX (this box): the child is reaped before the wait starts, exit-and-respawn costs
             // 0.115 s median / 0.197 s max, and 100 evict+load cycles at 0 and 250 ms were clean (no failed
             // load, no dead child, no router retry). 250 ms is ~2x that. The NPU keeps the platform default:
@@ -433,6 +444,7 @@ void OnebitServer::load(const std::string& model_name,
             const auto action = onebit::npu_start_action(load_cancelled(), device_type_ == DEVICE_NPU, npu_backoff,
                                                          attempt, elapsed);
             if (action == onebit::NpuStartAction::RethrowCancelled) throw;
+            check_kernels();
             if (action == onebit::NpuStartAction::Fail) {
                 if (device_type_ == DEVICE_NPU) {
                     throw std::runtime_error("1bit serve failed to start for '" + model_name + "' (" +
