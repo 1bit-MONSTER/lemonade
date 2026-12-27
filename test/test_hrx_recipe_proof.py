@@ -37,6 +37,10 @@ Scope, stated so the gate is not read as wider than it is:
     `llamacpp-hrx` launch did not pass) and was moved back to `llamacpp` in REVERTED; after Lemonade #173
     resolved and passed the separate MTP draft checkpoint, it passed its proof on the installed package of
     2026-12-20, engine `abb4f8dc`, llama.cpp `0cff47d0`, and is returned to `llamacpp-hrx` with its proof entry.
+    `Gemma-4-31B-it-MTP-GGUF` was parked on `llamacpp` (2026-12-19) because the `llamacpp-hrx` launch did not
+    pass its separate MTP draft GGUF; Lemonade #173 resolved that, and it passed its proof on the installed
+    package of 2026-12-20, engine `abb4f8dc`, llama.cpp `0cff47d0` (2026-12-26), and is returned to
+    `llamacpp-hrx` with its proof entry (dropped from PARKED).
     `Inkling-2-Mini-GGUF` failed a strict load (`CONT` F16 4-D x 48 and `SOFT_MAX` with an F16 mask x 48
     off HRX, `why=no-matcher`) and was moved back to `llamacpp` in REVERTED; after fork #727 (NVFP4
     4-input `MUL_MAT_ID`, per-head mask softmax, conv snapshot, graph-program-cache kind guard) it passed
@@ -88,7 +92,6 @@ PENDING = []
 # `llamacpp` with the measured reason on the catalogue row; status "refused (parked)". Not pending, not gated.
 PARKED = {
     "gpt-oss-120b-mxfp-GGUF": "golden 1/20 FAIL at 1.117 nat; exact-F32 arm needs 435 GiB (467,316,626,688 B from 116,829,156,672 params) vs 124 GiB RAM / 150 GiB disk floor",
-    "Gemma-4-31B-it-MTP-GGUF": "launch-refused: main GGUF has no MTP tensors (833 tensors, blocks 0-59) and the llamacpp-hrx server omits separate draft checkpoints (mtp-gemma-4-31B-it.gguf)",
 }
 
 # Rows reverted by this PR: no proof entry, so they must not carry the recipe.
