@@ -44,7 +44,7 @@ static bool is_error_line(const std::string& line) {
     return lowered.find("error") != std::string::npos;
 }
 
-static ProcessLineLevel classify_generic_line(const std::string& line) {
+ProcessLineLevel classify_generic_line(const std::string& line) {
     if (should_filter_line(line)) {
         return ProcessLineLevel::Drop;
     }

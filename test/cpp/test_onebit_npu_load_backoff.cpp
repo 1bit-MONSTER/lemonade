@@ -48,6 +48,16 @@ void check(const std::string& what, bool ok) {
 
 int main() {
     const NpuLoadBackoff p;
+    using lemon::backends::onebit::missing_npu_kernels;
+    check("generic Q4NX kernel directory missing", missing_npu_kernels(
+        "per-op forward serves, but no NPU kernel (full ELF) directory resolves for it: set ONEBIT_NPU_KERNELS"));
+    check("direct kernel directory missing", missing_npu_kernels(
+        "no NPU kernel (full ELF) directory for /tmp/model: set ONEBIT_NPU_KERNELS to a directory of full_i8_*.elf"));
+    check("imported shape has no set", missing_npu_kernels(
+        "this build has no NPU kernel set for that shape: the container is model-generic"));
+    check("transient refusal still retries", !missing_npu_kernels("ctx_create: -ENODEV code 102"));
+    check("optional lane decline still retries", !missing_npu_kernels("no NPU kernel set for this lane"));
+
 
     // The budget is the release cycle's number, not a value that can drift silently.
     check("the retry budget is the 10 s the release cycle asked for",
