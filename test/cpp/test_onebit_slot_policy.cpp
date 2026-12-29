@@ -23,6 +23,7 @@
 
 #include "lemon/backends/onebit/onebit.h"
 #include "lemon/backends/onebit/onebit_slot_policy.h"
+#include "lemon/backends/onebit/onebit_env.h"
 
 #include <cstdio>
 #include <string>
@@ -51,6 +52,28 @@ int main() {
         if (entry.backend == "cpu" && entry.supported_os.count("linux")) cpu_available = true;
     }
     check("the onebit recipe exposes a Linux CPU route", cpu_available);
+    // engine#3883 Windows step 2: onebit runs on Windows (cpu, and an explicit vulkan), and every supported backend
+    // carries an `about` entry (upstream's test_backend_contracts requires one per `support` backend)
+    bool win_cpu = false, win_vulkan = false, vulkan_off_linux = true, about_all = true;
+    for (const auto& entry : descriptor.support) {
+        if (entry.backend == "cpu" && entry.supported_os.count("windows")) win_cpu = true;
+        if (entry.backend == "vulkan" && entry.supported_os.count("windows")) win_vulkan = true;
+        if (entry.backend == "vulkan" && entry.supported_os.count("linux")) vulkan_off_linux = false;
+        if (!descriptor.about.count(entry.backend)) about_all = false;
+    }
+    check("the onebit recipe exposes a Windows CPU route", win_cpu);
+    check("the onebit recipe exposes an explicit Vulkan route on Windows only", win_vulkan && vulkan_off_linux);
+    check("every supported onebit backend has an about entry", about_all);
+    namespace ob = lemon::backends::onebit;
+    check("binary: $LEMONADE_ONEBIT_BIN wins over an installed engine",
+          ob::engine_binary_from("C:/x/1bit.exe", "C:/cache/onebit/1bit.exe", true, true) == "C:/x/1bit.exe");
+    check("binary: an installed engine wins over PATH",
+          ob::engine_binary_from(nullptr, "C:/cache/onebit/1bit.exe", true, true) == "C:/cache/onebit/1bit.exe");
+    check("binary: an empty $LEMONADE_ONEBIT_BIN is unset",
+          ob::engine_binary_from("", "C:/cache/onebit/1bit.exe", true, true) == "C:/cache/onebit/1bit.exe");
+    check("binary: no install -> 1bit.exe on Windows PATH, 1bit elsewhere",
+          ob::engine_binary_from(nullptr, "C:/cache/onebit/1bit.exe", false, true) == "1bit.exe" &&
+          ob::engine_binary_from(nullptr, "", false, false) == "1bit");
     check("CPU GGUF loads do not claim the NPU",
           slot_policy_for_model("cpu", false) == SlotPolicy::Standard);
     check("an NPU pack still needs its exclusive slot when CPU was requested",

@@ -4,6 +4,7 @@
 #include "lemon/backends/onebit/onebit_env.h"
 
 #include "lemon/backends/backend_ops.h"
+#include "lemon/backends/backend_utils.h"
 #include "lemon/backends/onebit/onebit.h"
 #include "lemon/backends/onebit/onebit_slot_policy.h"
 #include "lemon/backends/onebit/npu_load_backoff.h"
@@ -476,7 +477,20 @@ bool is_npu_model_path(const std::string& path) {
            std::filesystem::exists(std::filesystem::path(path) / "model.q4nx", ec);
 }
 
-std::string resolve_binary() { return engine_binary(); }
+std::string resolve_binary() {
+#ifdef _WIN32
+    // engine#3883 Windows step 2: an engine Lemonade installed (the llamacpp layout under the downloaded bin dir) wins
+    // over PATH; $LEMONADE_ONEBIT_BIN wins over both. The path is UTF-8, the way ProcessManager takes it.
+    const std::filesystem::path installed =
+        utils::path_from_utf8(BackendUtils::get_install_directory("onebit", "")) / "1bit.exe";
+    std::error_code ec;
+    const bool there = std::filesystem::is_regular_file(installed, ec);
+    return engine_binary_from(std::getenv("LEMONADE_ONEBIT_BIN"), there ? utils::path_to_utf8(installed) : "", there,
+                              true);
+#else
+    return engine_binary();
+#endif
+}
 
 const std::set<std::string>& allowed_arg_flags() {
     static const std::set<std::string> flags = {
