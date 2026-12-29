@@ -32,7 +32,7 @@ inline const BackendDescriptor descriptor = {
     /*dynamic_models*/  false,
     /*options*/ {
         {"onebit_backend", "--onebit", "", "BACKEND",
-         "Device 1bit serve runs the model on: auto, cpu, hrx or npu", "1bit Options"},
+         "Device 1bit serve runs the model on: auto, cpu, hrx, npu or vulkan (Windows)", "1bit Options"},
         // engine#46-port (upstream v2026.46.2 breaking change 3): every option says whether a CLIENT should offer
         // a control for it. `onebit_args` is an allow-listed pass-through to `1bit serve` and `onebit_pm_experts` is
         // a file path inside our own package - neither is a preference a user picks, and showing them invites a
@@ -50,7 +50,11 @@ inline const BackendDescriptor descriptor = {
     /*support*/ {
         {"hrx", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"amd_gpu", {"gfx1151"}}}, "Strix Halo iGPU through AMD's HRX"},
         {"npu", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"amd_npu", {"XDNA2"}}}, "XDNA2 NPU (1bit NPU model directories)"},
-        {"cpu", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"cpu", {"x86_64"}}}, "Linux x86_64 CPU through 1bit serve"},
+        {"cpu", BackendTier::Guest, BackendFormat::Native, {"linux", "windows"}, {{"cpu", {"x86_64"}}}, "x86_64 CPU through 1bit serve (Linux, Windows)"},
+        // engine#3883 Windows step 2: `1bit serve --device vulkan` on Windows (1bit.exe + ggml-vulkan.dll; vulkan-1.dll
+        // comes with the GPU driver). Explicit only: the engine's `auto` keeps the CPU on Windows until a measured row
+        // earns a GPU family there, so this backend is a choice, never a default.
+        {"vulkan", BackendTier::Guest, BackendFormat::Native, {"windows"}, {{"cpu", {"x86_64"}}, {"amd_gpu", {}}, {"nvidia_gpu", {}}}, "Vulkan GPUs on Windows through 1bit serve --device vulkan"},
     },
     // `classification` is here because `OnebitServer` derives from `LlamaCppServer`, which
     // implements `IClassificationServer` (zero-shot labels answered through /v1/systemone). The
@@ -65,11 +69,13 @@ inline const BackendDescriptor descriptor = {
     // v2026.47.1's test_backend_contracts ("backend about") requires an entry for every backend in
     // `support`, so each variant names the engine it runs (the 1bit engine, one binary for all devices).
     /*about*/ {
-        {"cpu", {"The 1bit engine serving GGUF models on a Linux x86_64 CPU.",
+        {"cpu", {"The 1bit engine serving GGUF models on an x86_64 CPU (Linux, Windows).",
                  "1bit-MONSTER", "1bit-MONSTER", "Apache-2.0", "https://github.com/1bit-MONSTER/engine"}},
         {"hrx", {"The 1bit engine on the Strix Halo iGPU through AMD's HRX runtime.",
                  "1bit-MONSTER", "1bit-MONSTER", "Apache-2.0", "https://github.com/1bit-MONSTER/engine"}},
         {"npu", {"The 1bit engine on the XDNA2 NPU, serving 1bit NPU model directories.",
+                 "1bit-MONSTER", "1bit-MONSTER", "Apache-2.0", "https://github.com/1bit-MONSTER/engine"}},
+        {"vulkan", {"The 1bit engine on a Vulkan GPU on Windows (ggml-vulkan beside 1bit.exe).",
                  "1bit-MONSTER", "1bit-MONSTER", "Apache-2.0", "https://github.com/1bit-MONSTER/engine"}},
     },
     /*supported_modes*/ {"chat", "embeddings", "reranking", "classification"},  // `1bit serve --embedding / --reranking`

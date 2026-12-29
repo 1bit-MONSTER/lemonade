@@ -15,7 +15,8 @@
 
 // Where the onebit engine binary is. One rule, two callers: the backend's
 // `resolve_binary()` and the Laya client, which runs `1bit route --serve` as a
-// resident decision daemon. $LEMONADE_ONEBIT_BIN, else `1bit` from $PATH.
+// resident decision daemon. $LEMONADE_ONEBIT_BIN, else `1bit` from $PATH (`1bit.exe` on Windows); the backend's
+// resolve_binary() also looks in Lemonade's own install directory first (engine_binary_from).
 #pragma once
 
 #include <cstdlib>
@@ -25,9 +26,24 @@ namespace lemon {
 namespace backends {
 namespace onebit {
 
+// The lookup order, as a pure function so every platform's answer is testable on any host (engine#3883 Windows step 2):
+// $LEMONADE_ONEBIT_BIN, then an engine Lemonade installed under its own backend directory
+// (<downloaded bin dir>/onebit/1bit.exe on Windows, the llamacpp layout), then the bare name for a PATH lookup --
+// `1bit.exe` on Windows, where the engine ships as 1bit.exe beside its ggml DLLs.
+inline std::string engine_binary_from(const char* env, const std::string& installed, bool installed_exists,
+                                      bool windows) {
+    if (env && *env) return env;
+    if (installed_exists && !installed.empty()) return installed;
+    return windows ? "1bit.exe" : "1bit";
+}
+
 inline std::string engine_binary() {
-    if (const char* env = std::getenv("LEMONADE_ONEBIT_BIN"); env && *env) return env;
-    return "1bit";
+#ifdef _WIN32
+    constexpr bool kWindows = true;
+#else
+    constexpr bool kWindows = false;
+#endif
+    return engine_binary_from(std::getenv("LEMONADE_ONEBIT_BIN"), "", false, kWindows);
 }
 
 }  // namespace onebit
