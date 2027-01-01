@@ -50,7 +50,7 @@ inline const BackendDescriptor descriptor = {
     /*support*/ {
         {"hrx", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"amd_gpu", {"gfx1151"}}}, "Strix Halo iGPU through AMD's HRX"},
         {"npu", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"amd_npu", {"XDNA2"}}}, "XDNA2 NPU (1bit NPU model directories)"},
-        {"cpu", BackendTier::Guest, BackendFormat::Native, {"linux"}, {{"cpu", {"x86_64"}}}, "Linux x86_64 CPU through 1bit serve"},
+        {"cpu", BackendTier::Guest, BackendFormat::Native, {"windows", "linux"}, {{"cpu", {"x86_64"}}}, "Windows/Linux x86_64 CPU through 1bit serve"},
     },
     // `classification` is here because `OnebitServer` derives from `LlamaCppServer`, which
     // implements `IClassificationServer` (zero-shot labels answered through /v1/systemone). The
@@ -65,7 +65,7 @@ inline const BackendDescriptor descriptor = {
     // v2026.47.1's test_backend_contracts ("backend about") requires an entry for every backend in
     // `support`, so each variant names the engine it runs (the 1bit engine, one binary for all devices).
     /*about*/ {
-        {"cpu", {"The 1bit engine serving GGUF models on a Linux x86_64 CPU.",
+        {"cpu", {"The 1bit engine serving GGUF models on an x86_64 CPU running Windows or Linux.",
                  "1bit-MONSTER", "1bit-MONSTER", "Apache-2.0", "https://github.com/1bit-MONSTER/engine"}},
         {"hrx", {"The 1bit engine on the Strix Halo iGPU through AMD's HRX runtime.",
                  "1bit-MONSTER", "1bit-MONSTER", "Apache-2.0", "https://github.com/1bit-MONSTER/engine"}},

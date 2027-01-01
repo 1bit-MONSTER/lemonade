@@ -1,6 +1,6 @@
-"""Offline Linux smoke test with a local instruction GGUF and optional vision projector.
+"""Offline Linux and Windows smoke test with a local instruction GGUF and optional vision projector.
 
-Run with Python requests and Pillow, a lemond build and an embedded 1bit binary.
+Run with requests, psutil on Windows, optional Pillow, a lemond build and an embedded 1bit binary.
 No existing Lemonade instance or user model registry is used.
 """
 import argparse
@@ -17,6 +17,9 @@ import time
 
 import requests
 
+if os.name == "nt":
+    import psutil
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -24,6 +27,8 @@ def main():
     parser.add_argument("engine", type=Path)
     parser.add_argument("model", type=Path)
     parser.add_argument("--mmproj", type=Path)
+    parser.add_argument("--via-path", action="store_true",
+                        help="Find the supplied engine on PATH without LEMONADE_ONEBIT_BIN")
     parser.add_argument("--one-hop", action="store_true", help="Request legacy direct launch for eligible plans")
     parser.add_argument("--device", choices=["auto", "cpu"], default="cpu")
     args = parser.parse_args()
@@ -41,6 +46,8 @@ def run(args, root):
     cache.mkdir()
     config.mkdir()
     (config / "config.json").write_text(json.dumps({
+        # Unversioned config is v1. Its migration replaces 4096 with auto-tuning.
+        "config_version": 2,
         "offline": True, "no_fetch_executables": True, "ctx_size": 4096, "broadcast": False
     }))
     checkpoints = {"main": str(args.model.absolute())}
@@ -54,6 +61,11 @@ def run(args, root):
     env = dict(os.environ, HOME=str(root), XDG_CACHE_HOME=str(cache),
                XDG_CONFIG_HOME=str(config), HF_HOME=str(cache / "hf"),
                HF_HUB_OFFLINE="1", LEMONADE_ONEBIT_BIN=str(engine))
+    if os.name == "nt":
+        env.update(USERPROFILE=str(root), APPDATA=str(config), LOCALAPPDATA=str(cache))
+    if args.via_path:
+        env.pop("LEMONADE_ONEBIT_BIN")
+        env["PATH"] = str(engine.parent) + os.pathsep + env.get("PATH", "")
     env.pop("LEMONADE_ONEBIT_ONE_HOP", None)
     if args.one_hop:
         env["LEMONADE_ONEBIT_ONE_HOP"] = "1"
@@ -76,7 +88,11 @@ def run(args, root):
         item = loaded[0]
         assert item["model_name"] in (name, public) and item["device"] == "cpu", item
         pid = item["pid"]
-        assert Path(f"/proc/{pid}/exe").resolve() == engine
+        exe = Path(psutil.Process(pid).exe()) if os.name == "nt" else Path(f"/proc/{pid}/exe")
+        assert exe.resolve() == engine
+        if os.name == "nt":
+            argv = psutil.Process(pid).cmdline()
+            assert argv[argv.index("--ctx-size") + 1] == "4096", argv
         return pid
 
     def chat(content):
@@ -93,7 +109,10 @@ def run(args, root):
 
     cmd = [args.lemond.resolve(), cache, config, "--port", str(port),
            "--host", "127.0.0.1", "--no-broadcast"]
-    proc = subprocess.Popen(cmd, env=env, start_new_session=True)
+    if os.name == "nt":
+        proc = subprocess.Popen(cmd, env=env, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+    else:
+        proc = subprocess.Popen(cmd, env=env, start_new_session=True)
     try:
         for _ in range(120):
             assert proc.poll() is None, "lemond exited"
@@ -125,7 +144,10 @@ def run(args, root):
         assert pid == backend()
         request("unload", {"model_name": public})
         assert not request("health")["all_models_loaded"]
-        assert not Path(f"/proc/{pid}").exists()
+        if os.name == "nt":
+            assert not psutil.pid_exists(pid)
+        else:
+            assert not Path(f"/proc/{pid}").exists()
         print("PASS", args.model.name, args.device, flush=True)
     finally:
         client.close()
@@ -134,7 +156,10 @@ def run(args, root):
             try:
                 proc.wait(timeout=15)
             except subprocess.TimeoutExpired:
-                os.killpg(proc.pid, signal.SIGKILL)
+                if os.name == "nt":
+                    proc.kill()
+                else:
+                    os.killpg(proc.pid, signal.SIGKILL)
                 proc.wait()
 
 

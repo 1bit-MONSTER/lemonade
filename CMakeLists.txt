@@ -247,11 +247,8 @@ set(LEMON_BACKENDS
     "onebit|onebit"
 )
 
-# onebit's laya supervisor is POSIX-only (fork/poll/pipe over the child's own pipes), so the backend is
-# excluded from the Windows build rather than compiled into a stub that can never answer.
-if(WIN32)
-    list(REMOVE_ITEM LEMON_BACKENDS "onebit|onebit")
-endif()
+# Direct OneBit uses ProcessManager on Windows. Only the optional Laya daemon
+# requires POSIX pipes. Its Windows fallback in laya_client.cpp returns no decision.
 
 # ============================================================
 # Tauri app source paths (used by both runtime and installers)

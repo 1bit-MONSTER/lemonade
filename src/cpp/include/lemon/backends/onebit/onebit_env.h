@@ -27,7 +27,12 @@ namespace onebit {
 
 inline std::string engine_binary() {
     if (const char* env = std::getenv("LEMONADE_ONEBIT_BIN"); env && *env) return env;
+#ifdef _WIN32
+    // check_install uses SearchPath without a default extension.
+    return "1bit.exe";
+#else
     return "1bit";
+#endif
 }
 
 }  // namespace onebit

@@ -240,6 +240,17 @@ static void check(const std::string& name, bool ok) {
 }
 
 int run() {
+    // Check the generated registry, so a platform-specific CMake exclusion fails too.
+    const auto* onebit = lemon::backends::descriptor_for("onebit");
+    bool cpu = false;
+    if (onebit) {
+        for (const auto& row : onebit->support) {
+            if (row.backend == "cpu" && row.supported_os.count("windows") &&
+                row.supported_os.count("linux") && row.devices.count("cpu") &&
+                row.devices.at("cpu").count("x86_64")) cpu = true;
+        }
+    }
+    check("OneBit registers x86_64 CPU on Windows and Linux", cpu);
     for (const auto* desc : lemon::backends::all_descriptors()) {
         std::set<std::string> backends;
         for (const auto& row : desc->support) {
