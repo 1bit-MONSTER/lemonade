@@ -27,6 +27,8 @@ def main():
     parser.add_argument("engine", type=Path)
     parser.add_argument("model", type=Path)
     parser.add_argument("--mmproj", type=Path)
+    parser.add_argument("--via-path", action="store_true",
+                        help="Find the supplied engine on PATH without LEMONADE_ONEBIT_BIN")
     parser.add_argument("--one-hop", action="store_true", help="Request legacy direct launch for eligible plans")
     parser.add_argument("--device", choices=["auto", "cpu"], default="cpu")
     args = parser.parse_args()
@@ -59,6 +61,9 @@ def run(args, root):
                HF_HUB_OFFLINE="1", LEMONADE_ONEBIT_BIN=str(engine))
     if os.name == "nt":
         env.update(USERPROFILE=str(root), APPDATA=str(config), LOCALAPPDATA=str(cache))
+    if args.via_path:
+        env.pop("LEMONADE_ONEBIT_BIN")
+        env["PATH"] = str(engine.parent) + os.pathsep + env.get("PATH", "")
     env.pop("LEMONADE_ONEBIT_ONE_HOP", None)
     if args.one_hop:
         env["LEMONADE_ONEBIT_ONE_HOP"] = "1"
