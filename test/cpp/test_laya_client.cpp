@@ -29,6 +29,20 @@
 
 #include "lemon/backends/onebit/laya_client.h"
 
+#ifdef _WIN32
+// Direct OneBit is available without the POSIX Laya supervisor. No request can
+// acquire a routing label from the fallback, including after repeated shutdown.
+int main() {
+    using namespace lemon::backends::onebit;
+    for (int i = 0; i < 2; ++i) {
+        const auto answer = laya_decide("test");
+        if (answer.ok || !answer.label.empty() || answer.confidence != 0.0) return 1;
+        laya_shutdown();
+        laya_shutdown();
+    }
+    return 0;
+}
+#else
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -207,3 +221,4 @@ int main() {
     std::printf("\n%s\n", g_failures == 0 ? "ALL LAYA CLIENT TESTS PASSED" : "LAYA CLIENT TESTS FAILED");
     return g_failures == 0 ? 0 : 1;
 }
+#endif  // _WIN32
