@@ -46,6 +46,8 @@ def run(args, root):
     cache.mkdir()
     config.mkdir()
     (config / "config.json").write_text(json.dumps({
+        # Unversioned config is v1. Its migration replaces 4096 with auto-tuning.
+        "config_version": 2,
         "offline": True, "no_fetch_executables": True, "ctx_size": 4096, "broadcast": False
     }))
     checkpoints = {"main": str(args.model.absolute())}
@@ -88,6 +90,9 @@ def run(args, root):
         pid = item["pid"]
         exe = Path(psutil.Process(pid).exe()) if os.name == "nt" else Path(f"/proc/{pid}/exe")
         assert exe.resolve() == engine
+        if os.name == "nt":
+            argv = psutil.Process(pid).cmdline()
+            assert argv[argv.index("--ctx-size") + 1] == "4096", argv
         return pid
 
     def chat(content):
